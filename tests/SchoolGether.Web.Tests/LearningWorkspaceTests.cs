@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using SchoolGether.ApiClient.Identity;
 using SchoolGether.Contracts.Identity;
+using SchoolGether.Contracts.Learning;
 using SchoolGether.Web.Identity;
 using SchoolGether.Web.Learning;
 
@@ -15,6 +16,47 @@ namespace SchoolGether.Web.Tests;
 // No production database, credentials or new UI-test dependency is required.
 public sealed class LearningWorkspaceTests
 {
+    [Theory]
+    [InlineData(typeof(TeachingMaterials))]
+    [InlineData(typeof(LessonPlans))]
+    public async Task Preferred_subject_only_preselects_a_new_form_when_authorized_in_loaded_year(Type type)
+    {
+        using var fixture = new WorkspaceFixture(type);
+        await fixture.SignIn();
+        var preferred = new LearningContextResponse(1, "Curso", 2, "12 A", 3, "Programação", 3, "2026/2027");
+        var component = await fixture.Open(preferred);
+        Assert.False(Get<bool>(component, "editing"));
+        Assert.Contains("academicYear=2026%2F2027", fixture.LastListPath);
+        await Call(component, "New");
+        Assert.Equal("1:2:3", Get<string>(component, "contextKey"));
+        ((IDisposable)component).Dispose();
+        component = await fixture.Open(preferred with { UnitId = 99 });
+        await Call(component, "New");
+        Assert.Equal("", Get<string>(component, "contextKey"));
+        ((IDisposable)component).Dispose();
+    }
+
+    [Theory]
+    [InlineData(typeof(TeachingMaterials))]
+    [InlineData(typeof(LessonPlans))]
+    public async Task Pending_creation_keeps_its_year_and_subject_over_preferred_context(Type type)
+    {
+        using var fixture = new WorkspaceFixture(type);
+        await fixture.SignIn();
+        var component = await fixture.Open();
+        await Call(component, "New");
+        Set(component, "contextKey", "1:2:3");
+        Set(component, "title", "Pedido pendente");
+        fixture.LoseCreateResponse = true;
+        await Call(component, "Save");
+        ((IDisposable)component).Dispose();
+        component = await fixture.Open(new(9, "Outro curso", 9, "Outra turma", 9, "Outra disciplina", 1, "2027/2028"));
+        Assert.Equal("2026/2027", Get<string>(component, "year"));
+        Assert.Equal("1:2:3", Get<string>(component, "contextKey"));
+        Assert.True(Get<bool>(component, "editing"));
+        ((IDisposable)component).Dispose();
+    }
+
     [Theory]
     [InlineData(typeof(TeachingMaterials))]
     [InlineData(typeof(LessonPlans))]
@@ -132,13 +174,19 @@ public sealed class LearningWorkspaceTests
         }
         public IdentitySession Session => services.GetRequiredService<IdentitySession>();
         public Task SignIn() => services.GetRequiredService<IdentitySession>().SignInAsync(new("teacher@example.test", "test-password"));
-        public async Task<object> Open()
+        public async Task<object> Open(LearningContextResponse? preferred = null)
         {
             var component = Activator.CreateInstance(componentType)!;
             foreach (var property in componentType.GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
                 if (property.GetCustomAttribute<InjectAttribute>() is not null)
                     property.SetValue(component, services.GetRequiredService(property.PropertyType));
             Set(component, "year", "2026/2027");
+            if (preferred is not null)
+            {
+                var parameter = componentType.GetProperty("PreferredContext");
+                Assert.NotNull(parameter);
+                parameter.SetValue(component, preferred);
+            }
             await Call(component, "OnInitializedAsync");
             return component;
         }

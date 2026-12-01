@@ -31,6 +31,7 @@
  }
 </section>
 @code {
+ [Parameter] public LearningContextResponse? PreferredContext { get; set; }
  (int? Id, int? Institution, string? Role) identity;
  (int?, int?, string?) CurrentIdentity() => (Session.Account?.Id, Session.Account?.InstitutionId, Session.Account?.Role);
  CancellationTokenSource lifetime = new(); long generation; bool busy, editing; string year = DefaultYear(), title = "", objectives = "", content = "", resources = ""; DateOnly date = DateOnly.FromDateTime(DateTime.Today); string? error; string contextKey = "", loadedYear = ""; int page = 1, total;
@@ -39,7 +40,7 @@
  static string DefaultYear() { var start = DateTime.Today.Month >= 9 ? DateTime.Today.Year : DateTime.Today.Year - 1; return $"{start}/{start + 1}"; }
  static string ContextKey(LearningContextResponse c) => $"{c.CourseId}:{c.ClassId}:{c.UnitId}";
  static string T(string key) => LessonPlanMessages.Get(key);
- protected override async Task OnInitializedAsync() { generation = Session.Generation; identity = CurrentIdentity(); Session.Changed += SessionChanged; if (Allowed) { if (pending is { } draft) { year = draft.AcademicYear; contextKey = $"{draft.CourseId}:{draft.ClassId}:{draft.UnitId}"; title = draft.Title; date = draft.Date; objectives = draft.Objectives ?? ""; content = draft.Content ?? ""; resources = draft.Resources ?? ""; editing = true; } await Load(); } }
+ protected override async Task OnInitializedAsync() { generation = Session.Generation; identity = CurrentIdentity(); Session.Changed += SessionChanged; if (Allowed) { if (pending is { } draft) { year = draft.AcademicYear; contextKey = $"{draft.CourseId}:{draft.ClassId}:{draft.UnitId}"; title = draft.Title; date = draft.Date; objectives = draft.Objectives ?? ""; content = draft.Content ?? ""; resources = draft.Resources ?? ""; editing = true; } else if (PreferredContext is { } preferred) { year = preferred.AcademicYear; } await Load(); } }
  void SessionChanged() { if (generation == Session.Generation && identity == CurrentIdentity()) return; identity = CurrentIdentity(); lifetime.Cancel(); lifetime.Dispose(); lifetime = new(); generation = Session.Generation; rows = []; contexts = []; selected = null;  editing = false; busy = false; error = null; _ = InvokeAsync(StateHasChanged); }
  async Task Load(int? requestedPage = null) {
   if (!Active) return;
@@ -56,7 +57,7 @@
  async Task Search() { if (busy || editing) return; await Load(1); }
  async Task Previous() { if (busy || editing || year != loadedYear || page <= 1) return; await Load(page - 1); }
  async Task Next() { if (busy || editing || year != loadedYear || page * 30 >= total) return; await Load(page + 1); }
- void New() { if (busy || editing || year != loadedYear || pending is not null) return; selected = null; editing = true; contextKey = ""; title = objectives = content = resources = ""; date = DateOnly.FromDateTime(DateTime.Today); error = null; }
+ void New() { if (busy || editing || year != loadedYear || pending is not null) return; selected = null; editing = true; contextKey = PreferredContext is { } preferred && preferred.AcademicYear == loadedYear && contexts.Any(c => c.AcademicYear == loadedYear && ContextKey(c) == ContextKey(preferred)) ? ContextKey(preferred) : ""; title = objectives = content = resources = ""; date = DateOnly.FromDateTime(DateTime.Today); error = null; }
  void Edit(LessonPlanResponse p) { if (busy || editing || year != loadedYear || pending is not null) return; selected = p; editing = true; contextKey = $"{p.CourseId}:{p.ClassId}:{p.UnitId}"; title = p.Title; date = p.Date; objectives = p.Objectives ?? ""; content = p.Content ?? ""; resources = p.Resources ?? ""; error = null; }
  void Cancel() { if (busy || pending is not null) return; editing = false; selected = null; }
  async Task Save() {

@@ -1,22 +1,27 @@
 @inject SchoolGether.Web.Learning.PendingLearningCreation<SchoolGether.Contracts.Learning.CreateLessonPlanRequest> PendingPlans
 @inject SchoolGether.Web.Learning.PendingLearningCreation<SchoolGether.Contracts.Learning.CreateLearningMaterialRequest> PendingMaterials
 <NavigationLock ConfirmExternalNavigation="@HasPendingCreation" OnBeforeInternalNavigation="BeforeNavigation" />
-<div class="member-shell" @onkeydown="HandleKeyAsync">
-    <header class="member-header"><a class="workspace-brand" href="../"><img src="images/sagui-head.png" alt="SaguiLearn" /><strong>@T("Brand")</strong></a><div class="workspace-breadcrumb"><span>@T(Account.Role == "Teacher" ? "RoleTeacher" : "RoleStudent")</span><span aria-hidden="true">/</span><strong>@T(SectionTitle)</strong></div><AppearanceControls Sidebar /><button class="member-menu-toggle" type="button" aria-expanded="@(menu ? "true" : "false")" aria-controls="member-navigation" @ref="menuToggle" @onclick="() => menu = !menu">@T("Menu")</button></header>
+<div class="member-shell teams-workspace" @onkeydown="HandleKeyAsync">
+    <header class="member-header"><a class="workspace-brand" href="../"><img src="images/schoolgether-brand.png" alt="SchoolGether" /><strong>@T("Brand")</strong></a><div class="workspace-breadcrumb"><span>@T(Account.Role == "Teacher" ? "RoleTeacher" : "RoleStudent")</span><span aria-hidden="true">/</span><strong>@AreaTitle(SectionTitle)</strong></div><AppearanceControls Sidebar /><button type="button" class="workspace-notifications" aria-label="@WorkspaceMessages.Get("OpenActivity")" title="@WorkspaceMessages.Get("OpenActivity")" @onclick='() => Navigate("activity")'><WorkspaceIcon Name="Activity" /></button><button class="member-menu-toggle" type="button" aria-expanded="@(menu ? "true" : "false")" aria-controls="member-navigation" @ref="menuToggle" @onclick="() => menu = !menu">@T("Menu")</button></header>
     <aside class="member-sidebar @(menu ? "menu-open" : "")" id="member-navigation">
         <nav aria-label="@T("AccountWorkspace")">
-            @foreach(var item in Areas){<button type="button" title="@T(item.Title)" aria-current="@(section==item.Id ? "page" : null)" @onclick="()=>Navigate(item.Id)"><WorkspaceIcon Name="@item.Icon" /><span>@T(item.Title)</span></button>}
+            @foreach(var item in Areas){<button class="@(item.Id is "classes" or "plans" or "profile" ? "workspace-nav-divider" : null)" type="button" aria-label="@AreaTitle(item.Title)" title="@AreaTitle(item.Title)" aria-current="@(section==item.Id ? "page" : null)" @onclick="()=>Navigate(item.Id)"><WorkspaceIcon Name="@item.Icon" /><span>@AreaTitle(item.Title)</span></button>}
         </nav>
         <div class="workspace-account"><span class="account-avatar" aria-hidden="true">@Initial</span><div><strong>@Account.Name</strong><span>@T(Account.Role == "Teacher" ? "RoleTeacher" : "RoleStudent")</span></div><button type="button" disabled="@Busy" aria-label="@T("SignOut")" title="@T("SignOut")" @onclick="SignOut"><WorkspaceIcon Name="Exit" /></button></div>
         <a class="workspace-return" href="../"><WorkspaceIcon Name="External" />@T("PublicBack")</a>
     </aside>
     <section class="member-content" aria-busy="@(Busy ? "true" : "false")">
         @if (navigationBlocked && HasPendingCreation) { <p role="alert">@SchoolGether.Web.Learning.LearningMaterialMessages.Get("Pending")</p> }
-        @if(section=="classes"){<SchoolGether.Web.Learning.ClassroomOverview @key="Account.Id" />}
-        else if(section=="plans" && Account.Role=="Teacher"){<SchoolGether.Web.Learning.LessonPlans @key="Account.Id" />}
-        else if(section=="materials"){<SchoolGether.Web.Learning.TeachingMaterials @key="Account.Id" />}
+        @if(section=="classes"){<SchoolGether.Web.Learning.ClassroomOverview @key="Account.Id" MaterialsRequested="OpenMaterials" PlansRequested="OpenPlans" />}
+        else if(section=="plans" && Account.Role=="Teacher"){<SchoolGether.Web.Learning.LessonPlans @key="Account.Id" PreferredContext="preferredContext" />}
+        else if(section=="materials"){<SchoolGether.Web.Learning.TeachingMaterials @key="Account.Id" PreferredContext="preferredContext" />}
         else if (section=="calendar") { <SchoolGether.Web.Calendar.SchoolCalendar @key="Account.Id" /> }
         else if (section=="support" && Account.Role == "Teacher") { <SchoolGether.Web.Support.SupportWorkspace @key="Account.Id" /> }
+        else if (section is "activity" or "chat" or "tasks")
+        {
+            <div class="page-heading"><h1>@AreaTitle(SectionTitle)</h1></div>
+            <WorkspaceUnavailable Feature="@(section == "activity" ? "Activity" : section == "chat" ? "Chat" : "Tasks")" />
+        }
         else
         {
             <div class="page-heading"><div><h1 tabindex="-1" @ref="heading">@T("ProfileTitle")</h1><p class="platform-intro">@T("MemberWorkspaceHelp")</p></div><button type="button" disabled="@Busy" @onclick="Refresh">@T(Busy ? "RefreshingProfile" : "RefreshProfile")</button></div>
@@ -33,13 +38,17 @@
     [Parameter] public string? Feedback { get; set; }
     [Parameter] public bool IsError { get; set; }
     private string section="classes";
+    private SchoolGether.Contracts.Learning.LearningContextResponse? preferredContext;
     private bool HasPendingCreation => PendingPlans.Request is not null || PendingMaterials.Request is not null;
     private bool navigationBlocked;
     private void BeforeNavigation(Microsoft.AspNetCore.Components.Routing.LocationChangingContext context) { if (HasPendingCreation) { context.PreventNavigation(); navigationBlocked = true; } }
     private bool menu, focus;
     private IEnumerable<(string Id,string Title,string Icon)> Areas {
         get {
+            yield return ("activity","Activity","Activity");
+            yield return ("chat","Chat","Chat");
             yield return ("classes","MemberClasses","Learning");
+            yield return ("tasks","Tasks","Tasks");
             if(Account.Role=="Teacher")yield return ("plans","LessonPlans","Courses");
             yield return ("materials","TeachingMaterials","Courses");
             yield return ("calendar","Calendar","Calendar");
@@ -51,7 +60,10 @@
     private ElementReference heading, menuToggle;
     private string Initial => Account.Name.Trim().FirstOrDefault().ToString().ToUpperInvariant();
     private static string T(string key) => UiMessages.Get(key);
-    private void Navigate(string value) { if(!Areas.Any(x=>x.Id==value))return;section=value;menu=false;focus=value=="profile"; }
+    private static string AreaTitle(string key) => key is "Activity" or "Chat" or "Tasks" ? WorkspaceMessages.Get(key) : T(key);
+    private void Navigate(string value) { if(!Areas.Any(x=>x.Id==value))return;preferredContext=null;section=value;menu=false;focus=value=="profile"; }
+    private void OpenMaterials(SchoolGether.Contracts.Learning.LearningContextResponse context) { preferredContext=context;section="materials";menu=false; }
+    private void OpenPlans(SchoolGether.Contracts.Learning.LearningContextResponse context) { if (Account.Role != "Teacher") return;preferredContext=context;section="plans";menu=false; }
     protected override async Task OnAfterRenderAsync(bool firstRender) { if (focus && section=="profile") { focus = false; await heading.FocusAsync(); } }
     private async Task HandleKeyAsync(KeyboardEventArgs e) { if (e.Key == "Escape" && menu) { menu = false; await menuToggle.FocusAsync(); } }
 }

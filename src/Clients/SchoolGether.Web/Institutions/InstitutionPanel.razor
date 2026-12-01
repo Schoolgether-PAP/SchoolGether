@@ -3,9 +3,9 @@
 @using SchoolGether.Contracts.Billing
 @inherits InstitutionView
 @inject InstitutionApiClient Api
-<div class="institution-shell" @onkeydown="HandleKeyAsync">
+<div class="institution-shell teams-workspace" @onkeydown="HandleKeyAsync">
     <header class="institution-header">
-        <a class="workspace-brand" href="../"><img src="images/sagui-head.png" alt="SaguiLearn" /><strong>@T("Brand")</strong></a>
+        <a class="workspace-brand" href="../"><img src="images/schoolgether-brand.png" alt="SchoolGether" /><strong>@T("Brand")</strong></a>
         <div class="workspace-breadcrumb"><span>@T("InstitutionArea")</span><span aria-hidden="true">/</span><strong>@T(area)</strong></div>
         <AppearanceControls Sidebar /><button class="menu-toggle" type="button" aria-expanded="@(menuOpen ? "true" : "false")" aria-controls="institution-navigation" @ref="menuToggle" @onclick="() => menuOpen = !menuOpen">@T(menuOpen ? "InstitutionCloseMenu" : "InstitutionOpenMenu")</button>
     </header>
@@ -16,7 +16,7 @@
             <nav aria-label="@T("InstitutionAreas")">
                 @foreach (var item in Areas)
                 {
-                    <button type="button" disabled="@(Busy || !CanNavigate(item))" title="@T(item)" aria-current="@(area == item ? "page" : null)" @onclick="() => NavigateAsync(item)"><WorkspaceIcon Name="@item" /><span>@T(item)</span></button>
+                    <button type="button" class="@(item is "Support" or "InstitutionSetup" ? "workspace-nav-divider" : null)" disabled="@(Busy || !CanNavigate(item))" title="@T(item)" aria-current="@(area == item ? "page" : null)" @onclick="() => NavigateAsync(item)"><WorkspaceIcon Name="@item" /><span>@T(item)</span></button>
                 }
             </nav>
             <div class="workspace-account"><span class="account-avatar" aria-hidden="true">@Initial</span><div><strong>@Session.Account?.Name</strong><span>@T("RoleInstitutionAdmin")</span></div><button type="button" aria-label="@T("SignOut")" title="@T("SignOut")" @onclick="LeaveAsync"><WorkspaceIcon Name="Exit" /></button></div>
@@ -57,7 +57,7 @@
                 <p class="page-introduction">@T("InstitutionOverviewHelp")</p>
                 <section class="institution-overview" aria-labelledby="institution-name">
                     <div class="overview-details">
-                        <img class="overview-school-logo" src="images/schoolgether-restored.png" alt="" />
+                        <img class="overview-school-logo" src="images/schoolgether-brand.png" alt="" />
                         <h2 id="institution-name">@setup.Name</h2>
                         <dl class="institution-facts">
                             <div><dt>@T("InstitutionYear")</dt><dd>@(setup.AcademicYear ?? T("InstitutionPending"))</dd></div>

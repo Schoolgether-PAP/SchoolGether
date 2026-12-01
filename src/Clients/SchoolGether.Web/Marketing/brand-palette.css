@@ -1,0 +1,116 @@
+/* Final public palette. Keep the approved institutional layout and original logos. */
+html:not([data-theme=dark]) .company-site .plan-row { border-color:#000; }
+.company-site {
+    --brand-purple: #503465;
+    --brand-lavender: #9475b5;
+    --brand-lilac: #d9c7eb;
+    --brand-lime: #aace91;
+    --brand-green: #63903b;
+    --ink: #30243a;
+    --plum: var(--brand-purple);
+    --forest: var(--brand-purple);
+    --green: var(--brand-purple);
+    --lime: var(--brand-lime);
+    --sage: var(--brand-lime);
+    --sand: var(--brand-lilac);
+    --cream: #f5f0f9;
+    --line: #d3c7dd;
+    --muted: #62546c;
+    --surface: #fff;
+    --surface-soft: #f5f0f9;
+    --text: var(--ink);
+    --text-secondary: var(--muted);
+    --border: #9475b5;
+    --active: #e9dff2;
+    --brand-ink: var(--brand-purple);
+}
+
+.company-site :is(.company-hero, .company-page-intro) { background: #e9dff2; }
+.company-site :is(.product-introduction, .dedicated-contact, .enrolment, .modules) { background: var(--cream); }
+.company-site .pricing { background: #f5f0f9; color: var(--ink); }
+.company-site :is(.pricing h2, .plan-row h3, .plan-row p strong) { color: var(--brand-purple); }
+.company-site :is(.pricing-copy p, .pricing-copy .pricing-note, .plan-row p span, .demo-prices, .demo-note) { color: var(--muted); }
+.company-site .plan-row { background: var(--surface); color: var(--ink); border-color: var(--brand-lavender); }
+.company-site .plan-features li { border-color: var(--line); }
+
+/* White on the darkest purple; pale green always carries dark text. */
+.company-site :is(.button-green, .plan-row .button, .app-tabs button[aria-selected=true], .view-toggle button[aria-pressed=true]) {
+    background: var(--brand-purple);
+    color: #fff;
+    border-color: var(--brand-purple);
+}
+.company-site :is(.button-green, .plan-row .button):hover { background: #402950; }
+.company-site .button-outline { color: var(--brand-purple); box-shadow: inset 0 0 0 1px var(--brand-purple); }
+.company-site .button-outline:hover { background: #e9dff2; }
+.company-site .button-light { background: var(--brand-lime); color: #30243a; }
+.company-site .button-light:hover { background: #bedaaa; }
+.company-site :is(.avatar, .sample-message, .form-status:not(:empty)) { background: var(--brand-lime); color: #30243a; }
+.company-site .sample-message>span { color: #3e3546; }
+.company-site .message.sent { background: var(--brand-lime); color: #30243a; }
+.company-site .message.sent time { color: #3e3546; }
+.company-site .message.received { background: #e9dff2; color: #30243a; }
+.company-site .message.received time { color: #62546c; }
+.company-site :is(.tone-sage, .tone-sand) { background: var(--brand-lime); color: #30243a; }
+.company-site :is(.tone-plum, .tone-blue) { background: var(--brand-lilac); color: #30243a; }
+.company-site :is(.event-detail, .material-detail, .view-toggle) { background: var(--cream); }
+.company-site :is(.app-tabs button:not([aria-selected=true]), .icon-button, .material-list>button):hover { background: #e9dff2; }
+.company-site :is(.calendar-cell, .product-topbar, .product-bottom, .agenda-item) { border-color: var(--line); }
+.company-site :is(.dot-list li, .check-list li):before { background: var(--brand-green); }
+.company-site .pricing-rule { background: var(--brand-lime); }
+.company-site :is(input, textarea) { border-color: var(--brand-lavender); }
+.company-site :is(input, textarea)::placeholder { color: var(--muted); }
+.company-site :focus-visible { outline-color: var(--brand-purple); }
+.company-site ::selection { background: var(--brand-lime); color: #30243a; }
+
+.company-site .site-footer { background: var(--brand-purple); color: #fff; }
+.company-site :is(.footer-brand>span, .footer-link, .footer-layout>p) { color: #eaddf4; }
+.company-site .company-footer .copyright { border-color: var(--brand-lavender); }
+.company-site .preview-status { background: #e9dff2; color: #503465; border-color: var(--line); }
+
+/* Fit the complete supplied product artwork inside the existing image boxes. */
+.company-site .school-mark img { width: 100%; height: 100%; left: 0; top: 0; object-fit: contain; }
+.company-site .product-identity img { mix-blend-mode: normal; }
+
+html[data-theme=dark] .company-site {
+    --ink: #f1eaf6;
+    --plum: #d9c7eb;
+    --forest: #d9c7eb;
+    --green: #aace91;
+    --cream: #221b29;
+    --line: #695678;
+    --muted: #d0c0dc;
+    --surface: #2b2233;
+    --surface-soft: #1c1722;
+    --text: var(--ink);
+    --text-secondary: var(--muted);
+    --border: #9475b5;
+    --active: #503465;
+    --brand-ink: #d9c7eb;
+}
+html[data-theme=dark] .company-site :is(.site-header, .main-nav, .product-preview, .app-panel, .product-topbar, .plan-row, dialog) {
+    background: var(--surface); color: var(--text); border-color: var(--line);
+}
+html[data-theme=dark] .company-site :is(.company-hero, .company-page-intro, .product-introduction, .pricing, .dedicated-contact, .enrolment, .modules) {
+    background: var(--surface-soft); color: var(--text);
+}
+html[data-theme=dark] .company-site :is(h1 span, h2 span, .plan-row h3, .plan-row p strong, .product-brand strong, .email-link, .calendar-day span, .agenda-date strong) { color: #d9c7eb; }
+html[data-theme=dark] .company-site :is(.demo-note, .pricing-copy p, .pricing-copy .pricing-note, .plan-row p span, .demo-prices, .product-bottom, .calendar-day) { color: var(--muted); }
+html[data-theme=dark] .company-site :is(.button-green, .plan-row .button, .app-tabs button[aria-selected=true], .view-toggle button[aria-pressed=true]) {
+    background: #aace91; color: #30243a; border-color: #aace91;
+}
+html[data-theme=dark] .company-site :is(.button-green, .plan-row .button):hover { background: #bedaaa; }
+html[data-theme=dark] .company-site .button-outline { color: #d9c7eb; box-shadow: inset 0 0 0 1px #9475b5; }
+html[data-theme=dark] .company-site .button-outline:hover { background: #503465; }
+html[data-theme=dark] .company-site :is(.app-tabs button:not([aria-selected=true]), .icon-button, .material-list>button):hover { background: #503465; }
+html[data-theme=dark] .company-site :is(.event-detail, .material-detail, .view-toggle) { background: var(--surface); }
+html[data-theme=dark] .company-site :is(input, textarea, select, .icon-button, .app-tabs button, .view-toggle button) {
+    background: var(--surface); color: var(--text); border-color: var(--border);
+}
+html[data-theme=dark] .company-site :is(.app-tabs button[aria-selected=true], .view-toggle button[aria-pressed=true]) { background: #aace91; color: #30243a; }
+html[data-theme=dark] .company-site :is(.message.sent p, .message.received p) { color: #30243a; }
+html[data-theme=dark] .company-site .message time { color: #3e3546; }
+html[data-theme=dark] .company-site :is(.calendar-event, .agenda-event) { color: #30243a; }
+html[data-theme=dark] .company-site .site-footer { background: #503465; color: #f1eaf6; }
+html[data-theme=dark] .company-site .site-footer p { color: #eaddf4; }
+html[data-theme=dark] .company-site .preview-status { background: #2b2233; color: #d9c7eb; border-color: var(--line); }
+html[data-theme=dark] .company-site :focus-visible { outline-color: #aace91; }
