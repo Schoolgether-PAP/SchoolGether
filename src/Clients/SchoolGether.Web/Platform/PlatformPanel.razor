@@ -3,14 +3,21 @@
 @inherits PlatformView
 @inject PlatformApiClient Api
 @inject IdentitySession Session
-<div class="platform-shell">
+<div class="platform-shell teams-workspace">
+        <header class="platform-topbar">
+            <a class="workspace-brand" href="../"><img src="images/schoolgether-brand.png" alt="SchoolGether" /><strong>@T("Brand")</strong></a>
+            <button type="button" class="mobile-menu" @onclick="() => menu = true">@T("Menu")</button>
+            <div class="workspace-breadcrumb"><span>@T("PlatformAdministration")</span><span aria-hidden="true">/</span><strong>@T(area)</strong></div>
+            <div class="area-search"><label class="sr-only" for="area-search">@T("SearchAreas")</label><WorkspaceIcon Name="Search" /><input id="area-search" type="search" placeholder="@T("SearchAreas")" @bind="search" @bind:event="oninput" /></div>
+            <AppearanceControls Sidebar />
+            <button class="topbar-profile" type="button" aria-label="@T("ProfileTitle")" @onclick='() => NavigateAsync("PlatformProfile")'><span class="account-avatar" aria-hidden="true">@Initial</span></button>
+        </header>
     <aside class="platform-sidebar">
-        <a class="workspace-brand" href="../"><img src="images/sagui-head.png" alt="SaguiLearn" /><strong>@T("Brand")</strong></a>
         <p class="workspace-context">@T("PlatformAdministration")</p>
         <nav aria-label="@T("PlatformAreas")">
             @foreach (var item in FilteredAreas)
             {
-                <button type="button" title="@T(item)" aria-current="@(area == item ? "page" : null)" @onclick="() => NavigateAsync(item)"><WorkspaceIcon Name="@item" /><span>@T(item)</span></button>
+                <button type="button" class="@(item is "Support" or "PlatformProfile" ? "workspace-nav-divider" : null)" title="@T(item)" aria-current="@(area == item ? "page" : null)" @onclick="() => NavigateAsync(item)"><WorkspaceIcon Name="@item" /><span>@T(item)</span></button>
             }
         </nav>
         @if (!FilteredAreas.Any()) { <p class="navigation-empty" role="status">@T("NoMatchingAreas")</p> }
@@ -25,12 +32,6 @@
         <a class="workspace-return" href="../"><WorkspaceIcon Name="External" />@T("PublicBack")</a>
     </aside>
     <div class="platform-main">
-        <header class="platform-topbar">
-            <button type="button" class="mobile-menu" @onclick="() => menu = true">@T("Menu")</button>
-            <AppearanceControls Sidebar /><div class="workspace-breadcrumb"><span>@T("PlatformAdministration")</span><span aria-hidden="true">/</span><strong>@T(area)</strong></div>
-            <div class="area-search"><label class="sr-only" for="area-search">@T("SearchAreas")</label><WorkspaceIcon Name="Search" /><input id="area-search" type="search" placeholder="@T("SearchAreas")" @bind="search" @bind:event="oninput" /></div>
-            <button class="topbar-profile" type="button" aria-label="@T("ProfileTitle")" @onclick='() => NavigateAsync("PlatformProfile")'><span class="account-avatar" aria-hidden="true">@Initial</span></button>
-        </header>
         <section class="platform-workspace" aria-busy="@(Busy ? "true" : "false")">
             @if (Error is not null) { <p role="alert" class="feedback error-message">@Error</p><button type="button" @onclick="LoadContextAsync">@T("Retry")</button> }
             @if (context is null) { <p role="status">@T("Loading")</p> }
@@ -53,7 +54,7 @@
 @if (menu)
 {
     <PlatformDialog Title="@T("Menu")" Drawer Cancel="() => menu = false">
-        <nav aria-label="@T("MobileAreas")">@foreach (var item in FilteredAreas) { <button type="button" title="@T(item)" aria-current="@(area == item ? "page" : null)" @onclick="() => NavigateAsync(item)"><WorkspaceIcon Name="@item" />@T(item)</button> }</nav>
+        <nav aria-label="@T("MobileAreas")">@foreach (var item in FilteredAreas) { <button type="button" class="@(item is "Support" or "PlatformProfile" ? "workspace-nav-divider" : null)" title="@T(item)" aria-current="@(area == item ? "page" : null)" @onclick="() => NavigateAsync(item)"><WorkspaceIcon Name="@item" />@T(item)</button> }</nav>
         @if (!FilteredAreas.Any()) { <p role="status">@T("NoMatchingAreas")</p><button type="button" @onclick='() => search = ""'>@T("ClearAreaSearch")</button> }
         <details class="workspace-saved"><summary>@T("SavedNavigation")</summary><span>@T("Favorites")</span>
             @foreach (var item in favorites.Where(Areas.Contains)) { <button type="button" @onclick="() => NavigateAsync(item)">@T(item)</button> }

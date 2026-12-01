@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader><resheader name="version"><value>2.0</value></resheader>
+  <data name="Activity"><value>Atividade</value></data><data name="Chat"><value>Chat</value></data><data name="Tasks"><value>Tarefas</value></data><data name="Posts"><value>Publicações</value></data>
+  <data name="Unavailable"><value>Em desenvolvimento</value></data>
+  <data name="ChatHelp"><value>O chat entre utilizadores ainda não está disponível. O suporte à SchoolGether mantém-se na área de Suporte, para os perfis com acesso.</value></data>
+  <data name="TasksHelp"><value>A criação de trabalhos, as entregas dos alunos e o feedback ainda não estão disponíveis. As planificações, os materiais e o calendário mantêm os seus percursos próprios.</value></data>
+  <data name="ActivityHelp"><value>O centro de notificações da comunidade escolar ainda não está disponível. Consulte o calendário e os materiais para acompanhar a informação já publicada.</value></data>
+  <data name="PostsHelp"><value>As publicações e as conversas da turma ainda não estão disponíveis. Os materiais publicados podem ser consultados na área de Materiais.</value></data>
+  <data name="OpenActivity"><value>Abrir atividade e notificações</value></data>
+</root>

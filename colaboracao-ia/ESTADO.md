@@ -1,4 +1,22 @@
-# Estado de colaboração — 27/11/2026
+# Estado de colaboração — 01/12/2026
+
+## Login da pré-visualização local — 01/12
+
+- Corrigida a comunicação da pré-visualização na porta 57643: o servidor estático chamava uma API cujo CORS não permitia essa origem local.
+- Usar `scripts/preview_web.py` sobre a pasta pública `site` do pacote; ver `docs/local-preview.md`. API HTTPS fixa, apenas loopback, sem alterações do CORS ou autenticação publicados.
+- Seis testes aprovados e resposta real 401 no navegador com conta inexistente; entrada numa conta real aguarda nova tentativa do utilizador. Não guardar palavras-passe.
+- Registo: `registos/2026-12-01-login-preview-codex.md`. Suporte em tempo real não validado nesta correção.
+
+## Integração visual do modelo 5 — 01/12
+
+- Ramo `feature/teams-workspace-model-5`, baseado em `origin/feature/learning-materials` b2c0369 (PR #22 integrado). Não contém novas migrações nem alterações da API.
+- Modelo 5 da segunda série aprovado pelo utilizador: nova paleta roxa/verde, logótipo SchoolGether, cabeçalho roxo, menu escurecido com separadores e área de trabalho ampla nos quatro perfis. O site público conserva estrutura, textos, preços e percursos; muda a identidade de cor e o logótipo do produto.
+- Turmas de professores/alunos usam apenas contextos autorizados devolvidos pela API. Cartões abrem detalhe de curso/ano/disciplinas reais. Não são inventadas contagens de alunos, participantes ou publicações.
+- Ações de materiais/planificações abrem a área geral do ano letivo; a disciplina é pré-selecionada apenas ao criar, se continuar autorizada. Pedidos incertos têm prioridade sobre esta preferência e mantêm o protocolo de repetição existente.
+- Chat, tarefas, publicações e notificações gerais continuam sem backend. Os respetivos ecrãs indicam a indisponibilidade apenas quando abertos. Não levar as simulações/localStorage do protótipo para produção nem confundir o chat escolar com o suporte existente.
+- Validação: 17 testes Web aprovados, build Release sem avisos/erros; inspeção do Blazor publicado localmente com respostas HTTP controladas nos quatro perfis, temas claro/escuro e largura 390px. Estes ensaios não provam uma publicação online nem o funcionamento de APIs simuladas.
+- Plano: `docs/superpowers/plans/2026-12-01-teams-workspace-model-5.md`; registo: `registos/2026-12-01-modelo-5-teams-codex.md`.
+- Próximo incremento funcional: especificar e implementar permissões/persistência do chat e das atividades/entregas/feedback; depois ligar os ecrãs correspondentes. A publicação Web deve ser confirmada separadamente do commit/merge, conforme o procedimento existente.
 
 Desenvolvimento retomado por pedido do utilizador. Este ficheiro descreve o estado atual; os registos datados conservam o histórico e os limites de cada entrega.
 
