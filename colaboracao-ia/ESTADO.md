@@ -1,5 +1,12 @@
 # Estado de colaboração — 01/12/2026
 
+## Layout amplo, logótipo e login — 01/12
+
+- Removido o teto de largura do site público; introdução alinhada à esquerda, com grelhas e cartões a aproveitar a largura disponível. Textos conservam medida de leitura.
+- Novo `schoolgether-badge.png`, exterior transparente/interior branco, preparado pela ferramenta de imagem. Original preservado; referências atualizadas no site, login e quatro painéis.
+- Login redesenhado em duas áreas no desktop e uma coluna no móvel. Formulário, validação, acessibilidade e autenticação preservados; apenas conteúdo de apresentação, recursos e CSS alterados.
+- 17 testes Web aprovados, pacote Release gerado e verificação visual em claro/escuro. Registo: `registos/2026-12-01-layout-amplo-login-codex.md`. Pré-visualização na porta 57643; publicação online separada.
+
 ## Tema escuro e seletor por ícones — 01/12
 
 - Corrigidos conflitos entre preferências antigas e paleta nova: separação das secções, contraste dos eventos/mensagens e tokens do login/rodapé.

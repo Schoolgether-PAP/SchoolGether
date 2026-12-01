@@ -12,7 +12,7 @@ Referência aprovada pelo utilizador em 01/12/2026: modelo 5 da segunda série. 
 | Verde suave | #AACE91 | Capas alternativas e estados positivos com texto escuro |
 | Verde escuro | #63903B | Indicadores e acentos secundários |
 
-Logótipo integral fornecido pelo utilizador: `schoolgether-brand.png`. Conservar proporções e fundo da imagem; não o redesenhar por CSS. O símbolo da SaguiLearn permanece no site institucional. Os painéis usam o logótipo SchoolGether e o nome legível no cabeçalho.
+Logótipo original fornecido pelo utilizador: `schoolgether-brand.png`, conservado como fonte. A pedido do utilizador, `schoolgether-badge.png` é a versão para interface com exterior transparente e interior branco, preparada com a ferramenta de imagem. Não redesenhar o símbolo por CSS. O símbolo da SaguiLearn permanece no site institucional. Os painéis usam o logótipo SchoolGether e o nome legível no cabeçalho.
 
 ## Modo de utilização
 
@@ -21,6 +21,8 @@ Os painéis são interfaces de trabalho: navegação previsível, conteúdo leg�
 - Cabeçalho compacto com identidade, área atual, preferências e controlos já implementados.
 - Navegação lateral ligeiramente mais escura que a superfície, divisórias finas e área ativa indicada por cor e `aria-current`.
 - Conteúdo alinhado ao topo e à esquerda, sem limite global de largura ou centragem vertical.
+- Site público com margens laterais fluidas e sem teto de 1360px: introdução alinhada à esquerda e grelhas amplas. Conservar medidas de leitura nos parágrafos.
+- Login em duas áreas amplas: apresentação do produto e formulário, com superfícies distintas, sem cartão flutuante. Uma coluna abaixo de 900px; campos de pelo menos 54px.
 - Turmas em cartões com capa de cor; o cartão representa dados autorizados do curso, turma, disciplinas e ano letivo.
 - Detalhe da turma com disciplinas reais e ações para os percursos pedagógicos existentes.
 - Grelhas de indicadores com colunas/span coerentes; em telemóvel, uma coluna e navegação móvel existente.

@@ -1066,4 +1066,10 @@
   <data name="SignupFeatureAvailable" xml:space="preserve"><value>Disponível na plataforma</value></data>
   <data name="SignupEdit" xml:space="preserve"><value>Editar</value></data>
   <data name="SignupExcludesTax" xml:space="preserve"><value>Preço base, acrescido de IVA.</value></data>
+  <data name="LoginEyebrow" xml:space="preserve"><value>A tua comunidade escolar</value></data>
+  <data name="LoginStoryTitle" xml:space="preserve"><value>O teu dia na escola, num só lugar.</value></data>
+  <data name="LoginStoryDescription" xml:space="preserve"><value>Entra no teu espaço para preparar aulas, partilhar conhecimento e acompanhar a vida da escola.</value></data>
+  <data name="LoginClasses" xml:space="preserve"><value>As tuas turmas e disciplinas</value></data>
+  <data name="LoginMaterials" xml:space="preserve"><value>Materiais sempre organizados</value></data>
+  <data name="LoginCalendar" xml:space="preserve"><value>O calendário da tua escola</value></data>
 </root>
