@@ -1,5 +1,13 @@
 # Estado de colaboração — 01/12/2026
 
+## Versão atual publicada — 01/12
+
+- GitHub Pages publica agora `20319c7` (artefactos `c79af97`, job `46765891118` aprovado). Inclui modelo 5, temas/ícones, layout amplo, logótipo transparente e novo login.
+- Link do README conserva https://schoolgether-pap.github.io/SchoolGether/. O problema era o ramo gh-pages ainda servir o código de novembro; não era um redirecionamento incorreto.
+- CI do código `46764785784` aprovado e revisão independente concluída. Test-PublicDeployment passou; recursos novos 200, WASM idêntico ao pacote, health/ready 200. Sem alterações da API ou da base de dados.
+- PR #24 já tinha sido integrado antes dos últimos ajustes visuais. Esses ajustes e este registo estão agora no PR #25 para `feature/learning-materials`; não continuar a apontar para o PR fechado como se recebesse novos commits.
+- Registo: `registos/2026-12-01-publicacao-modelo-5-codex.md`. Nas próximas publicações, atualizar gh-pages e verificar manifesto antes de anunciar que o site online mudou.
+
 ## Layout amplo, logótipo e login — 01/12
 
 - Removido o teto de largura do site público; introdução alinhada à esquerda, com grelhas e cartões a aproveitar a largura disponível. Textos conservam medida de leitura.
