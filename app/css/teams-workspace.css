@@ -1,0 +1,256 @@
+/* Model 5: one shared workspace, with the existing preference state as source of truth. */
+/* Resolve shared preference tokens at the app root, including login and footer. */
+html[data-theme=dark] #app {
+    --surface:#28222f; --surface-soft:#201b26; --text:#f0eaf5; --text-secondary:#c2b5cc;
+    --border:#70607f; --active:#45334f; --brand-ink:#d9c7eb;
+    --ink:var(--text); --muted:var(--text-secondary); --line:var(--border);
+    --canvas:var(--surface-soft); --forest:#d9c7eb; --plum:#d9c7eb; --cream:#201b26;
+}
+#app .teams-workspace {
+    --surface:#fff; --surface-soft:#faf9fc; --text:#33263e; --text-secondary:#6d5f78;
+    --border:#d7cddd; --active:#e8dff1; --brand-ink:#503465;
+    --ink:var(--text); --muted:var(--text-secondary); --line:var(--border); --line-soft:#e7e0ec;
+    --canvas:var(--surface-soft); --action:#503465; --accent:#63903b;
+    --rail:#e7e1ed; --rail-ink:#554460; --rail-line:#cfc2d9;
+    display:grid; grid-template-columns:176px minmax(0,1fr); grid-template-rows:auto minmax(0,1fr);
+    width:100%; max-width:none; min-height:100dvh; margin:0; align-content:start;
+    background:var(--surface-soft); color:var(--text); font-family:'Public Sans',sans-serif;
+    accent-color:#9475b5; caret-color:#9475b5; scrollbar-color:#9475b5 var(--surface-soft);
+}
+html[data-theme=dark] #app .teams-workspace {
+    --surface:#28222f; --surface-soft:#201b26; --text:#f0eaf5; --text-secondary:#c2b5cc;
+    --border:#4b3d58; --active:#45334f; --brand-ink:#d9c7eb; --line-soft:#3c3047;
+    --action:#d9c7eb; --accent:#aace91; --rail:#18131e; --rail-ink:#cbbdd5; --rail-line:#392d44;
+    color-scheme:dark;
+}
+#app .teams-workspace.member-shell {grid-template-columns:116px minmax(0,1fr)}
+#app .teams-workspace :is(.platform-topbar,.institution-header,.member-header) {
+    grid-column:1/-1; grid-row:1; display:flex; align-items:center; flex-wrap:nowrap;
+    min-height:60px; padding:8px 20px; gap:20px; border:0; border-bottom:1px solid #ffffff1a;
+    background:#503465; color:#fff; position:sticky; top:0; z-index:20;
+}
+#app .teams-workspace .workspace-brand {display:flex; width:175px; min-width:175px; flex:0 0 175px; min-height:40px; margin:0; color:white}
+#app .teams-workspace .workspace-brand img {width:40px; height:40px; flex:0 0 40px; object-fit:contain; background:#fff; border-radius:4px}
+#app .teams-workspace .workspace-brand strong {color:#fff; font-size:1rem; font-weight:650; white-space:nowrap}
+#app .teams-workspace :is(.workspace-breadcrumb,.workspace-breadcrumb strong) {color:#f0e5f7; font-size:.78rem}
+#app .teams-workspace .workspace-breadcrumb {overflow:hidden; gap:9px}
+#app .teams-workspace .workspace-breadcrumb strong {overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+#app .teams-workspace .appearance-controls {margin-left:auto; flex-shrink:0; gap:7px}
+#app .teams-workspace :is(.appearance-control select,.sidebar-collapse,.member-menu-toggle,.menu-toggle,.mobile-menu) {background:#ffffff12; color:#fff; border:1px solid #ffffff45; min-height:40px; border-radius:6px; font-size:.75rem}
+#app .teams-workspace .appearance-control select {width:auto; max-width:120px; padding:7px 24px 7px 9px}
+#app .teams-workspace .appearance-control option {background:var(--surface); color:var(--text)}
+#app .teams-workspace .area-search {width:min(240px,22vw); margin:0}
+#app .teams-workspace .area-search input {width:100%; background:#ffffff12; color:#fff; border-color:#ffffff45}
+#app .teams-workspace .area-search :is(input::placeholder,.workspace-icon) {color:#e8dff1}
+#app .teams-workspace .topbar-profile {background:transparent; padding:0; border:0}
+#app .teams-workspace :is(.platform-sidebar,.institution-sidebar,.member-sidebar) {
+    grid-column:1; grid-row:2; position:sticky; top:60px; height:calc(100dvh - 60px); align-self:start;
+    display:flex; flex-direction:column; gap:12px; padding:16px 10px 12px; overflow:auto;
+    background:var(--rail); color:var(--rail-ink); border:0; border-right:1px solid var(--rail-line);
+}
+#app .teams-workspace :is(.platform-main,.institution-content,.member-content) {grid-column:2; grid-row:2; min-width:0; align-self:stretch}
+#app .teams-workspace :is(.platform-workspace,.institution-content,.member-content) {width:100%; max-width:none; margin:0; padding:28px 30px 40px; background:var(--surface-soft); color:var(--text)}
+#app .teams-workspace :is(.platform-sidebar,.institution-sidebar,.member-sidebar) nav {display:flex; flex-direction:column; gap:4px; padding-bottom:14px; border-bottom:1px solid var(--rail-line)}
+#app .teams-workspace :is(.platform-sidebar,.institution-sidebar,.member-sidebar) nav button {display:flex; gap:10px; align-items:center; width:100%; min-height:47px; padding:10px; border:0; border-radius:6px; background:transparent; color:var(--rail-ink); font-size:.78rem; line-height:1.35; font-weight:550; box-shadow:none; text-align:left; overflow-wrap:anywhere}
+#app .teams-workspace .member-sidebar nav button {flex-direction:column; justify-content:center; gap:5px; font-size:.69rem; text-align:center; min-height:62px; padding:8px 3px}
+#app .teams-workspace :is(.platform-sidebar,.institution-sidebar,.member-sidebar) nav button[aria-current=page] {background:var(--active); color:var(--brand-ink); box-shadow:inset 3px 0 #9475b5; font-weight:700}
+#app .teams-workspace :is(.platform-sidebar,.institution-sidebar,.member-sidebar) nav button:hover:enabled {background:var(--active); color:var(--brand-ink)}
+#app .teams-workspace :is(.workspace-context,.sidebar-institution,.navigation-empty) {font-size:.72rem; color:var(--rail-ink); margin:0; padding:0 6px; overflow-wrap:anywhere; line-height:1.5}
+#app .teams-workspace .workspace-saved {margin:0; padding:0 3px 12px; border:0; border-bottom:1px solid var(--rail-line)}
+#app .teams-workspace .workspace-saved :is(summary,span) {color:var(--rail-ink); font-size:.72rem}
+#app .teams-workspace .workspace-saved button {background:transparent; color:var(--rail-ink); font-size:.72rem; border:0; text-align:left; padding:8px; width:100%}
+#app .teams-workspace .workspace-account {display:flex; flex-wrap:wrap; gap:8px; padding-top:14px; border-color:var(--rail-line); margin-top:auto}
+#app .teams-workspace .workspace-account :is(strong,div>span) {color:var(--rail-ink); font-size:.7rem}
+#app .teams-workspace .workspace-account>button {background:transparent; border:0; color:var(--rail-ink); min-width:40px; min-height:44px}
+#app .teams-workspace .account-avatar {background:#d9c7eb; color:#503465}
+#app .teams-workspace .workspace-return {color:var(--rail-ink); font-size:.7rem; gap:7px; padding:5px; min-height:44px}
+#app .teams-workspace :is(h1,h2,h3,h4,strong,dd) {color:var(--text)}
+#app .teams-workspace :is(p,dt,small,.platform-intro) {color:var(--text-secondary)}
+#app .teams-workspace :is(.dashboard-widget,.data-panel,.member-profile,.institution-overview,.overview-details,.overview-capacity,.support-ticket,.support-conversation,.support-sidebar,.support-composer,.support-message,.support-new-ticket,.metric-row,.metric-row>div,.metric-link,.shortcut-list>button) {background:var(--surface); color:var(--text); border-color:var(--border); box-shadow:none}
+#app .teams-workspace :is(input,textarea,select,button) {border-color:var(--border); color:var(--text); background:var(--surface)}
+#app .teams-workspace :is(input,textarea)::placeholder {color:var(--text-secondary)}
+#app .teams-workspace :is(th,.state-pill,.capacity-help,.demonstration-note,.institution-note) {background:var(--active); color:var(--text); border-color:var(--border)}
+#app .teams-workspace :is(td,.profile-details>div) {border-color:var(--border)}
+#app .teams-workspace tbody tr:hover {background:var(--active)}
+#app .teams-workspace :is(.platform-primary,.primary-action,.button.primary,button.primary) {background:#503465; color:#fff; border-color:#503465}
+html[data-theme=dark] #app .teams-workspace :is(.platform-primary,.primary-action,.button.primary,button.primary) {background:#d9c7eb; color:#33263e; border-color:#d9c7eb}
+#app .teams-workspace :focus-visible {outline:3px solid #9475b5; outline-offset:3px}
+#app .teams-workspace :is(.platform-topbar,.institution-header,.member-header) :focus-visible {outline-color:#d9c7eb}
+#app .teams-workspace ::selection {background:#d9c7eb; color:#33263e}
+/* Real class contexts retain the same navigation and loading states. */
+#app .teams-workspace .classrooms-heading {margin-bottom:20px}
+#app .teams-workspace .classrooms-filter {display:flex; align-items:end; flex-wrap:wrap; gap:12px; padding-bottom:22px; margin-bottom:22px; border-bottom:1px solid var(--border)}
+#app .teams-workspace .classrooms-filter label {max-width:220px; margin:0}
+#app .teams-workspace .classroom-list {display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr)); gap:20px; width:100%; align-items:start}
+#app .teams-workspace .classroom-card {padding:0; border:1px solid var(--border); border-radius:12px; overflow:hidden; background:var(--surface); min-width:0}
+#app .teams-workspace .classroom-card-open {display:flex; flex-direction:column; padding:0; width:100%; border:0; border-radius:0; text-align:left; background:var(--surface); min-height:230px}
+#app .teams-workspace .classroom-card-open:hover {background:var(--active); box-shadow:none}
+#app .teams-workspace .classroom-cover {display:flex; align-items:center; justify-content:center; width:100%; min-height:112px; background:#d9c7eb; color:#503465; font-size:2rem; font-weight:700}
+#app .teams-workspace .classroom-card:nth-child(3n+2) .classroom-cover {background:#aace91; color:#334924}
+#app .teams-workspace .classroom-card:nth-child(3n) .classroom-cover {background:#9475b5; color:#fff}
+#app .teams-workspace .classroom-card-open>:not(.classroom-cover) {margin:0 18px 8px}
+#app .teams-workspace .classroom-card-open>.classroom-cover+* {margin-top:16px}
+#app .teams-workspace .classroom-card-open h2 {font-size:1.05rem}
+#app .teams-workspace .classroom-card-actions {display:flex; gap:8px; flex-wrap:wrap; padding:12px 16px; border-top:1px solid var(--border)}
+#app .teams-workspace .classroom-detail {width:100%; max-width:none; padding:0; border:0; background:transparent}
+#app .teams-workspace .classroom-detail ul {padding-left:22px}
+#app .teams-workspace .classroom-detail li {padding:8px 0; color:var(--text)}
+@media(min-width:901px) {
+    html[data-sidebar=collapsed] #app .teams-workspace {grid-template-columns:80px minmax(0,1fr)}
+    html[data-sidebar=collapsed] #app .teams-workspace :is(.platform-sidebar,.institution-sidebar,.member-sidebar) {padding-inline:5px}
+    html[data-sidebar=collapsed] #app .teams-workspace :is(.platform-sidebar,.institution-sidebar,.member-sidebar) nav button {flex-direction:column; padding:8px 2px; gap:5px; font-size:.63rem; min-height:63px; text-align:center}
+    html[data-sidebar=collapsed] #app .teams-workspace :is(.platform-sidebar,.institution-sidebar,.member-sidebar) nav button span {position:static; width:auto; height:auto; margin:0; overflow:visible; clip-path:none; white-space:normal; overflow-wrap:anywhere}
+    html[data-sidebar=collapsed] #app .teams-workspace .workspace-account {flex-direction:column}
+}
+@media(max-width:1100px) {
+    #app .teams-workspace :is(.platform-topbar,.institution-header,.member-header) {gap:12px; padding-inline:16px}
+    #app .teams-workspace .workspace-breadcrumb>span {display:none}
+    #app .teams-workspace .area-search {width:180px}
+}
+@media(max-width:900px) {
+    #app .teams-workspace,#app .teams-workspace.member-shell {display:block; min-height:100dvh}
+    #app .teams-workspace :is(.platform-sidebar,.institution-sidebar,.member-sidebar) {display:none; position:static; height:auto; max-height:60dvh; overflow:auto}
+    #app .teams-workspace :is(.institution-sidebar,.member-sidebar).menu-open {display:flex; border-bottom:1px solid var(--rail-line)}
+    #app .teams-workspace :is(.member-menu-toggle,.menu-toggle,.mobile-menu) {display:block; min-height:40px; padding:8px 11px}
+    #app .teams-workspace .workspace-breadcrumb {display:none}
+    #app .teams-workspace :is(.platform-topbar,.institution-header,.member-header) {min-height:60px; gap:8px; flex-wrap:wrap; padding:8px 12px}
+    #app .teams-workspace .workspace-brand {width:auto; flex:1; min-width:100px}
+    #app .teams-workspace .workspace-brand img {width:132px; height:38px}
+    #app .teams-workspace .appearance-controls {margin:0}
+    #app .teams-workspace .area-search {order:5; width:100%}
+    #app .teams-workspace .topbar-profile {display:none}
+    #app .teams-workspace :is(.platform-workspace,.institution-content,.member-content) {padding:23px 18px 32px}
+    #app .teams-workspace .member-sidebar nav {display:grid; grid-template-columns:repeat(auto-fit,minmax(86px,1fr))}
+    #app .teams-workspace :is(.dashboard-grid,.institution-overview,.shortcut-list) {grid-template-columns:1fr}
+    #app .teams-workspace .table-scroll {max-width:100%; overflow-x:auto}
+    #app .teams-workspace :is(.list-toolbar,.page-heading) {flex-wrap:wrap}
+    #app .teams-workspace :is(.list-toolbar>div,.page-heading>div) {min-width:0; max-width:100%}
+}
+@media(max-width:520px) {
+    #app .teams-workspace .appearance-control select {max-width:98px; font-size:.7rem}
+    #app .teams-workspace .workspace-brand img {width:40px; height:40px}
+    #app .teams-workspace :is(.platform-workspace,.institution-content,.member-content) {padding:20px 16px 28px}
+    #app .teams-workspace .classroom-list {grid-template-columns:1fr; gap:16px}
+    #app .teams-workspace .metric-row {grid-template-columns:repeat(2,minmax(0,1fr))}
+    #app .teams-workspace .workspace-account {margin-top:0}
+}
+/* Preserve a compact topbar on narrow screens while keeping area search available. */
+@media(max-width:900px) {
+    #app .teams-workspace.platform-shell .workspace-brand {order:0; flex:1 1 120px; width:auto}
+    #app .teams-workspace.platform-shell .mobile-menu {order:2}
+    #app .teams-workspace.platform-shell .appearance-controls {order:1; margin:0}
+    #app .teams-workspace.platform-shell .topbar-profile {display:none}
+    #app .teams-workspace.platform-shell .area-search {order:3; width:100%; margin:0}
+    #app .teams-workspace :is(.institution-header,.member-header)>.workspace-brand {width:auto; flex:1 1 120px}
+    #app .teams-workspace :is(.institution-header,.member-header)>.appearance-controls {margin-left:0}
+    #app .teams-workspace .dashboard-grid>* {grid-column:1/-1}
+}
+#app .teams-workspace :is(.platform-sidebar,.institution-sidebar,.member-sidebar) nav button.workspace-nav-divider {margin-top:11px; position:relative}
+#app .teams-workspace :is(.platform-sidebar,.institution-sidebar,.member-sidebar) nav button.workspace-nav-divider::before {content:""; position:absolute; top:-7px; left:8px; right:8px; height:1px; background:var(--rail-line)}
+#app .teams-workspace button:disabled {opacity:.55; cursor:default; box-shadow:none}
+/* The original square product mark sits beside a readable wordmark. */
+#app .teams-workspace .workspace-brand {align-items:center; gap:9px}
+#app .teams-workspace .platform-main {display:block; min-height:calc(100dvh - 60px); background:var(--surface-soft)}
+#app .teams-workspace :is(.platform-workspace,.institution-content,.member-content) {min-height:calc(100dvh - 60px)}
+#app .teams-workspace .classroom-overview {width:100%; max-width:none; margin:0}
+#app .teams-workspace .workspace-notifications {display:inline-flex; align-items:center; justify-content:center; flex:0 0 40px; width:40px; min-height:40px; padding:8px; border:1px solid #ffffff45; border-radius:6px; background:#ffffff12; color:#fff}
+#app .teams-workspace .workspace-notifications:hover {background:#ffffff24; box-shadow:none}
+#app .teams-workspace .workspace-unavailable {display:grid; grid-template-columns:44px auto minmax(0,1fr); align-items:center; align-content:start; gap:8px 14px; width:100%; max-width:none; margin:0; padding:24px 0; border-top:1px solid var(--border); text-align:left}
+#app .teams-workspace .workspace-unavailable-icon {grid-column:1; grid-row:1/3; align-self:start; display:grid; place-items:center; width:44px; height:44px; border-radius:8px; background:var(--active); color:var(--brand-ink)}
+#app .teams-workspace .workspace-unavailable-icon .workspace-icon {width:22px; height:22px}
+#app .teams-workspace .workspace-unavailable h2 {grid-column:2; margin:0; font-size:1.05rem}
+#app .teams-workspace .workspace-unavailable .availability-label {grid-column:3; justify-self:start; margin:0; padding:3px 8px; border-radius:4px; background:var(--active); color:var(--brand-ink); font-size:.7rem; font-weight:600; line-height:1.5}
+#app .teams-workspace .workspace-unavailable>p:last-child {grid-column:2/-1; margin:0; max-width:70ch; font-size:.85rem}
+#app .teams-workspace .classroom-detail-header {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:18px}
+#app .teams-workspace .classroom-detail-header h2 {margin:0 0 5px}
+#app .teams-workspace .classroom-detail-header p {margin:0}
+#app .teams-workspace .classroom-detail-tabs {display:flex; align-items:start; justify-content:flex-start; flex-wrap:wrap; gap:6px; width:100%; height:auto; min-height:0; margin:0 0 20px; padding:0 0 12px; border-bottom:1px solid var(--border)}
+#app .teams-workspace .classroom-detail-tabs button {flex:0 0 auto; align-self:start; width:auto; min-height:40px; height:auto; margin:0; padding:9px 13px; font-size:.8rem}
+#app .teams-workspace .classroom-detail-tabs button[aria-pressed=true],#app .teams-workspace .classroom-detail-tabs button[aria-selected=true] {background:var(--active); color:var(--brand-ink); border-color:#9475b5}
+#app .teams-workspace .classroom-subject-list {display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr)); gap:0 26px; width:100%; margin:0; padding:0; list-style:none}
+#app .teams-workspace .classroom-subject-list>li,#app .teams-workspace .classroom-subject-list>article {min-width:0; padding:18px 0; border:0; border-bottom:1px solid var(--border); border-radius:0; background:transparent}
+#app .teams-workspace .classroom-subject-list h3 {margin:0 0 7px; font-size:.95rem}
+#app .teams-workspace .classroom-subject-list p {margin:0 0 9px}
+#app .teams-workspace .classroom-subject-actions {display:flex; align-items:start; justify-content:flex-start; flex-wrap:wrap; gap:8px; margin-top:12px}
+#app .teams-workspace .classroom-subject-actions button {width:auto; min-height:42px; font-size:.78rem}
+#app .teams-workspace .classroom-context-help {max-width:75ch; font-size:.8rem; color:var(--text-secondary); margin:0 0 18px}
+@media(max-width:900px) {
+    #app .teams-workspace .workspace-brand {min-width:150px; width:150px; flex:1 1 150px}
+    #app .teams-workspace .workspace-brand strong {font-size:.87rem}
+    #app .teams-workspace .workspace-brand img {width:40px; height:40px}
+    #app .teams-workspace :is(.platform-main,.platform-workspace,.institution-content,.member-content) {min-height:calc(100dvh - 60px)}
+}
+@media(max-width:520px) {
+    #app .teams-workspace .workspace-unavailable {grid-template-columns:40px minmax(0,1fr); gap:9px 12px; padding-top:20px}
+    #app .teams-workspace .workspace-unavailable-icon {grid-row:1/4; width:40px; height:40px}
+    #app .teams-workspace .workspace-unavailable :is(h2,.availability-label,p:last-child) {grid-column:2}
+    #app .teams-workspace .classroom-subject-list {grid-template-columns:1fr}
+}
+#app .teams-workspace .classroom-card-copy {display:grid; gap:7px; padding-bottom:12px; line-height:1.45}
+#app .teams-workspace .classroom-card-copy strong {font-size:1.05rem}
+#app .teams-workspace .classroom-card-copy>span {font-size:.77rem; color:var(--text-secondary)}
+#app .teams-workspace .classroom-cover .workspace-icon {width:40px; height:40px; flex-basis:40px}
+#app .teams-workspace .classroom-context-help {max-width:70ch; margin:6px 0 16px; font-size:.84rem; line-height:1.6}
+/* Rendered regression fixes: neutralise legacy theme specificity and grid spans. */
+html[data-theme=dark] #app .teams-workspace :is(.platform-topbar,.institution-header,.member-header) {background:#503465; color:#fff; border-color:#ffffff20}
+html[data-theme=dark] #app .teams-workspace :is(.platform-sidebar,.institution-sidebar,.member-sidebar) {background:var(--rail); color:var(--rail-ink); border-color:var(--rail-line)}
+#app .teams-workspace :is(.member-content,.institution-content,.platform-workspace) button {border-style:solid; border-width:1px; box-shadow:none}
+#app .teams-workspace :is(.member-content,.institution-content,.platform-workspace) button:hover:enabled {box-shadow:none}
+#app .teams-workspace .workspace-account {display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:8px; padding:14px 0; min-height:64px}
+#app .teams-workspace .workspace-account>div {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+#app .teams-workspace .workspace-account button {flex:0 0 34px; min-height:36px; padding:6px}
+html[data-theme=dark] #app .teams-workspace .classroom-cover .workspace-icon {color:#503465}
+html[data-theme=dark] #app .teams-workspace .classroom-card:nth-child(3n) .classroom-cover .workspace-icon {color:#22192b}
+#app .teams-workspace .dashboard-grid {display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:20px; align-items:start}
+#app .teams-workspace .dashboard-widget {min-width:0; width:auto; grid-column:span 4}
+#app .teams-workspace .dashboard-widget.size-wide {grid-column:span 8}
+#app .teams-workspace .dashboard-widget.size-full {grid-column:1/-1}
+#app .teams-workspace :is(.trend-track,.distribution-track)>span {background:#63903b}
+#app .teams-workspace .distribution.suspended .distribution-track>span {background:#9475b5}
+#app .teams-workspace .shortcut-list span {color:var(--text-secondary)}
+html[data-theme=dark] #app .teams-workspace .shortcut-list span {color:var(--text-secondary)}
+#app .teams-workspace .empty-state {background:var(--surface); color:var(--text-secondary); border-color:var(--border)}
+#app .teams-workspace .classroom-card-open {box-shadow:none; border:0}
+#app .teams-workspace .classroom-card-actions button {background:transparent; color:var(--brand-ink); border:0; padding:6px 0}
+#app .teams-workspace .classroom-card-actions button:hover {text-decoration:underline; text-underline-offset:4px}
+/* Authentication shares the palette without changing its form or behaviour. */
+#app .identity-layout {background:#faf9fc}
+#app .identity-layout .account-content {background:#fff; color:#33263e; border-color:#d7cddd}
+#app .identity-layout :is(h1,h2,.brand-panel h2,.account-content h1) {color:#503465}
+#app .identity-layout :is(.introduction,.account-help,.brand-panel p) {color:#6d5f78}
+#app .identity-layout .primary-action {background:#503465; border-color:#503465; color:white}
+#app .identity-layout .primary-action:hover:enabled {background:#402950}
+#app .identity-layout .password-toggle {color:#503465; border-color:#d7cddd}
+html[data-theme=dark] #app .identity-layout {background:#201b26; color:#f0eaf5}
+html[data-theme=dark] #app .identity-layout :is(.brand-panel,.account-panel) {background:transparent}
+html[data-theme=dark] #app .identity-layout .account-content {background:#28222f; color:#f0eaf5; border-color:#4b3d58}
+html[data-theme=dark] #app .identity-layout :is(h1,h2,.brand-panel h2,.account-content h1) {color:#d9c7eb}
+html[data-theme=dark] #app .identity-layout :is(.introduction,.account-help,.brand-panel p) {color:#c2b5cc}
+html[data-theme=dark] #app .identity-layout :is(input,textarea,.password-toggle) {background:#28222f; color:#f0eaf5; border-color:#70607f}
+html[data-theme=dark] #app .identity-layout .primary-action {background:#d9c7eb; color:#33263e; border-color:#d9c7eb}
+/* Platform drawers/dialogs live outside the workspace node. */
+#app .platform-dialog {background:#fff; color:#33263e; border-color:#d7cddd}
+#app .platform-dialog :is(h1,h2,h3,label) {color:#503465}
+#app .platform-dialog :is(input,select,textarea,button) {background:#fff; color:#33263e; border:1px solid #d7cddd; box-shadow:none}
+#app .platform-dialog :is(.primary,.platform-primary) {background:#503465; color:white; border-color:#503465}
+html[data-theme=dark] #app .platform-dialog {background:#28222f; color:#f0eaf5; border-color:#4b3d58}
+html[data-theme=dark] #app .platform-dialog :is(h1,h2,h3,label) {color:#d9c7eb}
+html[data-theme=dark] #app .platform-dialog :is(input,select,textarea,button) {background:#28222f; color:#f0eaf5; border-color:#70607f}
+html[data-theme=dark] #app .platform-dialog :is(.primary,.platform-primary) {background:#d9c7eb; color:#33263e; border-color:#d9c7eb}
+@media(max-width:900px) {
+    #app .teams-workspace .dashboard-grid {grid-template-columns:1fr}
+    #app .teams-workspace .dashboard-widget,#app .teams-workspace .dashboard-widget.size-wide,#app .teams-workspace .dashboard-widget.size-full {grid-column:1}
+}
+@media(max-width:520px) {
+    #app .teams-workspace .workspace-notifications {display:none}
+    #app .teams-workspace .member-header {flex-wrap:nowrap; gap:7px}
+    #app .teams-workspace .member-header>.workspace-brand {min-width:0; flex:1 1 auto; width:auto; gap:7px}
+    #app .teams-workspace .member-header .workspace-brand img {width:34px; height:34px}
+    #app .teams-workspace .member-header .workspace-brand strong {font-size:.77rem}
+    #app .teams-workspace .member-header .appearance-control select {max-width:88px}
+    #app .teams-workspace .member-header .member-menu-toggle {padding:8px}
+}
+@media(max-width:900px) {
+    #app .teams-workspace :is(.platform-topbar,.institution-header,.member-header)>.workspace-brand {min-width:150px; flex-basis:150px}
+    #app .teams-workspace .workspace-brand strong {font-size:.9rem}
+}
