@@ -1,4 +1,11 @@
 /* Model 5: one shared workspace, with the existing preference state as source of truth. */
+/* Resolve shared preference tokens at the app root, including login and footer. */
+html[data-theme=dark] #app {
+    --surface:#28222f; --surface-soft:#201b26; --text:#f0eaf5; --text-secondary:#c2b5cc;
+    --border:#70607f; --active:#45334f; --brand-ink:#d9c7eb;
+    --ink:var(--text); --muted:var(--text-secondary); --line:var(--border);
+    --canvas:var(--surface-soft); --forest:#d9c7eb; --plum:#d9c7eb; --cream:#201b26;
+}
 #app .teams-workspace {
     --surface:#fff; --surface-soft:#faf9fc; --text:#33263e; --text-secondary:#6d5f78;
     --border:#d7cddd; --active:#e8dff1; --brand-ink:#503465;

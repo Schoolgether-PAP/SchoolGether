@@ -1,5 +1,12 @@
 # Estado de colaboração — 01/12/2026
 
+## Tema escuro e seletor por ícones — 01/12
+
+- Corrigidos conflitos entre preferências antigas e paleta nova: separação das secções, contraste dos eventos/mensagens e tokens do login/rodapé.
+- Seletor substituído por ícone sol/lua/monitor no site público e componente partilhado dos painéis/login. Mantidos seletor nativo, nome acessível, foco, persistência e opções claro/escuro/automático; visível fora do menu móvel.
+- Recursos alterados com versão no URL; servidor local sem cache para evitar mostrar ficheiros anteriores. Não altera cache ou regras da API publicada.
+- Testes: 3 preferências JavaScript, 7 servidor local e 17 Web aprovados. Registo: `registos/2026-12-01-tema-escuro-icones-codex.md`.
+
 ## Login da pré-visualização local — 01/12
 
 - Corrigida a comunicação da pré-visualização na porta 57643: o servidor estático chamava uma API cujo CORS não permitia essa origem local.

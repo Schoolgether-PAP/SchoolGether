@@ -25,6 +25,8 @@ Os painéis são interfaces de trabalho: navegação previsível, conteúdo leg�
 - Detalhe da turma com disciplinas reais e ações para os percursos pedagógicos existentes.
 - Grelhas de indicadores com colunas/span coerentes; em telemóvel, uma coluna e navegação móvel existente.
 - Manter tema claro, escuro e automático, com estado guardado apenas pelas preferências de apresentação existentes.
+- Seletor de tema por ícone (sol/lua/monitor), com controlo nativo acessível sobreposto e alvo de 44px. Visível no cabeçalho móvel, fora do menu recolhido.
+- No tema escuro, superfícies roxas alternadas separam secções; eventos e mensagens com fundo verde/lilás claro usam texto escuro. Os tokens no `#app` também abrangem login e rodapé.
 
 ## Perfis
 

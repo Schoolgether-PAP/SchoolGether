@@ -36,7 +36,15 @@ class PreviewHandler(SimpleHTTPRequestHandler):
         # URLs can contain access tokens for SignalR; never log requests.
         pass
 
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
     def dispatch(self):
+        # A rebuilt package can retain paths/timestamps from the last preview.
+        for header in ("If-Modified-Since", "If-None-Match"):
+            if header in self.headers:
+                del self.headers[header]
         origin = f"http://127.0.0.1:{self.server.server_port}"
         if self.headers.get("Host") != f"127.0.0.1:{self.server.server_port}":
             self.send_error(403)
@@ -60,7 +68,6 @@ class PreviewHandler(SimpleHTTPRequestHandler):
                 data = json.dumps(settings).encode()
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json")
-                self.send_header("Cache-Control", "no-store")
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
                 if self.command != "HEAD":
@@ -72,7 +79,6 @@ class PreviewHandler(SimpleHTTPRequestHandler):
                 data = html.encode()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
-                self.send_header("Cache-Control", "no-store")
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
                 if self.command != "HEAD":
@@ -110,7 +116,6 @@ class PreviewHandler(SimpleHTTPRequestHandler):
             for key, value in response.getheaders():
                 if key.lower() not in self.HOP_HEADERS | {"access-control-allow-origin", "cache-control"}:
                     self.send_header(key, value)
-            self.send_header("Cache-Control", "no-store")
             self.end_headers()
             if self.command != "HEAD":
                 while chunk := response.read(64 * 1024):
