@@ -1,5 +1,12 @@
 # Estado de colaboração — 01/12/2026
 
+## Login da pré-visualização local — 01/12
+
+- Corrigida a comunicação da pré-visualização na porta 57643: o servidor estático chamava uma API cujo CORS não permitia essa origem local.
+- Usar `scripts/preview_web.py` sobre a pasta pública `site` do pacote; ver `docs/local-preview.md`. API HTTPS fixa, apenas loopback, sem alterações do CORS ou autenticação publicados.
+- Seis testes aprovados e resposta real 401 no navegador com conta inexistente; entrada numa conta real aguarda nova tentativa do utilizador. Não guardar palavras-passe.
+- Registo: `registos/2026-12-01-login-preview-codex.md`. Suporte em tempo real não validado nesta correção.
+
 ## Integração visual do modelo 5 — 01/12
 
 - Ramo `feature/teams-workspace-model-5`, baseado em `origin/feature/learning-materials` b2c0369 (PR #22 integrado). Não contém novas migrações nem alterações da API.
