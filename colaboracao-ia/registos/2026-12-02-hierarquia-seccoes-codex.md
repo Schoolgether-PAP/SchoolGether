@@ -21,4 +21,4 @@ Os caminhos Marketing são relativos a src/Clients/SchoolGether.Web/. Sem altera
 - git diff --check aprovado.
 
 ## Entrega
-Revisão, CI, commit/push e publicação por concluir. PR #25 mantém a integração dos fontes separada dos artefactos publicados.
+Revisão independente concluída sem achados acionáveis. Código cbae5881ec5fabda1d2490642ba99dfb36a1ce15 enviado no ramo feature/teams-workspace-model-5, PR #25 sem merge. CI aprovado: https://github.com/Schoolgether-PAP/SchoolGether/actions/runs/46991464231. Artefactos publicados em gh-pages: 5e2a4f6b1789f0b30d8553a4eab568a262c0ab20; Pages aprovado: https://github.com/Schoolgether-PAP/SchoolGether/actions/runs/46991855779. Test-PublicDeployment confirmou manifesto, recursos e health/ready 200. Chromium no site público confirmou igualdade dos seis títulos e três links, workflow transparente e fundos corretos em seis vistas (390/1920/3840px, dois temas), sem overflow; login abriu. Captura pública escura inspecionada. Evidência live-qa.json na pasta local indicada. Este seguimento documental não altera o pacote publicado.

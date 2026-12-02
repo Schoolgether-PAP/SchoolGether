@@ -3,7 +3,7 @@
 ## Hierarquia e fundos das secções — 02/12
 
 - Corrigidos o destaque de tamanho exclusivo do link SchoolGether, o título menor de Serviços adicionais e o fundo aplicado apenas à grelha workflow. Temas passam a seguir os mesmos grupos de secções.
-- Build Web aprovado; 16 vistas Chromium aprovadas. Código e publicação deste seguimento ainda em preparação.
+- Build Web e 16 vistas locais aprovados; revisão independente sem achados. Código cbae588 enviado, CI 46991464231 aprovado; publicado em gh-pages 5e2a4f6, Pages 46991855779 aprovado. Seis vistas no site público confirmaram títulos/menu uniformes e fundos corretos; login e health/ready verificados. PR #25 continua sem merge.
 - Registo: registos/2026-12-02-hierarquia-seccoes-codex.md.
 
 ## Legibilidade e modo escuro público — 02/12
