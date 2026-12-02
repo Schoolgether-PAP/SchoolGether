@@ -5,7 +5,7 @@
 @inject InstitutionApiClient Api
 <div class="institution-shell teams-workspace" @onkeydown="HandleKeyAsync">
     <header class="institution-header">
-        <a class="workspace-brand" href="../"><img src="images/schoolgether-brand.png" alt="SchoolGether" /><strong>@T("Brand")</strong></a>
+        <a class="workspace-brand" href="../"><img src="images/schoolgether-badge.png" alt="SchoolGether" /><strong>@T("Brand")</strong></a>
         <div class="workspace-breadcrumb"><span>@T("InstitutionArea")</span><span aria-hidden="true">/</span><strong>@T(area)</strong></div>
         <AppearanceControls Sidebar /><button class="menu-toggle" type="button" aria-expanded="@(menuOpen ? "true" : "false")" aria-controls="institution-navigation" @ref="menuToggle" @onclick="() => menuOpen = !menuOpen">@T(menuOpen ? "InstitutionCloseMenu" : "InstitutionOpenMenu")</button>
     </header>
@@ -57,7 +57,7 @@
                 <p class="page-introduction">@T("InstitutionOverviewHelp")</p>
                 <section class="institution-overview" aria-labelledby="institution-name">
                     <div class="overview-details">
-                        <img class="overview-school-logo" src="images/schoolgether-brand.png" alt="" />
+                        <img class="overview-school-logo" src="images/schoolgether-badge.png" alt="" />
                         <h2 id="institution-name">@setup.Name</h2>
                         <dl class="institution-facts">
                             <div><dt>@T("InstitutionYear")</dt><dd>@(setup.AcademicYear ?? T("InstitutionPending"))</dd></div>

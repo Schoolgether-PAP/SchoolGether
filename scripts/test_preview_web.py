@@ -64,6 +64,15 @@ class PreviewTests(unittest.TestCase):
         self.assertEqual((200, b"SchoolGether"), (status, data))
         forward.assert_not_called()
 
+    def test_preview_static_resources_are_not_cached(self):
+        conn = http.client.HTTPConnection("127.0.0.1", self.port)
+        conn.request("GET", "/", headers={"If-Modified-Since": "Wed, 01 Jan 2099 00:00:00 GMT"})
+        response = conn.getresponse()
+        self.assertEqual(200, response.status)
+        self.assertEqual("no-store", response.getheader("Cache-Control"))
+        response.read()
+        conn.close()
+
     def test_api_response_and_authorization_are_preserved(self):
         with patch("preview_web.http.client.HTTPSConnection") as connection:
             upstream = connection.return_value

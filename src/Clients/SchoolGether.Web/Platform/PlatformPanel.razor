@@ -5,7 +5,7 @@
 @inject IdentitySession Session
 <div class="platform-shell teams-workspace">
         <header class="platform-topbar">
-            <a class="workspace-brand" href="../"><img src="images/schoolgether-brand.png" alt="SchoolGether" /><strong>@T("Brand")</strong></a>
+            <a class="workspace-brand" href="../"><img src="images/schoolgether-badge.png" alt="SchoolGether" /><strong>@T("Brand")</strong></a>
             <button type="button" class="mobile-menu" @onclick="() => menu = true">@T("Menu")</button>
             <div class="workspace-breadcrumb"><span>@T("PlatformAdministration")</span><span aria-hidden="true">/</span><strong>@T(area)</strong></div>
             <div class="area-search"><label class="sr-only" for="area-search">@T("SearchAreas")</label><WorkspaceIcon Name="Search" /><input id="area-search" type="search" placeholder="@T("SearchAreas")" @bind="search" @bind:event="oninput" /></div>

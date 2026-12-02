@@ -50,3 +50,15 @@ html[data-theme=dark] #app :is(.error-message,.field-error){color:#ffb4b8}
 html[data-theme=dark] #app .status-message{color:#b9ddbd}
 ::selection{background:#b8d4bd;color:#102318}input,textarea{caret-color:currentColor}a{text-underline-offset:3px}
 @media(max-width:520px){#app .site-header{gap:10px;padding-inline:16px}#app .site-header>.wordmark{font-size:.8rem;gap:6px}#app .site-header>.wordmark img{width:34px;height:34px}#app .site-header>a:last-child{font-size:.75rem}}
+
+/* A native selector keeps keyboard/mobile accessibility behind a compact icon. */
+.appearance-control{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;margin:0;padding:0;border:1px solid var(--border);border-radius:8px;color:var(--text);background:var(--surface);cursor:pointer}
+.appearance-control:hover{background:var(--active)}
+.appearance-control:focus-within{outline:2px solid currentColor;outline-offset:3px}
+.appearance-control select,#app .appearance-control select{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-height:44px;max-width:none;margin:0;padding:0;border:0;cursor:pointer}
+.appearance-symbol{display:flex;width:22px;height:22px;pointer-events:none}
+.appearance-symbol svg{display:none;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.appearance-control[data-preference=light] .theme-light,.appearance-control[data-preference=dark] .theme-dark,.appearance-control[data-preference=system] .theme-system{display:block}
+.company-site .header-inner>.appearance-control{margin-left:0}
+@media(min-width:901px){.company-site .header-inner>.main-nav{margin-left:auto}}
+@media(max-width:900px){.company-site .header-inner>.appearance-control{order:1}.company-site .header-inner>.menu-toggle{order:2;margin-left:0}.company-site .header-inner>.company-brand{margin-right:auto}}

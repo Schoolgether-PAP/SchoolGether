@@ -23,10 +23,20 @@ else
 {
 <div class="identity-layout">
     <section class="brand-panel" aria-label="@T("Brand")">
-        <div>
-            <img class="brand-logo" src="images/schoolgether-brand.png" alt="@T("LogoAlternative")" />
-            <h2>@T("Brand")</h2>
-            <p>@T("BrandTagline")</p>
+        <div class="login-story">
+            <div class="login-brand">
+                <img class="brand-logo" src="images/schoolgether-badge.png" alt="@T("LogoAlternative")" />
+                <span>@T("Brand")</span>
+            </div>
+            <p class="login-eyebrow">@T("LoginEyebrow")</p>
+            <h2>@T("LoginStoryTitle")</h2>
+            <p class="login-description">@T("LoginStoryDescription")</p>
+            <ul class="login-benefits">
+                <li><WorkspaceIcon Name="Classrooms" /><span>@T("LoginClasses")</span></li>
+                <li><WorkspaceIcon Name="Materials" /><span>@T("LoginMaterials")</span></li>
+                <li><WorkspaceIcon Name="Calendar" /><span>@T("LoginCalendar")</span></li>
+            </ul>
+            <p class="login-signature">@T("BrandTagline")</p>
         </div>
     </section>
     <section class="account-panel">

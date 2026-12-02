@@ -12,7 +12,7 @@ Referência aprovada pelo utilizador em 01/12/2026: modelo 5 da segunda série. 
 | Verde suave | #AACE91 | Capas alternativas e estados positivos com texto escuro |
 | Verde escuro | #63903B | Indicadores e acentos secundários |
 
-Logótipo integral fornecido pelo utilizador: `schoolgether-brand.png`. Conservar proporções e fundo da imagem; não o redesenhar por CSS. O símbolo da SaguiLearn permanece no site institucional. Os painéis usam o logótipo SchoolGether e o nome legível no cabeçalho.
+Logótipo original fornecido pelo utilizador: `schoolgether-brand.png`, conservado como fonte. A pedido do utilizador, `schoolgether-badge.png` é a versão para interface com exterior transparente e interior branco, preparada com a ferramenta de imagem. Não redesenhar o símbolo por CSS. O símbolo da SaguiLearn permanece no site institucional. Os painéis usam o logótipo SchoolGether e o nome legível no cabeçalho.
 
 ## Modo de utilização
 
@@ -21,10 +21,14 @@ Os painéis são interfaces de trabalho: navegação previsível, conteúdo leg�
 - Cabeçalho compacto com identidade, área atual, preferências e controlos já implementados.
 - Navegação lateral ligeiramente mais escura que a superfície, divisórias finas e área ativa indicada por cor e `aria-current`.
 - Conteúdo alinhado ao topo e à esquerda, sem limite global de largura ou centragem vertical.
+- Site público com margens laterais fluidas e sem teto de 1360px: introdução alinhada à esquerda e grelhas amplas. Conservar medidas de leitura nos parágrafos.
+- Login em duas áreas amplas: apresentação do produto e formulário, com superfícies distintas, sem cartão flutuante. Uma coluna abaixo de 900px; campos de pelo menos 54px.
 - Turmas em cartões com capa de cor; o cartão representa dados autorizados do curso, turma, disciplinas e ano letivo.
 - Detalhe da turma com disciplinas reais e ações para os percursos pedagógicos existentes.
 - Grelhas de indicadores com colunas/span coerentes; em telemóvel, uma coluna e navegação móvel existente.
 - Manter tema claro, escuro e automático, com estado guardado apenas pelas preferências de apresentação existentes.
+- Seletor de tema por ícone (sol/lua/monitor), com controlo nativo acessível sobreposto e alvo de 44px. Visível no cabeçalho móvel, fora do menu recolhido.
+- No tema escuro, superfícies roxas alternadas separam secções; eventos e mensagens com fundo verde/lilás claro usam texto escuro. Os tokens no `#app` também abrangem login e rodapé.
 
 ## Perfis
 
@@ -38,6 +42,16 @@ O site público conserva os seus conteúdos, estrutura, preços e ligações. A 
 
 As ações de materiais/planificações a partir de uma disciplina abrem a listagem geral do ano; a disciplina é apenas uma preferência validada para a criação. Não rotular essa listagem como filtrada exclusivamente pela turma.
 
-## Verificação
+## Legibilidade do site público — 02/12/2026
+
+O site público usa uma base fluida entre o tamanho de texto do navegador e 1,25 vezes esse tamanho em ecrãs grandes; o Blazor mantém a sua escala própria. Texto corrente 1,125rem, navegação/rodapé 1rem e metadados 0,875rem. No calendário ilustrativo, títulos de eventos 0,9375rem e detalhes 0,875rem, com linhas adaptáveis ao conteúdo. Não voltar aos textos de 12px do protótipo quando a pré-visualização ocupa meia página.
+
+No modo escuro público, usar superfícies neutras com ligeiro tom roxo: fundo #19171D, superfície #25222B e rodapé #211C28. Eventos verdes #2D3D32 com texto #E3EFDB; eventos lilás #40324D com texto #F0E5FB. Reservar verde claro e lilás claro para ações/acentos pequenos, sem preencher todo o calendário com cores do tema claro. Separadores discretos e perguntas frequentes sem blocos de fundo adicionais.
+
+## Verificação visual
 
 Comparar os quatro perfis em claro/escuro e a 390px. Verificar os menus abertos/recolhidos, formulários, navegação e erro/vazio. Capturas com respostas HTTP controladas são evidência visual, não evidência de funcionamento da API online.
+
+### Consistência pública — 02/12/2026
+- Navegação principal uniforme (1rem); títulos de secção partilham a mesma variável, incluindo Serviços adicionais e produto no telemóvel. Títulos dos cartões usam 1,15rem e ligações das funcionalidades 1rem.
+- O modo escuro acompanha os grupos do claro: secções brancas passam a base #19171d; secções lilás a #292331; abertura a #352940. Fundos pertencem à secção inteira; workflow e FAQ internos transparentes.

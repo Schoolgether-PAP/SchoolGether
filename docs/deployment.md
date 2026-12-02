@@ -1,4 +1,12 @@
-# Publicação atual — 27/11/2026
+# Publicação atual — 01/12/2026
+
+- Web publicada a partir de `20319c72ed8dee2a84fe0e6008546c4c7d91b811`, com CI aprovado e revisão independente sem bloqueadores. GitHub Pages atualizado de `19c2e69` para `c79af97`, preservando a história.
+- Job Pages `46765891118` concluído com sucesso. Manifesto público, script Test-PublicDeployment, recursos do layout/login/logótipo e igualdade SHA-256 do WASM com o pacote confirmados.
+- O endereço continua https://schoolgether-pap.github.io/SchoolGether/. O botão do README já estava correto; o ramo de artefactos é que permanecia na publicação de novembro. Fazer push/merge de código não atualiza automaticamente gh-pages.
+- API e TiDB não foram alterados nesta entrega. API permanece na publicação de 27/11; health/ready 200 e CORS permite o domínio público.
+- As correções posteriores ao merge #24 estão no PR #25. Registo: ../colaboracao-ia/registos/2026-12-01-publicacao-modelo-5-codex.md.
+
+## Publicação anterior — 27/11/2026
 
 - API e Web publicadas a partir de 8309e21596979546c860407f6d86bd7564328468. API autocontida win-x86, hosting inprocess; comparar sempre runtimeTarget da cópia atual e do pacote antes de transferir. Não assumir win-x64.
 - GitHub Pages serve a raiz de gh-pages, agora 19c2e69. O merge #21 no código-fonte não publicou automaticamente. Job Pages 45973713729 concluído com sucesso.

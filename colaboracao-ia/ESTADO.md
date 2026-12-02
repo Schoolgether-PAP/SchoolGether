@@ -1,4 +1,40 @@
-# Estado de colaboração — 01/12/2026
+# Estado de colaboração — 02/12/2026
+
+## Hierarquia e fundos das secções — 02/12
+
+- Corrigidos o destaque de tamanho exclusivo do link SchoolGether, o título menor de Serviços adicionais e o fundo aplicado apenas à grelha workflow. Temas passam a seguir os mesmos grupos de secções.
+- Build Web e 16 vistas locais aprovados; revisão independente sem achados. Código cbae588 enviado, CI 46991464231 aprovado; publicado em gh-pages 5e2a4f6, Pages 46991855779 aprovado. Seis vistas no site público confirmaram títulos/menu uniformes e fundos corretos; login e health/ready verificados. PR #25 continua sem merge.
+- Registo: registos/2026-12-02-hierarquia-seccoes-codex.md.
+
+## Legibilidade e modo escuro público — 02/12
+
+- Corrigida a diferença entre a página larga e os textos pequenos do calendário/rodapé. Escala pública fluida para computador/4K, mantendo o tamanho do navegador em telemóvel.
+- Superfícies escuras mais neutras, eventos verdes/lilás escuros com texto claro, FAQ sem fundo redundante e rodapé menos saturado. Mantidos conteúdos e identidade da marca.
+- Build Web Release aprovado; 16 vistas Chromium sem overflow/cortes/erros e contraste mínimo de 4,5:1 nos papéis verificados. API, painéis e base de dados não alterados.
+- Código `a01decd` enviado, CI 46986659585 aprovado, revisão independente sem bloqueadores. GitHub Pages publica os artefactos `61d8636`, job 46987173472 aprovado. Manifesto/estilos/login e health/ready confirmados no endereço público; PR #25 ainda requer integração.
+- Registo: `registos/2026-12-02-tipografia-tema-publico-codex.md`. Os parágrafos de 01/12 abaixo conservam o histórico; a versão pública atual é a indicada nesta secção.
+
+## Versão atual publicada — 01/12
+
+- GitHub Pages publica agora `20319c7` (artefactos `c79af97`, job `46765891118` aprovado). Inclui modelo 5, temas/ícones, layout amplo, logótipo transparente e novo login.
+- Link do README conserva https://schoolgether-pap.github.io/SchoolGether/. O problema era o ramo gh-pages ainda servir o código de novembro; não era um redirecionamento incorreto.
+- CI do código `46764785784` aprovado e revisão independente concluída. Test-PublicDeployment passou; recursos novos 200, WASM idêntico ao pacote, health/ready 200. Sem alterações da API ou da base de dados.
+- PR #24 já tinha sido integrado antes dos últimos ajustes visuais. Esses ajustes e este registo estão agora no PR #25 para `feature/learning-materials`; não continuar a apontar para o PR fechado como se recebesse novos commits.
+- Registo: `registos/2026-12-01-publicacao-modelo-5-codex.md`. Nas próximas publicações, atualizar gh-pages e verificar manifesto antes de anunciar que o site online mudou.
+
+## Layout amplo, logótipo e login — 01/12
+
+- Removido o teto de largura do site público; introdução alinhada à esquerda, com grelhas e cartões a aproveitar a largura disponível. Textos conservam medida de leitura.
+- Novo `schoolgether-badge.png`, exterior transparente/interior branco, preparado pela ferramenta de imagem. Original preservado; referências atualizadas no site, login e quatro painéis.
+- Login redesenhado em duas áreas no desktop e uma coluna no móvel. Formulário, validação, acessibilidade e autenticação preservados; apenas conteúdo de apresentação, recursos e CSS alterados.
+- 17 testes Web aprovados, pacote Release gerado e verificação visual em claro/escuro. Registo: `registos/2026-12-01-layout-amplo-login-codex.md`. Pré-visualização na porta 57643; publicação online separada.
+
+## Tema escuro e seletor por ícones — 01/12
+
+- Corrigidos conflitos entre preferências antigas e paleta nova: separação das secções, contraste dos eventos/mensagens e tokens do login/rodapé.
+- Seletor substituído por ícone sol/lua/monitor no site público e componente partilhado dos painéis/login. Mantidos seletor nativo, nome acessível, foco, persistência e opções claro/escuro/automático; visível fora do menu móvel.
+- Recursos alterados com versão no URL; servidor local sem cache para evitar mostrar ficheiros anteriores. Não altera cache ou regras da API publicada.
+- Testes: 3 preferências JavaScript, 7 servidor local e 17 Web aprovados. Registo: `registos/2026-12-01-tema-escuro-icones-codex.md`.
 
 ## Login da pré-visualização local — 01/12
 
