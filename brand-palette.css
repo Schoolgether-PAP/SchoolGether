@@ -76,11 +76,14 @@ html[data-theme=dark] .company-site {
     --plum: #d9c7eb;
     --forest: #d9c7eb;
     --green: #aace91;
-    --cream: #1b191f;
+    --cream: #292331;
     --line: #443d4c;
     --muted: #c3bbc9;
     --surface: #25222b;
     --surface-soft: #19171d;
+    --section-base: #19171d;
+    --section-tinted: #292331;
+    --section-hero: #352940;
     --text: var(--ink);
     --text-secondary: var(--muted);
     --border: #756481;
@@ -91,7 +94,7 @@ html[data-theme=dark] .company-site :is(.site-header, .main-nav, .product-previe
     background: var(--surface); color: var(--text); border-color: var(--line);
 }
 html[data-theme=dark] .company-site :is(.company-hero, .company-page-intro, .product-introduction, .pricing, .dedicated-contact, .enrolment, .modules) {
-    background: var(--surface-soft); color: var(--text);
+    background: var(--section-tinted); color: var(--text);
 }
 html[data-theme=dark] .company-site :is(h1 span, h2 span, .plan-row h3, .plan-row p strong, .product-brand strong, .email-link, .calendar-day span, .agenda-date strong) { color: #d9c7eb; }
 html[data-theme=dark] .company-site :is(.demo-note, .pricing-copy p, .pricing-copy .pricing-note, .plan-row p span, .demo-prices, .product-bottom, .calendar-day) { color: var(--muted); }
@@ -115,10 +118,10 @@ html[data-theme=dark] .company-site .site-footer p { color: #eaddf4; }
 html[data-theme=dark] .company-site .preview-status { background: var(--surface); color: var(--muted); border-color: var(--line); }
 html[data-theme=dark] .company-site :focus-visible { outline-color: #aace91; }
 
-/* Give neighbouring dark sections distinct surfaces and keep preview content legible. */
-html[data-theme=dark] .company-site .company-hero { background:var(--surface-soft); }
-html[data-theme=dark] .company-site :is(.company-summary,.workflow,.company-story,.company-values,.modules) { background:var(--surface); }
-html[data-theme=dark] .company-site :is(.product-introduction,.faq,.dedicated-contact) { background:var(--surface-soft); }
+/* Mirror the light theme: white sections, lilac sections, then a stronger hero. */
+html[data-theme=dark] .company-site :is(.company-hero,.company-page-intro) { background:var(--section-hero); }
+html[data-theme=dark] .company-site :is(.company-summary,.platform,.faq-section,.company-story,.company-values) { background:var(--section-base); }
+html[data-theme=dark] .company-site :is(.workflow,.faq) { background:transparent; }
 html[data-theme=dark] .company-site .product-preview { background:var(--surface);border:1px solid var(--line);box-shadow:none; }
 html[data-theme=dark] .company-site :is(.calendar-event,.agenda-event) { background:#2d3d32;color:#e3efdb; }
 html[data-theme=dark] .company-site :is(.calendar-event,.agenda-event):is(.tone-blue,.tone-plum) { background:#40324d;color:#f0e5fb; }
