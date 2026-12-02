@@ -5,7 +5,8 @@
 - Corrigida a diferença entre a página larga e os textos pequenos do calendário/rodapé. Escala pública fluida para computador/4K, mantendo o tamanho do navegador em telemóvel.
 - Superfícies escuras mais neutras, eventos verdes/lilás escuros com texto claro, FAQ sem fundo redundante e rodapé menos saturado. Mantidos conteúdos e identidade da marca.
 - Build Web Release aprovado; 16 vistas Chromium sem overflow/cortes/erros e contraste mínimo de 4,5:1 nos papéis verificados. API, painéis e base de dados não alterados.
-- Registo: `registos/2026-12-02-tipografia-tema-publico-codex.md`. Envio, CI e publicação devem ser confirmados separadamente; não confundir estes resultados locais com o site online.
+- Código `a01decd` enviado, CI 46986659585 aprovado, revisão independente sem bloqueadores. GitHub Pages publica os artefactos `61d8636`, job 46987173472 aprovado. Manifesto/estilos/login e health/ready confirmados no endereço público; PR #25 ainda requer integração.
+- Registo: `registos/2026-12-02-tipografia-tema-publico-codex.md`. Os parágrafos de 01/12 abaixo conservam o histórico; a versão pública atual é a indicada nesta secção.
 
 ## Versão atual publicada — 01/12
 

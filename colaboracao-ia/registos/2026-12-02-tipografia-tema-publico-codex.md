@@ -3,7 +3,7 @@
 - Ferramenta: Codex.
 - Ramo: `feature/teams-workspace-model-5`; base `0625c25`.
 - Pedido: corrigir tamanho das letras e cores estranhas no modo escuro, a partir de duas capturas da página pública.
-- Estado: implementado e verificado localmente; integração/publicação por confirmar separadamente.
+- Estado: implementado, verificado e publicado; integração no ramo de destino continua separada.
 - PR existente: https://github.com/Schoolgether-PAP/SchoolGether/pull/25.
 
 ## Causa e alterações
@@ -31,8 +31,15 @@ As duas folhas são apenas do site público. Não foram alterados painéis, aute
 
 ## Integração e publicação
 
-Registar a confirmação operacional após envio/CI. A compilação e as capturas locais não demonstram uma publicação online. Preservar a API/base de dados.
+- Código enviado: `a01decd0c3a5eb6281e12764b4d69ea23296985a` no ramo indicado, associado ao PR #25.
+- CI completo aprovado: https://github.com/Schoolgether-PAP/SchoolGether/actions/runs/46986659585.
+- Artefactos publicados: `61d8636b84a643f2950dc5309f1189e95003f5c9`, preservando a história de gh-pages, sem force push. O pacote mantém os recursos anteriores e acrescenta os nomes de recursos gerados nesta compilação.
+- Pages aprovado: https://github.com/Schoolgether-PAP/SchoolGether/actions/runs/46987173472.
+- Test-PublicDeployment confirmou manifesto a01decd, bordas, recursos de adesão e health/ready 200.
+- Chromium no endereço público confirmou as duas versões CSS de 02/12, eventos escuros, letras maiores, rodapé neutro, ausência de overflow e abertura do login. Capturas desktop/móvel e dados em `live-qa.json` na pasta local de evidência.
+- API e TiDB não publicados nem alterados; não foi iniciada sessão ou escrita qualquer conta para este ensaio.
+- Não foi feito merge do PR. Publicação dos artefactos e integração dos fontes são estados distintos.
 
 ## Próximo passo
 
-Concluir revisão independente, enviar o commit para o PR #25 e verificar o pacote publicado no GitHub Pages antes de anunciar a correção online.
+A equipa revê e integra o PR #25. Em alterações posteriores, partir deste estado e confirmar novamente a publicação; os fontes mais recentes podem ser posteriores ao sourceCommit do pacote apenas por atualizações documentais.
