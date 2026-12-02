@@ -62,7 +62,30 @@ namespace schoolgether.Pages
 
             try
             {
-                var conta = AuthService.Entrar(email, senha);
+                // contas @exemplo.test: demonstração local; as restantes entram pela API (base de dados online)
+                var demo = email.EndsWith("@exemplo.test", StringComparison.OrdinalIgnoreCase);
+                var conta = demo ? AuthService.Entrar(email, senha) : null;
+
+                if (!demo)
+                {
+                    Preferences.Default.Remove("sessao_api");
+                    var (resultado, contaApi) = await ApiService.EntrarAsync(email, senha);
+                    var aviso = resultado switch
+                    {
+                        ApiService.Resultado.SemLigacao => "Sem ligação ao servidor. Verifica a internet e tenta outra vez.",
+                        ApiService.Resultado.Limite => "Demasiadas tentativas. Espera um pouco e tenta outra vez.",
+                        ApiService.Resultado.Erro => "O servidor não respondeu como esperado. Tenta mais tarde.",
+                        _ => null
+                    };
+                    if (aviso is not null)
+                    {
+                        LogService.Aviso("Sessão", $"Entrada pela API falhou: {resultado}");
+                        MostrarErro(FormErro, aviso);
+                        SemanticScreenReader.Announce(aviso);
+                        return;
+                    }
+                    conta = contaApi;
+                }
 
                 if (conta is null)
                 {

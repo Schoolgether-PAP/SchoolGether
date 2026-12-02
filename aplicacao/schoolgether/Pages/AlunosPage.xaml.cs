@@ -26,6 +26,32 @@ namespace schoolgether.Pages
             Header.Atualizar();
             Carregar();
             _ = Animacoes.EntrarAsync(Raiz);
+            _ = CarregarDaBaseDeDadosAsync();
+        }
+
+        private Border? _cartaoApi;
+
+        // Contas reais da instituição, vindas da API (só quando a sessão é da base de dados)
+        private async Task CarregarDaBaseDeDadosAsync()
+        {
+            if (!ApiService.Ligado || SessionService.Current?.Role != "instituicao") return;
+            if (_cartaoApi is not null) Raiz.Children.Remove(_cartaoApi);
+
+            var lista = new VerticalStackLayout { Spacing = 10 };
+            lista.Add(Controls.Ui.Subtitulo("🗄️ Contas na base de dados"));
+            var estado = Controls.Ui.Discreto("A carregar…");
+            lista.Add(estado);
+            _cartaoApi = Controls.Ui.Cartao(lista);
+            Raiz.Children.Insert(Math.Min(2, Raiz.Children.Count), _cartaoApi);
+
+            var pagina = await ApiService.MembrosAsync();
+            if (pagina is null) { estado.Text = "Não foi possível ligar ao servidor."; return; }
+            estado.Text = $"{pagina.Total} contas registadas";
+            var papel = new Dictionary<string, string> { ["Student"] = "Aluno", ["Teacher"] = "Docente", ["InstitutionAdmin"] = "Administração" };
+            foreach (var m in pagina.Items.OrderBy(m => m.Role).ThenBy(m => m.Name))
+                lista.Add(Controls.Ui.Linha(
+                    new VerticalStackLayout { Spacing = 0, Children = { Controls.Ui.Texto(m.Name), Controls.Ui.Discreto(m.Email) } },
+                    Controls.Ui.Chip(papel.GetValueOrDefault(m.Role, m.Role))));
         }
 
         private void Carregar()

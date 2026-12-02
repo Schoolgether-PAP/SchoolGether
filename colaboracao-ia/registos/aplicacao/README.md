@@ -1,0 +1,17 @@
+# Registos da aplicação MAUI (`aplicacao/`)
+
+Esta pasta guarda os registos de todas as alterações feitas à aplicação Android/Windows que está em [`aplicacao/`](../../../aplicacao/README.md). Os registos do site e da API continuam em [`registos/`](../).
+
+## Como registar
+
+- Um ficheiro por conjunto de alterações: `AAAA-MM-DD-<tarefa>.md`.
+- Usar o [modelo de registo](../../MODELO-REGISTO.md).
+- O registo vai no mesmo commit que as alterações da app.
+- Nunca escrever palavras-passe, tokens ou dados pessoais.
+
+## Índice
+
+| Data | Registo | Resumo |
+|---|---|---|
+| 2026-12-02 | [aplicacao-maui](2026-12-02-aplicacao-maui.md) | Aplicação juntada ao repositório e README organizado |
+| 2026-12-02 | [ligacao-api](2026-12-02-ligacao-api.md) | Login, sessão e contas da instituição pela API (base de dados online) |

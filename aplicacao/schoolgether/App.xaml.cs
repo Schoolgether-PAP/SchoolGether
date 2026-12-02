@@ -15,6 +15,7 @@ namespace schoolgether
             TaskScheduler.UnobservedTaskException += (_, e) => { LogService.Erro("Tarefa", $"{e.Exception.InnerException?.GetType().Name}: {e.Exception.InnerException?.Message}"); e.SetObserved(); };
             LogService.Info("App", $"Arranque · {LogService.Dispositivo}");
             ConquistasService.RegistarDiaAtivo();
+            if (ApiService.Ligado) _ = ApiService.AtualizarContaAsync();
         }
 
         protected override Window CreateWindow(IActivationState? activationState)

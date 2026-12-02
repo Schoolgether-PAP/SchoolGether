@@ -39,6 +39,7 @@ namespace schoolgether.Services
             Preferences.Default.Remove(NomeKey);
             Preferences.Default.Remove(EmailKey);
             Preferences.Default.Remove("modo_suporte");
+            if (ApiService.Ligado) _ = ApiService.SairAsync();
         }
     }
 }
