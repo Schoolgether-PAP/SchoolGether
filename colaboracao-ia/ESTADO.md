@@ -1,4 +1,11 @@
-# Estado de colaboração — 01/12/2026
+# Estado de colaboração — 02/12/2026
+
+## Legibilidade e modo escuro público — 02/12
+
+- Corrigida a diferença entre a página larga e os textos pequenos do calendário/rodapé. Escala pública fluida para computador/4K, mantendo o tamanho do navegador em telemóvel.
+- Superfícies escuras mais neutras, eventos verdes/lilás escuros com texto claro, FAQ sem fundo redundante e rodapé menos saturado. Mantidos conteúdos e identidade da marca.
+- Build Web Release aprovado; 16 vistas Chromium sem overflow/cortes/erros e contraste mínimo de 4,5:1 nos papéis verificados. API, painéis e base de dados não alterados.
+- Registo: `registos/2026-12-02-tipografia-tema-publico-codex.md`. Envio, CI e publicação devem ser confirmados separadamente; não confundir estes resultados locais com o site online.
 
 ## Versão atual publicada — 01/12
 

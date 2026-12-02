@@ -72,19 +72,19 @@ html:not([data-theme=dark]) .company-site .plan-row { border-color:#000; }
 .company-site .product-identity img { mix-blend-mode: normal; }
 
 html[data-theme=dark] .company-site {
-    --ink: #f1eaf6;
+    --ink: #f1edf4;
     --plum: #d9c7eb;
     --forest: #d9c7eb;
     --green: #aace91;
-    --cream: #221b29;
-    --line: #695678;
-    --muted: #d0c0dc;
-    --surface: #2b2233;
-    --surface-soft: #1c1722;
+    --cream: #1b191f;
+    --line: #443d4c;
+    --muted: #c3bbc9;
+    --surface: #25222b;
+    --surface-soft: #19171d;
     --text: var(--ink);
     --text-secondary: var(--muted);
-    --border: #9475b5;
-    --active: #503465;
+    --border: #756481;
+    --active: #3d304a;
     --brand-ink: #d9c7eb;
 }
 html[data-theme=dark] .company-site :is(.site-header, .main-nav, .product-preview, .app-panel, .product-topbar, .plan-row, dialog) {
@@ -110,17 +110,20 @@ html[data-theme=dark] .company-site :is(.app-tabs button[aria-selected=true], .v
 html[data-theme=dark] .company-site :is(.message.sent p, .message.received p) { color: #30243a; }
 html[data-theme=dark] .company-site .message time { color: #3e3546; }
 html[data-theme=dark] .company-site :is(.calendar-event, .agenda-event) { color: #30243a; }
-html[data-theme=dark] .company-site .site-footer { background: #503465; color: #f1eaf6; }
+html[data-theme=dark] .company-site .site-footer { background: #211c28; color: #f1edf4; }
 html[data-theme=dark] .company-site .site-footer p { color: #eaddf4; }
-html[data-theme=dark] .company-site .preview-status { background: #2b2233; color: #d9c7eb; border-color: var(--line); }
+html[data-theme=dark] .company-site .preview-status { background: var(--surface); color: var(--muted); border-color: var(--line); }
 html[data-theme=dark] .company-site :focus-visible { outline-color: #aace91; }
 
 /* Give neighbouring dark sections distinct surfaces and keep preview content legible. */
-html[data-theme=dark] .company-site .company-hero { background:#211a29; }
-html[data-theme=dark] .company-site :is(.company-summary,.workflow,.company-story,.company-values,.modules) { background:#2b2233; }
-html[data-theme=dark] .company-site :is(.product-introduction,.faq,.dedicated-contact) { background:#211a29; }
-html[data-theme=dark] .company-site .product-preview { background:#2b2233;border:1px solid #695678;box-shadow:none; }
-html[data-theme=dark] .company-site :is(.calendar-event,.agenda-event) :is(strong,small,span,p) { color:#30243a; }
+html[data-theme=dark] .company-site .company-hero { background:var(--surface-soft); }
+html[data-theme=dark] .company-site :is(.company-summary,.workflow,.company-story,.company-values,.modules) { background:var(--surface); }
+html[data-theme=dark] .company-site :is(.product-introduction,.faq,.dedicated-contact) { background:var(--surface-soft); }
+html[data-theme=dark] .company-site .product-preview { background:var(--surface);border:1px solid var(--line);box-shadow:none; }
+html[data-theme=dark] .company-site :is(.calendar-event,.agenda-event) { background:#2d3d32;color:#e3efdb; }
+html[data-theme=dark] .company-site :is(.calendar-event,.agenda-event):is(.tone-blue,.tone-plum) { background:#40324d;color:#f0e5fb; }
+html[data-theme=dark] .company-site :is(.calendar-event,.agenda-event) :is(strong,small,span,p) { color:inherit; }
+html[data-theme=dark] .company-site .faq details { background:transparent; }
 html[data-theme=dark] .company-site .calendar-event:focus-visible { outline:2px solid #fff;outline-offset:1px; }
 html[data-theme=dark] .company-site .message.received { background:#392e43;color:#f1eaf6; }
 html[data-theme=dark] .company-site .message.received :is(p,strong,time) { color:#f1eaf6; }
@@ -130,5 +133,5 @@ html[data-theme=dark] .company-site :is(.lesson-body aside,.sample-message,.date
 html[data-theme=dark] .company-site :is(.sample-message,.date-example,.event-detail) :is(strong,span,p) { color:#f1eaf6; }
 html[data-theme=dark] .company-site .sample-message>span { color:#d0c0dc; }
 html[data-theme=dark] .company-site :is(.file-type,.subject-label,.duration) { background:#503465;color:#f1eaf6; }
-html[data-theme=dark] .company-site .appearance-control { color:#f1eaf6;background:#2b2233;border-color:#9475b5; }
+html[data-theme=dark] .company-site .appearance-control { color:var(--text);background:var(--surface);border-color:var(--border); }
 html[data-theme=dark] .company-site .appearance-control:hover { background:#503465; }

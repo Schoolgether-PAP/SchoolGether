@@ -42,6 +42,12 @@ O site público conserva os seus conteúdos, estrutura, preços e ligações. A 
 
 As ações de materiais/planificações a partir de uma disciplina abrem a listagem geral do ano; a disciplina é apenas uma preferência validada para a criação. Não rotular essa listagem como filtrada exclusivamente pela turma.
 
-## Verificação
+## Legibilidade do site público — 02/12/2026
+
+O site público usa uma base fluida entre o tamanho de texto do navegador e 1,25 vezes esse tamanho em ecrãs grandes; o Blazor mantém a sua escala própria. Texto corrente 1,125rem, navegação/rodapé 1rem e metadados 0,875rem. No calendário ilustrativo, títulos de eventos 0,9375rem e detalhes 0,875rem, com linhas adaptáveis ao conteúdo. Não voltar aos textos de 12px do protótipo quando a pré-visualização ocupa meia página.
+
+No modo escuro público, usar superfícies neutras com ligeiro tom roxo: fundo #19171D, superfície #25222B e rodapé #211C28. Eventos verdes #2D3D32 com texto #E3EFDB; eventos lilás #40324D com texto #F0E5FB. Reservar verde claro e lilás claro para ações/acentos pequenos, sem preencher todo o calendário com cores do tema claro. Separadores discretos e perguntas frequentes sem blocos de fundo adicionais.
+
+## Verificação visual
 
 Comparar os quatro perfis em claro/escuro e a 390px. Verificar os menus abertos/recolhidos, formulários, navegação e erro/vazio. Capturas com respostas HTTP controladas são evidência visual, não evidência de funcionamento da API online.
