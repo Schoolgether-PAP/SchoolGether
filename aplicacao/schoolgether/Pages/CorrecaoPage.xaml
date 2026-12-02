@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="schoolgether.Pages.CorrecaoPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Shell.TabBarIsVisible="False"
+    Title="Correção">
+
+    <ScrollView>
+        <VerticalStackLayout x:Name="Raiz" Padding="20,24" Spacing="16">
+            <Label x:Name="CabecalhoLabel" Style="{StaticResource Muted}" />
+            <Label x:Name="TituloLabel" Style="{StaticResource PageTitle}" FontSize="26" />
+
+            <Border Padding="20">
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Nota" Style="{StaticResource CardTitle}" />
+                        <Label x:Name="CertasLabel" Style="{StaticResource Muted}" />
+                        <Label x:Name="MensagemLabel" FontSize="15" Margin="0,6,0,0" />
+                    </VerticalStackLayout>
+                    <Border Grid.Column="1" Style="{StaticResource Chip}" Padding="18,10" VerticalOptions="Center">
+                        <Label x:Name="NotaLabel" Style="{StaticResource ChipText}" FontSize="28" />
+                    </Border>
+                </Grid>
+            </Border>
+
+            <Border Padding="20">
+                <VerticalStackLayout x:Name="TemasLista" Spacing="12">
+                    <Label Text="Estatísticas por tema" Style="{StaticResource CardTitle}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border x:Name="MelhorarCard" Padding="20">
+                <VerticalStackLayout x:Name="MelhorarLista" Spacing="12">
+                    <Label Text="Onde deves melhorar" Style="{StaticResource CardTitle}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Correção pergunta a pergunta" Style="{StaticResource CardTitle}" />
+            <VerticalStackLayout x:Name="PerguntasLista" Spacing="14" />
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

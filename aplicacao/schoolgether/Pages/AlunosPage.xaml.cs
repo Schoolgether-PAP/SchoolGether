@@ -1,0 +1,80 @@
+using schoolgether.Models;
+using schoolgether.Services;
+
+namespace schoolgether.Pages
+{
+    [QueryProperty(nameof(TurmaFiltro), "turma")]
+    public partial class AlunosPage : ContentPage
+    {
+        private const string Todas = "Todas";
+        private string _filtro = Todas;
+        private Dictionary<string, int> _ids = new();
+
+        public AlunosPage()
+        {
+            InitializeComponent();
+        }
+
+        public string TurmaFiltro
+        {
+            set => _filtro = string.IsNullOrEmpty(value) ? Todas : value;
+        }
+
+        protected override void OnAppearing()
+        {
+            base.OnAppearing();
+            Header.Atualizar();
+            Carregar();
+            _ = Animacoes.EntrarAsync(Raiz);
+        }
+
+        private void Carregar()
+        {
+            FiltrosLista.Children.Clear();
+            foreach (var (id, nome) in new[] { (Todas, Todas) }.Concat(EscolaService.Turmas.Select(t => (t.Id, $"{t.Nome} ({InstituicaoService.AlunosNaTurma(t.Id)})"))))
+            {
+                var botao = new Button
+                {
+                    Text = nome, FontSize = 14, Padding = new Thickness(16, 8), MinimumHeightRequest = 40, CornerRadius = 20,
+                    StyleClass = new[] { id == _filtro ? "SegmentoAtivo" : "SegmentoInativo" }
+                };
+                botao.Clicked += (_, _) => { _filtro = id; Carregar(); };
+                FiltrosLista.Children.Add(botao);
+            }
+
+            var texto = PesquisaEntry.Text?.Trim() ?? string.Empty;
+            var alunos = InstituicaoService.Alunos
+                .Where(a => _filtro == Todas || a.TurmaId == _filtro)
+                .Where(a => texto.Length == 0 || a.Nome.Contains(texto, StringComparison.OrdinalIgnoreCase) || a.Email.Contains(texto, StringComparison.OrdinalIgnoreCase))
+                .OrderBy(a => a.Nome)
+                .ToList();
+
+            ContagemLabel.Text = $"{InstituicaoService.TotalAlunos} alunos inscritos · a mostrar {alunos.Count}";
+
+            // DisciplinaItem reutilizado: Nome, Detalhe (turma e e-mail), Valor (inicial)
+            _ids = new();
+            var itens = alunos.Select(a =>
+            {
+                var chave = $"{a.Nome}|{a.Email}";
+                _ids[chave] = a.Id;
+                return new DisciplinaItem(a.Nome, $"{EscolaService.Turma(a.TurmaId)?.Nome} · {a.Email}", a.Nome[..1]);
+            }).ToList();
+
+            BindableLayout.SetItemsSource(AlunosLista, itens);
+            VazioCard.IsVisible = itens.Count == 0;
+        }
+
+        private void OnPesquisaChanged(object? sender, TextChangedEventArgs e) => Carregar();
+
+        private async void OnAlunoTapped(object? sender, TappedEventArgs e)
+        {
+            if (sender is VisualElement toque) await Animacoes.ToqueAsync(toque);
+            if ((sender as BindableObject)?.BindingContext is DisciplinaItem item
+                && _ids.TryGetValue($"{item.Nome}|{item.Detalhe.Split(" · ").Last()}", out var id))
+                await Shell.Current.GoToAsync($"EditarAluno?id={id}");
+        }
+
+        private async void OnAdicionarClicked(object? sender, EventArgs e) =>
+            await Shell.Current.GoToAsync(_filtro == Todas ? "EditarAluno" : $"EditarAluno?turma={_filtro}");
+    }
+}

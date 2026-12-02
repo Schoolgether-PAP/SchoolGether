@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="schoolgether.Pages.PainelPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:services="clr-namespace:schoolgether.Services"
+    xmlns:controls="clr-namespace:schoolgether.Controls"
+    Shell.NavBarIsVisible="False"
+    Title="Painel">
+
+    <Grid RowDefinitions="Auto,*">
+        <controls:AppHeader x:Name="Header" />
+
+        <RefreshView Grid.Row="1" x:Name="Atualizar" Refreshing="OnRefreshing">
+            <ScrollView>
+                <VerticalStackLayout x:Name="Raiz" Padding="20,24" Spacing="16">
+                    <Label Text="Instituição" Style="{StaticResource Muted}" FontSize="15" />
+                    <Label Text="Painel" Style="{StaticResource PageTitle}" SemanticProperties.HeadingLevel="Level1" />
+                    <Label x:Name="SubtituloLabel" Style="{StaticResource Muted}" FontSize="15" />
+
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                        <Border Padding="16">
+                            <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnProfessoresTapped" /></Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="2">
+                                <Label x:Name="ProfessoresNum" Style="{StaticResource PageTitle}" FontSize="34" />
+                                <Label Text="Professores" Style="{StaticResource Muted}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" Padding="16">
+                            <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnAlunosTapped" /></Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="2">
+                                <Label x:Name="AlunosNum" Style="{StaticResource PageTitle}" FontSize="34" />
+                                <Label Text="Alunos" Style="{StaticResource Muted}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Row="1" Padding="16">
+                            <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnTurmasTapped" /></Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="2">
+                                <Label x:Name="TurmasNum" Style="{StaticResource PageTitle}" FontSize="34" />
+                                <Label Text="Turmas" Style="{StaticResource Muted}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Row="1" Grid.Column="1" Padding="16">
+                            <VerticalStackLayout Spacing="2">
+                                <Label x:Name="MateriaisNum" Style="{StaticResource PageTitle}" FontSize="34" />
+                                <Label Text="Materiais publicados" Style="{StaticResource Muted}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+
+                    <Border Padding="20">
+                        <VerticalStackLayout Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="Contas do plano" Style="{StaticResource CardTitle}" />
+                                <Border Grid.Column="1" Style="{StaticResource Chip}">
+                                    <Label x:Name="PlanoLabel" Style="{StaticResource ChipText}" />
+                                </Border>
+                            </Grid>
+                            <ProgressBar x:Name="ContasBarra" ProgressColor="{AppThemeBinding Light={StaticResource Accent}, Dark={StaticResource PrimaryDark}}" />
+                            <Label x:Name="ContasLabel" Style="{StaticResource Muted}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Button Text="Adicionar professor" Clicked="OnAdicionarClicked" />
+
+                    <Border Padding="20">
+                        <VerticalStackLayout Spacing="12">
+                            <Label Text="Atividade recente" Style="{StaticResource CardTitle}" />
+                            <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                                <HorizontalStackLayout x:Name="FiltrosLista" Spacing="8" />
+                            </ScrollView>
+                            <VerticalStackLayout x:Name="AtividadeLista" Spacing="14">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="services:Atividade">
+                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                            <BoxView WidthRequest="4" CornerRadius="2" Color="{AppThemeBinding Light={StaticResource Accent}, Dark={StaticResource PrimaryDark}}" />
+                                            <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                                <Label Text="{Binding Texto}" FontSize="15" />
+                                                <Label Text="{Binding Tipo}" Style="{StaticResource Muted}" FontSize="12" />
+                                            </VerticalStackLayout>
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                            <Button x:Name="MaisBtn" Text="Ver toda a atividade" StyleClass="Contorno" Clicked="OnMaisClicked" />
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+    </Grid>
+
+</ContentPage>

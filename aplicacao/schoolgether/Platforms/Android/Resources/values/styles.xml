@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- O tema do MAUI usa o estilo antigo Widget.Design.BottomNavigationView, que o Material 1.12
+         rejeita e faz a app fechar ao criar a barra de separadores. Aqui indica-se um estilo Material
+         com as aparências de texto definidas de forma explícita.
+         windowLightStatusBar: ícones escuros na barra de estado, sobre o fundo claro da app. -->
+    <style name="Maui.MainTheme" parent="Maui.MainTheme.Base">
+        <item name="bottomNavigationViewStyle">@style/SchoolGether.BottomNav</item>
+        <item name="textAppearanceCaption">@style/TextAppearance.MaterialComponents.Caption</item>
+        <item name="textAppearanceBody2">@style/TextAppearance.MaterialComponents.Body2</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <style name="SchoolGether.BottomNav" parent="Widget.MaterialComponents.BottomNavigationView">
+        <item name="itemTextAppearanceActive">@style/TextAppearance.MaterialComponents.Caption</item>
+        <item name="itemTextAppearanceInactive">@style/TextAppearance.MaterialComponents.Caption</item>
+    </style>
+</resources>

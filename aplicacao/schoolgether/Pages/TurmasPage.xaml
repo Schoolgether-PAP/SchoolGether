@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="schoolgether.Pages.TurmasPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:schoolgether.Models"
+    xmlns:controls="clr-namespace:schoolgether.Controls"
+    Shell.NavBarIsVisible="False"
+    Title="Turmas">
+
+    <Grid RowDefinitions="Auto,*">
+        <controls:AppHeader x:Name="Header" />
+
+        <RefreshView Grid.Row="1" x:Name="Atualizar" Refreshing="OnRefreshing">
+            <ScrollView>
+                <VerticalStackLayout x:Name="Raiz" Padding="20,24" Spacing="16">
+                    <Label Text="As minhas turmas" Style="{StaticResource PageTitle}" SemanticProperties.HeadingLevel="Level1" />
+                    <Label x:Name="SubtituloLabel" Style="{StaticResource Muted}" FontSize="15" />
+
+                    <VerticalStackLayout x:Name="ResumoArea" Spacing="8">
+                        <CarouselView x:Name="Resumo" HeightRequest="156" IndicatorView="Bolinhas" Loop="False">
+                            <CarouselView.ItemTemplate>
+                                <DataTemplate x:DataType="models:DisciplinaItem">
+                                    <Border Padding="20" Margin="4,0,4,6" Shadow="{x:Null}">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnResumoTapped" />
+                                        </Border.GestureRecognizers>
+                                        <VerticalStackLayout Spacing="6" VerticalOptions="Center">
+                                            <Label Text="{Binding Nome}" Style="{StaticResource CardTitle}" FontSize="19" />
+                                            <Label Text="{Binding Detalhe}" Style="{StaticResource Muted}" FontSize="15" />
+                                            <Label Text="Toca para abrir ›" FontSize="12" FontFamily="OpenSansSemibold" TextColor="{AppThemeBinding Light={StaticResource Accent}, Dark={StaticResource PrimaryDark}}" />
+                                        </VerticalStackLayout>
+                                    </Border>
+                                </DataTemplate>
+                            </CarouselView.ItemTemplate>
+                        </CarouselView>
+                        <IndicatorView x:Name="Bolinhas" HorizontalOptions="Center" IndicatorSize="9" IndicatorColor="{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray500}}" SelectedIndicatorColor="{AppThemeBinding Light={StaticResource Accent}, Dark={StaticResource PrimaryDark}}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout x:Name="TurmasLista" Spacing="16">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:TurmaItem">
+                                <Border Padding="20">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnTurmaTapped" />
+                                    </Border.GestureRecognizers>
+                                    <VerticalStackLayout Spacing="8">
+                                        <Label Text="{Binding Curso}" Style="{StaticResource Muted}" />
+                                        <Label Text="{Binding Nome}" Style="{StaticResource CardTitle}" FontSize="20" />
+                                        <Label Text="{Binding Detalhe}" Style="{StaticResource Muted}" />
+                                        <FlexLayout BindableLayout.ItemsSource="{Binding Disciplinas}" Wrap="Wrap" Margin="0,4,0,4">
+                                            <BindableLayout.ItemTemplate>
+                                                <DataTemplate x:DataType="x:String">
+                                                    <Border Style="{StaticResource Chip}" Margin="0,0,8,8">
+                                                        <Label Text="{Binding .}" Style="{StaticResource ChipText}" />
+                                                    </Border>
+                                                </DataTemplate>
+                                            </BindableLayout.ItemTemplate>
+                                        </FlexLayout>
+                                        <Button Text="Ver materiais" Clicked="OnVerMateriaisClicked" />
+                                        <Button Text="Ver detalhes da turma" StyleClass="Contorno" Clicked="OnDetalhesClicked" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                    <Button x:Name="DocenteTrabalhosBotao" Text="✏️ Trabalhos e notas dos alunos" Clicked="OnDocenteTrabalhosClicked" />
+
+                    <Button x:Name="AdicionarDisciplinaBotao" Text="+ Adicionar disciplina" StyleClass="Contorno" Clicked="OnAdicionarDisciplinaClicked" />
+
+                    <Border x:Name="TrabalhosCard" Padding="20">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnTrabalhosTapped" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="Trabalhos" Style="{StaticResource Muted}" VerticalOptions="Center" />
+                                <Border Grid.Column="1" Style="{StaticResource Chip}">
+                                    <Label x:Name="PendentesLabel" Style="{StaticResource ChipText}" />
+                                </Border>
+                            </Grid>
+                            <Label x:Name="ProximoTrabalhoLabel" Style="{StaticResource CardTitle}" FontSize="19" />
+                            <Label x:Name="ProximoPrazoLabel" Style="{StaticResource Muted}" />
+                            <ProgressBar x:Name="TrabalhosBarra" ProgressColor="{AppThemeBinding Light={StaticResource Accent}, Dark={StaticResource PrimaryDark}}" />
+                            <Button Text="Ver trabalhos" StyleClass="Contorno" Margin="0,4,0,0" Clicked="OnTrabalhosClicked" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border x:Name="AvisosCard" Padding="20">
+                        <VerticalStackLayout Spacing="12">
+                            <Label Text="Avisos da escola" Style="{StaticResource CardTitle}" />
+                            <VerticalStackLayout x:Name="AvisosLista" Spacing="12">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="models:DisciplinaItem">
+                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                            <Label Text="📢" FontSize="18" />
+                                            <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                                <Label Text="{Binding Nome}" FontSize="15" />
+                                                <Label Text="{Binding Detalhe}" Style="{StaticResource Muted}" FontSize="12" />
+                                            </VerticalStackLayout>
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border x:Name="EventoCard" Padding="20">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="Próximo evento" Style="{StaticResource Muted}" />
+                            <Label x:Name="EventoTitulo" Style="{StaticResource CardTitle}" FontSize="20" />
+                            <Label x:Name="EventoDetalhe" Style="{StaticResource Muted}" />
+                            <Button Text="Abrir calendário" StyleClass="Contorno" Margin="0,4,0,0" Clicked="OnCalendarioClicked" />
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+    </Grid>
+
+</ContentPage>

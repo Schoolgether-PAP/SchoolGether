@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="schoolgether.Pages.TrabalhosPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:schoolgether.Models"
+    xmlns:controls="clr-namespace:schoolgether.Controls"
+    Shell.TabBarIsVisible="False"
+    Title="Trabalhos">
+
+    <ScrollView>
+        <VerticalStackLayout x:Name="Raiz" Padding="20,24" Spacing="14">
+            <Label Text="Os teus trabalhos" Style="{StaticResource PageTitle}" FontSize="26" />
+            <Label x:Name="ResumoLabel" Style="{StaticResource Muted}" FontSize="15" />
+            <ProgressBar x:Name="Barra" ProgressColor="{AppThemeBinding Light={StaticResource Accent}, Dark={StaticResource PrimaryDark}}" />
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                <Button x:Name="PorEntregarBtn" Text="Por entregar" FontSize="14" Padding="8,10" Clicked="OnPorEntregarClicked" />
+                <Button x:Name="EntreguesBtn" Grid.Column="1" Text="Entregues" FontSize="14" Padding="8,10" Clicked="OnEntreguesClicked" />
+            </Grid>
+
+            <VerticalStackLayout x:Name="Lista" Spacing="14">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:MaterialItem">
+                        <Border Padding="20">
+                            <VerticalStackLayout Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <Label Text="{Binding Cabecalho}" Style="{StaticResource Muted}" VerticalOptions="Center" />
+                                    <Border Grid.Column="1" Style="{StaticResource Chip}">
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding MostrarLigacao}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#F6D9D4, Dark=#4A2420}" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <Label Text="{Binding Estado}" Style="{StaticResource ChipText}" />
+                                    </Border>
+                                </Grid>
+                                <Label Text="{Binding Titulo}" Style="{StaticResource CardTitle}" />
+                                <Label Text="{Binding Descricao}" FontSize="15" />
+                                <Button Text="{Binding BotaoEstado}" StyleClass="Contorno" Clicked="OnAlternarClicked" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <controls:EmptyStateCard x:Name="VazioCard" IsVisible="False" Icon="🎉" Title="Tudo em dia" Description="Não tens trabalhos por entregar." />
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

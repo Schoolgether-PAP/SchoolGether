@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="schoolgether.Pages.TurmaDetalhePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:schoolgether.Models"
+    Shell.TabBarIsVisible="False"
+    Title="Turma">
+
+    <ScrollView>
+        <VerticalStackLayout x:Name="Raiz" Padding="20,24" Spacing="16">
+            <Label x:Name="CursoLabel" Style="{StaticResource Muted}" />
+            <Label x:Name="TituloLabel" Style="{StaticResource PageTitle}" SemanticProperties.HeadingLevel="Level1" />
+            <Label x:Name="InfoLabel" Style="{StaticResource Muted}" FontSize="15" />
+
+            <!-- Aluno: média global -->
+            <Border x:Name="MediaCard" Padding="20">
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Média global" Style="{StaticResource CardTitle}" />
+                        <Label x:Name="AvaliacoesLabel" Style="{StaticResource Muted}" />
+                    </VerticalStackLayout>
+                    <Border Grid.Column="1" Style="{StaticResource Chip}" Padding="18,10" VerticalOptions="Center">
+                        <Label x:Name="MediaLabel" Style="{StaticResource ChipText}" FontSize="26" />
+                    </Border>
+                </Grid>
+            </Border>
+
+            <Border Padding="20">
+                <VerticalStackLayout Spacing="14">
+                    <Label x:Name="DisciplinasTitulo" Style="{StaticResource CardTitle}" />
+                    <VerticalStackLayout x:Name="DisciplinasLista" Spacing="14">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:DisciplinaItem">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="{Binding Nome}" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="16" />
+                                        <Label Text="{Binding Detalhe}" Style="{StaticResource Muted}" FontSize="13" />
+                                    </VerticalStackLayout>
+                                    <Border Grid.Column="1" Style="{StaticResource Chip}" VerticalOptions="Center">
+                                        <Label Text="{Binding Valor}" Style="{StaticResource ChipText}" />
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Aluno: objetivos -->
+            <Border x:Name="ObjetivosCard" Padding="20">
+                <VerticalStackLayout Spacing="14">
+                    <Label x:Name="ObjetivosTitulo" Style="{StaticResource CardTitle}" />
+                    <VerticalStackLayout x:Name="ObjetivosLista" Spacing="14">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:ObjetivoItem">
+                                <VerticalStackLayout Spacing="6">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <Label Text="{Binding Titulo}" FontSize="14" />
+                                        <Label Grid.Column="1" Text="{Binding Percentagem}" FontFamily="OpenSansSemibold" FontAttributes="Bold" />
+                                    </Grid>
+                                    <ProgressBar Progress="{Binding Progresso}" ProgressColor="{AppThemeBinding Light={StaticResource Accent}, Dark={StaticResource PrimaryDark}}" />
+                                </VerticalStackLayout>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Ver materiais da turma" Clicked="OnMateriaisClicked" />
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

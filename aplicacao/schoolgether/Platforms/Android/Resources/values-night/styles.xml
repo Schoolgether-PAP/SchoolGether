@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- O tema do MAUI usa o estilo antigo Widget.Design.BottomNavigationView, que o Material 1.12
+         rejeita e faz a app fechar ao criar a barra de separadores. Aqui indica-se o estilo Material.
+         windowLightStatusBar: no modo escuro os ícones da barra de estado ficam claros. -->
+    <style name="Maui.MainTheme" parent="Maui.MainTheme.Base">
+        <item name="bottomNavigationViewStyle">@style/Widget.MaterialComponents.BottomNavigationView</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

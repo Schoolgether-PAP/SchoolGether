@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="schoolgether.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:pages="clr-namespace:schoolgether.Pages"
+    Title="SchoolGether"
+    FlyoutBehavior="Disabled">
+
+    <!-- O login fica dentro do Shell: no Android, uma página fora do Shell como raiz da janela faz a app fechar. -->
+    <ShellContent
+        Title="SchoolGether"
+        ContentTemplate="{DataTemplate pages:IntroPage}"
+        Route="Intro" />
+
+    <ShellContent
+        Title="Entrar"
+        ContentTemplate="{DataTemplate pages:LoginPage}"
+        Route="Login" />
+
+    <!-- Área do suporte da plataforma (equipa SchoolGether) -->
+    <ShellContent
+        Title="Suporte"
+        ContentTemplate="{DataTemplate pages:SuportePage}"
+        Route="Suporte" />
+
+    <TabBar>
+        <ShellContent
+            Title="Turmas"
+            Icon="tab_turmas.png"
+            ContentTemplate="{DataTemplate pages:TurmasPage}"
+            Route="Turmas" />
+
+        <ShellContent
+            Title="Materiais"
+            Icon="tab_materiais.png"
+            ContentTemplate="{DataTemplate pages:MateriaisPage}"
+            Route="Materiais" />
+
+        <ShellContent
+            Title="Calendário"
+            Icon="tab_calendario.png"
+            ContentTemplate="{DataTemplate pages:CalendarioPage}"
+            Route="Calendario" />
+
+        <ShellContent
+            Title="Perfil"
+            Icon="tab_perfil.png"
+            ContentTemplate="{DataTemplate pages:PerfilPage}"
+            Route="Perfil" />
+    </TabBar>
+
+    <!-- Área da instituição -->
+    <TabBar>
+        <ShellContent
+            Title="Painel"
+            Icon="tab_painel.png"
+            ContentTemplate="{DataTemplate pages:PainelPage}"
+            Route="Painel" />
+
+        <ShellContent
+            Title="Professores"
+            Icon="tab_professores.png"
+            ContentTemplate="{DataTemplate pages:ProfessoresPage}"
+            Route="Professores" />
+
+        <ShellContent
+            Title="Alunos"
+            Icon="tab_alunos.png"
+            ContentTemplate="{DataTemplate pages:AlunosPage}"
+            Route="Alunos" />
+
+        <ShellContent
+            Title="Turmas"
+            Icon="tab_turmas.png"
+            ContentTemplate="{DataTemplate pages:TurmasEscolaPage}"
+            Route="TurmasEscola" />
+
+        <ShellContent
+            Title="Perfil"
+            Icon="tab_perfil.png"
+            ContentTemplate="{DataTemplate pages:PerfilPage}"
+            Route="PerfilEscola" />
+    </TabBar>
+
+</Shell>

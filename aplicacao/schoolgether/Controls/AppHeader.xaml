@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView
+    x:Class="schoolgether.Controls.AppHeader"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Faixa verde em degradê com cantos inferiores arredondados -->
+    <Border
+        StrokeThickness="0"
+        StrokeShape="RoundRectangle 0,0,26,26"
+        Padding="20,12,16,16">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#1C4033" Offset="0.0" />
+                <GradientStop Color="#3A6B4C" Offset="1.0" />
+            </LinearGradientBrush>
+        </Border.Background>
+        <Border.Shadow>
+            <Shadow Brush="#1C4033" Opacity="0.25" Radius="16" Offset="0,6" />
+        </Border.Shadow>
+
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+            <Border
+                x:Name="Mascote"
+                WidthRequest="50"
+                HeightRequest="50"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 25"
+                BackgroundColor="#F3F7EC"
+                Padding="3">
+                <Border.Shadow>
+                    <Shadow Brush="Black" Opacity="0.2" Radius="8" Offset="0,2" />
+                </Border.Shadow>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnMascoteTapped" />
+                </Border.GestureRecognizers>
+                <Image
+                    Source="mascote.png"
+                    SemanticProperties.Description="Logótipo da SchoolGether" />
+            </Border>
+            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="0">
+                <Label
+                    Text="SchoolGether"
+                    FontFamily="OpenSansSemibold"
+                    FontAttributes="Bold"
+                    FontSize="21"
+                    CharacterSpacing="-0.3"
+                    TextColor="White" />
+                <Label
+                    x:Name="SaudacaoLabel"
+                    FontSize="12"
+                    TextColor="#C9E3B4" />
+            </VerticalStackLayout>
+            <Border
+                Grid.Column="2"
+                WidthRequest="46"
+                HeightRequest="46"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 23"
+                BackgroundColor="#22FFFFFF"
+                SemanticProperties.Description="Abrir o menu">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnMenuTapped" />
+                </Border.GestureRecognizers>
+                <Label
+                    Text="☰"
+                    FontSize="22"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center"
+                    TextColor="White" />
+            </Border>
+            <Border
+                Grid.Column="3"
+                WidthRequest="46"
+                HeightRequest="46"
+                StrokeThickness="2"
+                Stroke="#B5D99C"
+                StrokeShape="RoundRectangle 23"
+                BackgroundColor="#E3EDC8"
+                SemanticProperties.Description="Abrir o meu perfil">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnAvatarTapped" />
+                </Border.GestureRecognizers>
+                <Label
+                    x:Name="InicialLabel"
+                    FontFamily="OpenSansSemibold"
+                    FontAttributes="Bold"
+                    FontSize="18"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center"
+                    TextColor="#173D2F" />
+            </Border>
+        </Grid>
+    </Border>
+
+</ContentView>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="schoolgether.Pages.NovoMaterialPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Shell.TabBarIsVisible="False"
+    Title="Novo material">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,24" Spacing="10">
+            <Label Text="Turma e disciplina" FontFamily="OpenSansSemibold" FontAttributes="Bold" />
+            <Border Padding="12,0" StrokeShape="RoundRectangle 10" Stroke="{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Gray500}}">
+                <Picker x:Name="DestinoPicker" SemanticProperties.Description="Turma e disciplina" />
+            </Border>
+
+            <Label Text="Título *" FontFamily="OpenSansSemibold" FontAttributes="Bold" Margin="0,8,0,0" />
+            <Border Padding="12,0" StrokeShape="RoundRectangle 10" Stroke="{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Gray500}}">
+                <Entry x:Name="TituloEntry" Placeholder="Ex.: Introdução às variáveis" />
+            </Border>
+
+            <Label Text="Descrição" FontFamily="OpenSansSemibold" FontAttributes="Bold" Margin="0,8,0,0" />
+            <Border Padding="12,4" StrokeShape="RoundRectangle 10" Stroke="{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Gray500}}">
+                <Editor x:Name="DescricaoEditor" Placeholder="O que os alunos devem fazer com este material" HeightRequest="110" />
+            </Border>
+
+            <Label Text="Ligação (opcional)" FontFamily="OpenSansSemibold" FontAttributes="Bold" Margin="0,8,0,0" />
+            <Border Padding="12,0" StrokeShape="RoundRectangle 10" Stroke="{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Gray500}}">
+                <Entry x:Name="LigacaoEntry" Placeholder="https://" Keyboard="Url" />
+            </Border>
+
+            <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                <VerticalStackLayout>
+                    <Label Text="Publicar já" FontFamily="OpenSansSemibold" FontAttributes="Bold" />
+                    <Label Text="Se não, fica como rascunho e só tu o vês." Style="{StaticResource Muted}" FontSize="13" />
+                </VerticalStackLayout>
+                <Switch x:Name="PublicarSwitch" Grid.Column="1" IsToggled="True" VerticalOptions="Center" />
+            </Grid>
+
+            <Label x:Name="ErroLabel" IsVisible="False" FontAttributes="Bold" TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
+
+            <Button Text="Guardar material" Margin="0,12,0,0" Clicked="OnGuardarClicked" />
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

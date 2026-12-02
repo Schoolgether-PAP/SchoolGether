@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="schoolgether.Pages.FazerTrabalhoPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Shell.TabBarIsVisible="False"
+    Title="Fazer trabalho">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <VerticalStackLayout Padding="20,16,20,8" Spacing="6" BackgroundColor="{AppThemeBinding Light={StaticResource PageLight}, Dark={StaticResource PageDark}}">
+            <Label x:Name="TituloLabel" Style="{StaticResource CardTitle}" FontSize="20" />
+            <Label x:Name="ProgressoLabel" Style="{StaticResource Muted}" />
+            <ProgressBar x:Name="Barra" ProgressColor="{AppThemeBinding Light={StaticResource Accent}, Dark={StaticResource PrimaryDark}}" />
+        </VerticalStackLayout>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout x:Name="PerguntasLista" Padding="20,8,20,20" Spacing="14" />
+        </ScrollView>
+
+        <Button Grid.Row="2" x:Name="EnviarBtn" Text="Enviar trabalho" Margin="20,8,20,16" Clicked="OnEnviarClicked" />
+    </Grid>
+
+</ContentPage>

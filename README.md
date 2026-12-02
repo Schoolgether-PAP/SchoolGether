@@ -16,6 +16,18 @@ A **SaguiLearn** é a empresa concebida no âmbito deste projeto para desenvolve
 
 O **SchoolGether** é a plataforma educativa desenvolvida pela SaguiLearn, destinada a instituições de ensino, professores e alunos. O projeto pretende reunir ferramentas de gestão escolar e recursos de apoio ao ensino e à aprendizagem num ambiente simples de utilizar.
 
+## 📱 A aplicação
+
+A SchoolGether também tem uma **aplicação para Android e Windows**, feita em .NET MAUI, com áreas para alunos, docentes, instituições e suporte.
+
+<p align="center">
+  <img src="docs/images/app-mockups/ecra-2-hoje.png" width="180" alt="Ecrã de hoje da aplicação">
+  <img src="docs/images/app-mockups/ecra-3-notas.png" width="180" alt="Ecrã de notas da aplicação">
+  <img src="docs/images/app-mockups/ecra-7-perfil.png" width="180" alt="Ecrã de perfil da aplicação">
+</p>
+
+<p align="center"><strong><a href="aplicacao/README.md">Ver a aplicação e como a executar →</a></strong></p>
+
 ## Conhecer o projeto
 
 - **[Aceder à demonstração online](https://schoolgether-pap.github.io/SchoolGether/)** — conhecer a plataforma e consultar os planos de demonstração.

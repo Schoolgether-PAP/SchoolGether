@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="schoolgether.Pages.EditarProfessorPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Shell.TabBarIsVisible="False"
+    Title="Professor">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,24" Spacing="10">
+            <Label Text="Nome *" FontFamily="OpenSansSemibold" FontAttributes="Bold" />
+            <Border Padding="12,0" StrokeShape="RoundRectangle 10" Stroke="{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Gray500}}">
+                <Entry x:Name="NomeEntry" Placeholder="Nome completo" />
+            </Border>
+
+            <Label Text="E-mail *" FontFamily="OpenSansSemibold" FontAttributes="Bold" Margin="0,8,0,0" />
+            <Border Padding="12,0" StrokeShape="RoundRectangle 10" Stroke="{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Gray500}}">
+                <Entry x:Name="EmailEntry" Placeholder="nome@exemplo.test" Keyboard="Email" />
+            </Border>
+
+            <Label Text="Disciplina *" FontFamily="OpenSansSemibold" FontAttributes="Bold" Margin="0,8,0,0" />
+            <Border Padding="12,0" StrokeShape="RoundRectangle 10" Stroke="{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Gray500}}">
+                <Entry x:Name="DisciplinaEntry" Placeholder="Ex.: Físico-Química" />
+            </Border>
+
+            <Label Text="Turmas" FontFamily="OpenSansSemibold" FontAttributes="Bold" Margin="0,12,0,0" />
+            <Label Text="Escolhe uma ou várias turmas onde este professor dá aulas." Style="{StaticResource Muted}" FontSize="13" />
+            <Border Padding="16,8">
+                <VerticalStackLayout x:Name="TurmasLista" />
+            </Border>
+
+            <Label x:Name="ErroLabel" IsVisible="False" FontAttributes="Bold" TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
+
+            <Button x:Name="GuardarBtn" Text="Guardar" Margin="0,12,0,0" Clicked="OnGuardarClicked" />
+            <Button x:Name="RemoverBtn" Text="Remover professor" StyleClass="Contorno" TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" Clicked="OnRemoverClicked" />
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

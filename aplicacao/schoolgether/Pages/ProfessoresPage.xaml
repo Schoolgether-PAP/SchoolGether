@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="schoolgether.Pages.ProfessoresPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:schoolgether.Models"
+    xmlns:controls="clr-namespace:schoolgether.Controls"
+    Shell.NavBarIsVisible="False"
+    Title="Professores">
+
+    <Grid RowDefinitions="Auto,*">
+        <controls:AppHeader x:Name="Header" />
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout x:Name="Raiz" Padding="20,24" Spacing="14">
+                <Label Text="Professores" Style="{StaticResource PageTitle}" SemanticProperties.HeadingLevel="Level1" />
+                <Label x:Name="ContagemLabel" Style="{StaticResource Muted}" FontSize="15" />
+
+                <Button Text="Adicionar professor" Clicked="OnAdicionarClicked" />
+
+                <Border Padding="12,0" StrokeShape="RoundRectangle 10" Stroke="{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Gray500}}">
+                    <Entry x:Name="PesquisaEntry" Placeholder="Pesquisar por nome, e-mail ou disciplina" ClearButtonVisibility="WhileEditing" TextChanged="OnPesquisaChanged" />
+                </Border>
+
+                <VerticalStackLayout x:Name="ProfessoresLista" Spacing="14">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:TurmaItem">
+                            <Border Padding="20">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnEditarTapped" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="8">
+                                    <Label Text="{Binding Curso}" Style="{StaticResource Muted}" />
+                                    <Label Text="{Binding Nome}" Style="{StaticResource CardTitle}" FontSize="19" />
+                                    <Label Text="{Binding Detalhe}" Style="{StaticResource Muted}" />
+                                    <FlexLayout BindableLayout.ItemsSource="{Binding Disciplinas}" Wrap="Wrap">
+                                        <BindableLayout.ItemTemplate>
+                                            <DataTemplate x:DataType="x:String">
+                                                <Border Style="{StaticResource Chip}" Margin="0,0,8,8">
+                                                    <Label Text="{Binding .}" Style="{StaticResource ChipText}" />
+                                                </Border>
+                                            </DataTemplate>
+                                        </BindableLayout.ItemTemplate>
+                                    </FlexLayout>
+                                    <Button Text="Gerir turmas" StyleClass="Contorno" Clicked="OnEditarClicked" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <controls:EmptyStateCard x:Name="VazioCard" IsVisible="False" Icon="🧑‍🏫" Title="Sem professores" Description="Nenhum professor corresponde à pesquisa." />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+
+</ContentPage>

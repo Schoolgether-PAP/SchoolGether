@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="schoolgether.Pages.BibliotecaPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:schoolgether.Models"
+    Title="Biblioteca">
+
+    <Grid
+        Padding="16,12,16,16"
+        RowDefinitions="Auto,Auto,*,Auto"
+        RowSpacing="12">
+
+        <SearchBar
+            x:Name="Pesquisa"
+            Grid.Row="0"
+            Placeholder="Pesquisar por título, autor ou unidade curricular"
+            SemanticProperties.Description="Pesquisar livros"
+            TextChanged="OnPesquisaChanged" />
+
+        <Grid
+            Grid.Row="1"
+            ColumnDefinitions="*,*"
+            ColumnSpacing="8">
+            <Button
+                x:Name="CatalogoBtn"
+                Grid.Column="0"
+                Text="Catálogo"
+                FontSize="14"
+                Padding="8,12"
+                Clicked="OnCatalogoClicked" />
+            <Button
+                x:Name="EstanteBtn"
+                Grid.Column="1"
+                Text="A minha estante"
+                FontSize="14"
+                Padding="8,12"
+                Clicked="OnEstanteSeparadorClicked" />
+        </Grid>
+
+        <CollectionView
+            x:Name="Lista"
+            Grid.Row="2"
+            SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="12" />
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.EmptyView>
+                <Label
+                    x:Name="VazioLabel"
+                    Style="{StaticResource SubHeadline}"
+                    HorizontalTextAlignment="Center"
+                    VerticalOptions="Center" />
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:LivroItem">
+                    <Border Padding="12" Shadow="{x:Null}" Stroke="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource SoftDark}}" StrokeThickness="1">
+                        <Grid
+                            ColumnDefinitions="72,*"
+                            ColumnSpacing="12">
+
+                            <Border
+                                Grid.Column="0"
+                                WidthRequest="72"
+                                HeightRequest="96"
+                                Padding="0"
+                                VerticalOptions="Start"
+                                StrokeShape="RoundRectangle 12"
+                                BackgroundColor="{Binding CorCapa}"
+                                AutomationProperties.IsInAccessibleTree="False">
+                                <Grid>
+                                    <Label
+                                        Text="{Binding Iniciais}"
+                                        TextColor="White"
+                                        FontFamily="OpenSansSemibold" FontAttributes="Bold"
+                                        FontSize="24"
+                                        HorizontalOptions="Center"
+                                        VerticalOptions="Center"
+                                        IsVisible="{Binding SemCapa}" />
+                                    <Image
+                                        Source="{Binding Capa}"
+                                        Aspect="AspectFill"
+                                        IsVisible="{Binding TemCapa}" />
+                                </Grid>
+                            </Border>
+
+                            <VerticalStackLayout
+                                Grid.Column="1"
+                                Spacing="4">
+                                <Label
+                                    Text="{Binding Titulo}"
+                                    FontFamily="OpenSansSemibold" FontAttributes="Bold"
+                                    FontSize="15"
+                                    SemanticProperties.HeadingLevel="Level2" />
+                                <Label
+                                    Text="{Binding Autor}"
+                                    FontSize="13"
+                                    TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray300}}" />
+                                <Label
+                                    Text="{Binding Detalhes}"
+                                    FontSize="12"
+                                    TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray300}}" />
+                                <Button
+                                    Text="{Binding TextoBotao}"
+                                    FontSize="13"
+                                    Padding="14,6"
+                                    Margin="0,6,0,0"
+                                    HorizontalOptions="Start"
+                                    SemanticProperties.Description="{Binding DescricaoBotao}"
+                                    Clicked="OnEstanteClicked">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding NaEstante}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Secondary}, Dark={StaticResource SoftDark}}" />
+                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource White}}" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Button
+            x:Name="PublicarBtn"
+            Grid.Row="3"
+            Text="+ Publicar livro"
+            HorizontalOptions="Fill"
+            IsVisible="False"
+            SemanticProperties.Hint="Abre o formulário para publicar um livro novo"
+            Clicked="OnPublicarClicked" />
+    </Grid>
+
+</ContentPage>

@@ -1,0 +1,48 @@
+using schoolgether.Services;
+
+namespace schoolgether
+{
+    public partial class AppShell : Shell
+    {
+        public AppShell()
+        {
+            InitializeComponent();
+            Routing.RegisterRoute("TurmaDetalhe", typeof(Pages.TurmaDetalhePage));
+            Routing.RegisterRoute("MaterialDetalhe", typeof(Pages.MaterialDetalhePage));
+            Routing.RegisterRoute("NovoMaterial", typeof(Pages.NovoMaterialPage));
+            Routing.RegisterRoute("Biblioteca", typeof(Pages.BibliotecaPage));
+            Routing.RegisterRoute("PublicarLivro", typeof(Pages.PublicarLivroPage));
+            Routing.RegisterRoute("EditarProfessor", typeof(Pages.EditarProfessorPage));
+            Routing.RegisterRoute("EditarAluno", typeof(Pages.EditarAlunoPage));
+            Routing.RegisterRoute("Trabalhos", typeof(Pages.TrabalhosPage));
+            Routing.RegisterRoute("FazerTrabalho", typeof(Pages.FazerTrabalhoPage));
+            Routing.RegisterRoute("Correcao", typeof(Pages.CorrecaoPage));
+            Routing.RegisterRoute("AdicionarDisciplina", typeof(Pages.AdicionarDisciplinaPage));
+            Routing.RegisterRoute("ProfTrabalhos", typeof(Pages.ProfTrabalhosPage));
+            Routing.RegisterRoute("ProfTrabalho", typeof(Pages.ProfTrabalhoPage));
+            Routing.RegisterRoute("CriarTrabalho", typeof(Pages.CriarTrabalhoPage));
+            Routing.RegisterRoute("Avisos", typeof(Pages.AvisosPage));
+            Routing.RegisterRoute("ProfOpcionais", typeof(Pages.ProfOpcionaisPage));
+            Routing.RegisterRoute("Offline", typeof(Pages.OfflinePage));
+            Routing.RegisterRoute("Leitor", typeof(Pages.LeitorPage));
+            Routing.RegisterRoute("Progresso", typeof(Pages.ProgressoPage));
+            Routing.RegisterRoute("Conquistas", typeof(Pages.ConquistasPage));
+            Routing.RegisterRoute("Portefolio", typeof(Pages.PortefolioPage));
+            Routing.RegisterRoute("RedePartilha", typeof(Pages.RedePartilhaPage));
+            Routing.RegisterRoute("Plano", typeof(Pages.PlanoPage));
+            Routing.RegisterRoute("Sancoes", typeof(Pages.SancoesPage));
+            Routing.RegisterRoute("SuporteOpiniao", typeof(Pages.SuporteOpiniaoPage));
+
+            // registos técnicos: cada mudança de página fica no log (só o caminho, sem dados pessoais)
+            Navigated += (_, e) => LogService.Info("Navegação", e.Current?.Location.OriginalString ?? "?");
+
+            // A app começa sempre pela animação (IntroPage), que decide se vai para o login ou para a área do utilizador.
+            if (SessionService.Current?.Role is not ("aluno" or "docente" or "instituicao" or "suporte"))
+                SessionService.Clear();
+        }
+
+        public static string RotaInicial(string role) => role switch { "instituicao" => "//Painel", "suporte" => "//Suporte", _ => "//Turmas" };
+
+        public static string RotaPerfil => SessionService.Current?.Role switch { "instituicao" => "//PerfilEscola", "suporte" => "//Suporte", _ => "//Perfil" };
+    }
+}

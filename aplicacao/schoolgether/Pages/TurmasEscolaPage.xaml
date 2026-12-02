@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="schoolgether.Pages.TurmasEscolaPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:schoolgether.Models"
+    xmlns:controls="clr-namespace:schoolgether.Controls"
+    Shell.NavBarIsVisible="False"
+    Title="Turmas">
+
+    <Grid RowDefinitions="Auto,*">
+        <controls:AppHeader x:Name="Header" />
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout x:Name="Raiz" Padding="20,24" Spacing="14">
+                <Label Text="Turmas" Style="{StaticResource PageTitle}" SemanticProperties.HeadingLevel="Level1" />
+                <Label x:Name="ResumoLabel" Style="{StaticResource Muted}" FontSize="15" />
+
+                <VerticalStackLayout x:Name="TurmasLista" Spacing="14">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:TurmaItem">
+                            <Border Padding="20">
+                                <VerticalStackLayout Spacing="8">
+                                    <Label Text="{Binding Curso}" Style="{StaticResource Muted}" />
+                                    <Label Text="{Binding Nome}" Style="{StaticResource CardTitle}" FontSize="20" />
+                                    <Label Text="{Binding Detalhe}" Style="{StaticResource Muted}" />
+                                    <Label Text="Professores" FontFamily="OpenSansSemibold" FontAttributes="Bold" Margin="0,4,0,0" />
+                                    <FlexLayout BindableLayout.ItemsSource="{Binding Disciplinas}" Wrap="Wrap">
+                                        <BindableLayout.ItemTemplate>
+                                            <DataTemplate x:DataType="x:String">
+                                                <Border Style="{StaticResource Chip}" Margin="0,0,8,8">
+                                                    <Label Text="{Binding .}" Style="{StaticResource ChipText}" />
+                                                </Border>
+                                            </DataTemplate>
+                                        </BindableLayout.ItemTemplate>
+                                    </FlexLayout>
+                                    <Button Text="Ver alunos" Clicked="OnAlunosClicked" />
+                                    <Button Text="Atribuir professor" StyleClass="Contorno" Clicked="OnAtribuirClicked" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+
+</ContentPage>

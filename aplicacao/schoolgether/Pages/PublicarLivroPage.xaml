@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="schoolgether.Pages.PublicarLivroPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Publicar livro">
+
+    <Grid RowDefinitions="*,Auto">
+
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout
+                Padding="16"
+                Spacing="14">
+
+                <Label
+                    Text="Título *"
+                    FontAttributes="Bold" />
+                <Border Padding="12,0">
+                    <Entry
+                        x:Name="TituloEntry"
+                        Placeholder="Título do livro"
+                        SemanticProperties.Description="Título do livro, obrigatório" />
+                </Border>
+
+                <Label
+                    Text="Autor"
+                    FontAttributes="Bold" />
+                <Border Padding="12,0">
+                    <Entry
+                        x:Name="AutorEntry"
+                        Placeholder="Nome do autor"
+                        SemanticProperties.Description="Autor do livro" />
+                </Border>
+
+                <Label
+                    Text="Unidade curricular *"
+                    FontAttributes="Bold" />
+                <Border Padding="12,0">
+                    <Entry
+                        x:Name="UcEntry"
+                        Placeholder="Ex.: Programação"
+                        SemanticProperties.Description="Unidade curricular, obrigatória" />
+                </Border>
+
+                <Label
+                    Text="Licença"
+                    FontAttributes="Bold" />
+                <Border Padding="12,0">
+                    <Picker
+                        x:Name="LicencaPicker"
+                        Title="Escolha a licença"
+                        SemanticProperties.Description="Licença do livro" />
+                </Border>
+
+                <Label
+                    Text="Capa (opcional)"
+                    FontAttributes="Bold" />
+                <Button
+                    Text="Escolher capa"
+                    HorizontalOptions="Start"
+                    Clicked="OnEscolherCapaClicked" />
+                <Label
+                    x:Name="CapaLabel"
+                    Text="Nenhuma capa escolhida"
+                    FontSize="13"
+                    TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray300}}" />
+
+                <Label
+                    Text="Ficheiro do livro (opcional)"
+                    FontAttributes="Bold" />
+                <Button
+                    Text="Escolher ficheiro"
+                    HorizontalOptions="Start"
+                    Clicked="OnEscolherFicheiroClicked" />
+                <Label
+                    x:Name="FicheiroLabel"
+                    Text="Nenhum ficheiro escolhido"
+                    FontSize="13"
+                    TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray300}}" />
+
+                <Label
+                    x:Name="ErroLabel"
+                    IsVisible="False"
+                    FontAttributes="Bold"
+                    TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Button
+            x:Name="PublicarBtn"
+            Grid.Row="1"
+            Margin="16"
+            Text="Publicar"
+            HorizontalOptions="Fill"
+            Clicked="OnPublicarClicked" />
+    </Grid>
+
+</ContentPage>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="schoolgether.Pages.IntroPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False"
+    BackgroundColor="{AppThemeBinding Light={StaticResource LoginLight}, Dark={StaticResource LoginDark}}"
+    Title="SchoolGether">
+
+    <Grid x:Name="Conteudo">
+        <VerticalStackLayout VerticalOptions="Center" Spacing="16">
+            <Grid WidthRequest="220" HeightRequest="220" HorizontalOptions="Center">
+                <Image x:Name="Mascote" Source="mascote.png" Opacity="0" Scale="0.8"
+                       SemanticProperties.Description="Mascote da SchoolGether, um sagui de óculos" />
+                <Image x:Name="MascotePisca" Source="mascote_pisca.png" Opacity="0" />
+            </Grid>
+            <Label x:Name="NomeLabel"
+                   Text="SchoolGether"
+                   Opacity="0"
+                   TranslationY="12"
+                   FontFamily="OpenSansSemibold"
+                   FontAttributes="Bold"
+                   FontSize="40"
+                   HorizontalOptions="Center"
+                   TextColor="{AppThemeBinding Light={StaticResource Plum}, Dark={StaticResource TextDark}}" />
+            <Label x:Name="LemaLabel"
+                   Text="Aprende em conjunto."
+                   Opacity="0"
+                   Style="{StaticResource Muted}"
+                   FontSize="17"
+                   HorizontalOptions="Center" />
+        </VerticalStackLayout>
+    </Grid>
+
+</ContentPage>

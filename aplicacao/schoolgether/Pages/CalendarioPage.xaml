@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="schoolgether.Pages.CalendarioPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:schoolgether.Models"
+    xmlns:controls="clr-namespace:schoolgether.Controls"
+    Shell.NavBarIsVisible="False"
+    Title="Calendário">
+
+    <Grid RowDefinitions="Auto,*">
+        <controls:AppHeader x:Name="Header" />
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout x:Name="Raiz" Padding="20,24" Spacing="14">
+                <Label Text="Calendário" Style="{StaticResource PageTitle}" SemanticProperties.HeadingLevel="Level1" />
+
+                <Border Padding="14">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="48,*,48">
+                            <Button Text="‹" FontSize="22" Padding="0" StyleClass="Contorno" SemanticProperties.Description="Mês anterior" Clicked="OnAnteriorClicked" />
+                            <Label x:Name="MesLabel" Grid.Column="1" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="18" HorizontalOptions="Center" VerticalOptions="Center" />
+                            <Button Grid.Column="2" Text="›" FontSize="22" Padding="0" StyleClass="Contorno" SemanticProperties.Description="Mês seguinte" Clicked="OnSeguinteClicked" />
+                        </Grid>
+
+                        <Grid x:Name="SemanaGrid" ColumnDefinitions="*,*,*,*,*,*,*" />
+                        <Grid x:Name="DiasGrid" ColumnDefinitions="*,*,*,*,*,*,*" RowSpacing="4" ColumnSpacing="4" />
+
+                        <HorizontalStackLayout Spacing="16" HorizontalOptions="Center" Margin="0,4,0,0">
+                            <HorizontalStackLayout Spacing="6">
+                                <Ellipse WidthRequest="8" HeightRequest="8" Fill="{AppThemeBinding Light={StaticResource Accent}, Dark={StaticResource PrimaryDark}}" VerticalOptions="Center" />
+                                <Label Text="Com eventos" Style="{StaticResource Muted}" FontSize="12" />
+                            </HorizontalStackLayout>
+                            <HorizontalStackLayout Spacing="6">
+                                <Border WidthRequest="14" HeightRequest="14" StrokeShape="RoundRectangle 7" Stroke="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" StrokeThickness="2" BackgroundColor="Transparent" />
+                                <Label Text="Hoje" Style="{StaticResource Muted}" FontSize="12" />
+                            </HorizontalStackLayout>
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label x:Name="DiaLabel" Style="{StaticResource CardTitle}" />
+
+                <VerticalStackLayout x:Name="EventosLista" Spacing="14">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:EventoItem">
+                            <Border Padding="20">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnEventoTapped" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="10">
+                                    <HorizontalStackLayout Spacing="12">
+                                        <Border Style="{StaticResource Chip}">
+                                            <Label Text="{Binding Dia}" Style="{StaticResource ChipText}" FontSize="15" />
+                                        </Border>
+                                        <Label Text="{Binding Horas}" Style="{StaticResource Muted}" FontSize="16" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                    <Label Text="{Binding Titulo}" Style="{StaticResource CardTitle}" FontSize="19" />
+                                    <Label Text="{Binding Detalhe}" Style="{StaticResource Muted}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <Label x:Name="VazioLabel" Text="Sem eventos neste dia." Style="{StaticResource Muted}" IsVisible="False" />
+
+                <Label x:Name="ProximosTitulo" Text="Mais eventos neste mês" Style="{StaticResource CardTitle}" FontSize="16" Margin="0,8,0,0" />
+                <VerticalStackLayout x:Name="ProximosLista" Spacing="8">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:EventoItem">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnProximoTapped" />
+                                </Grid.GestureRecognizers>
+                                <Border Style="{StaticResource Chip}" Padding="10,4">
+                                    <Label Text="{Binding Dia}" Style="{StaticResource ChipText}" />
+                                </Border>
+                                <Label Grid.Column="1" Text="{Binding Titulo}" VerticalOptions="Center" FontSize="15" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+
+</ContentPage>
