@@ -51,3 +51,7 @@ No modo escuro público, usar superfícies neutras com ligeiro tom roxo: fundo #
 ## Verificação visual
 
 Comparar os quatro perfis em claro/escuro e a 390px. Verificar os menus abertos/recolhidos, formulários, navegação e erro/vazio. Capturas com respostas HTTP controladas são evidência visual, não evidência de funcionamento da API online.
+
+### Consistência pública — 02/12/2026
+- Navegação principal uniforme (1rem); títulos de secção partilham a mesma variável, incluindo Serviços adicionais e produto no telemóvel. Títulos dos cartões usam 1,15rem e ligações das funcionalidades 1rem.
+- O modo escuro acompanha os grupos do claro: secções brancas passam a base #19171d; secções lilás a #292331; abertura a #352940. Fundos pertencem à secção inteira; workflow e FAQ internos transparentes.

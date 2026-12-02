@@ -1,5 +1,11 @@
 # Estado de colaboração — 02/12/2026
 
+## Hierarquia e fundos das secções — 02/12
+
+- Corrigidos o destaque de tamanho exclusivo do link SchoolGether, o título menor de Serviços adicionais e o fundo aplicado apenas à grelha workflow. Temas passam a seguir os mesmos grupos de secções.
+- Build Web aprovado; 16 vistas Chromium aprovadas. Código e publicação deste seguimento ainda em preparação.
+- Registo: registos/2026-12-02-hierarquia-seccoes-codex.md.
+
 ## Legibilidade e modo escuro público — 02/12
 
 - Corrigida a diferença entre a página larga e os textos pequenos do calendário/rodapé. Escala pública fluida para computador/4K, mantendo o tamanho do navegador em telemóvel.
