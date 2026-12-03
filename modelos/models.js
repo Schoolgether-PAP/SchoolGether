@@ -42,6 +42,7 @@ $('.testimonial-toggle')?.addEventListener('click', event => {
 });
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const carousel = $('.carousel-toggle');
+const automaticCarousel = $('.partners[data-carousel-autoplay="true"]');
 function pauseCarousel(paused) {
   if (!carousel) return;
   $('.partners').classList.toggle('is-paused', paused);
@@ -51,6 +52,12 @@ function pauseCarousel(paused) {
   carousel.innerHTML = icon(paused ? 'play' : 'pause') + `<span>${paused ? 'Reproduzir' : 'Pausar'}</span><span class="sr-only"> carrossel de escolas</span>`;
 }
 function adaptMotion() {
+  // This selected design explicitly requests continuous, control-free playback.
+  if (automaticCarousel) {
+    automaticCarousel.classList.remove('is-paused');
+    automaticCarousel.classList.add('is-playing', 'motion-enabled');
+    return;
+  }
   if (!carousel) return;
   // Keep the control available so the visitor can explicitly allow motion.
   carousel.hidden = false;
