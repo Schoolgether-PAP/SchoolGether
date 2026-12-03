@@ -4,7 +4,7 @@
 
 - Em feature/homepage-three-models, pasta Marketing/modelos: Ligação, Presença e Horizonte, galeria, pesquisa, carrossel, planos, FAQ e rodapé. Propostas para escolha do utilizador; a página inicial ativa continua a anterior.
 - Recursos da marca reutilizados, fotografia de parceria gerada e ícones Lucide locais com licença. Escolas com nomes/símbolos conceptuais autorizados e identificados; sem depoimentos fabricados.
-- 24 vistas Chromium e interações verificadas; Web Release aprovado, zero avisos/erros. Revisão independente concluída e correção tablet aplicada. Publicação em preparação. Registo: registos/2026-12-03-tres-modelos-inicial-codex.md.
+- 24 vistas Chromium e interações verificadas; Web Release aprovado, zero avisos/erros. Revisão independente concluída e correção tablet aplicada. Código 83ca1d4 e PR #26 em rascunho, sem merge. CI 47096970685 aprovado; modelos publicados em gh-pages faf8de1, Pages 47097465457 aprovado. Galeria /SchoolGether/modelos/ e 24 vistas online/interações verificadas. Manifesto principal mantém cbae588. Aguardar escolha do modelo. Registo: registos/2026-12-03-tres-modelos-inicial-codex.md.
 
 ## Hierarquia e fundos das secções — 02/12
 
