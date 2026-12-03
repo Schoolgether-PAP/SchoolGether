@@ -3,7 +3,7 @@
 ## Ajustes da opção escolhida — 03/12
 
 - O utilizador escolheu a opção 2 e pediu faixa automática flutuante, enquadramento da cabeça e botões arredondados. Ajustados os recursos do modelo 2; controlo de reprodução em movimento reduzido corrigido em todos os modelos.
-- Dez vistas Chromium e movimento/pausa reais verificados; Web Release aprovado. Revisão/publicação em curso. Registo: registos/2026-12-03-ajustes-modelo-2-codex.md.
+- Dez vistas Chromium e movimento/pausa reais verificados; Web Release aprovado. Revisão concluída com correções de pausa/foco verificadas. Código final 642d91d e CI 47100307422 aprovados; publicado em gh-pages 4385ffa, Pages 47100851908 aprovado. Dez vistas/movimento real verificados no site público. PR #26 sem merge. Registo: registos/2026-12-03-ajustes-modelo-2-codex.md.
 
 ## Três propostas de página inicial — 03/12
 
