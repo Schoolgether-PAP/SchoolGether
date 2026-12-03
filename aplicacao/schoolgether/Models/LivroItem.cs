@@ -6,10 +6,10 @@ namespace schoolgether.Models
     {
         private static readonly Color[] CoresCapa =
         {
-            Color.FromArgb("#4A2C1A"),
-            Color.FromArgb("#A85A1C"),
+            Color.FromArgb("#503465"),
+            Color.FromArgb("#9475B5"),
             Color.FromArgb("#63903B"),
-            Color.FromArgb("#7A4A2A")
+            Color.FromArgb("#7A5A9C")
         };
 
         private bool _naEstante;
@@ -72,6 +72,14 @@ namespace schoolgether.Models
                 OnPropertyChanged(nameof(DescricaoBotao));
             }
         }
+
+        public Services.Manual? Manual => Services.ManuaisService.Para(Titulo);
+
+        public bool TemManual => Manual is not null;
+
+        public string Leitura => Manual is { } m
+            ? (Services.ManuaisService.Progresso(m) is var p && p > 0 ? $"📖 {m.TotalPaginas} páginas · {p:P0} lido" : $"📖 {m.TotalPaginas} páginas · toca para ler")
+            : "📄 Material do docente";
 
         public string TextoBotao => NaEstante ? "✓ Na estante" : "Adicionar à estante";
 

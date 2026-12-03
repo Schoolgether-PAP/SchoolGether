@@ -57,6 +57,9 @@
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:LivroItem">
                     <Border Padding="12" Shadow="{x:Null}" Stroke="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource SoftDark}}" StrokeThickness="1">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnLivroTapped" />
+                        </Border.GestureRecognizers>
                         <Grid
                             ColumnDefinitions="72,*"
                             ColumnSpacing="12">
@@ -102,6 +105,11 @@
                                     Text="{Binding Detalhes}"
                                     FontSize="12"
                                     TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray300}}" />
+                                <Label
+                                    Text="{Binding Leitura}"
+                                    FontSize="12"
+                                    FontFamily="OpenSansSemibold"
+                                    TextColor="{AppThemeBinding Light={StaticResource Accent}, Dark={StaticResource PrimaryDark}}" />
                                 <Button
                                     Text="{Binding TextoBotao}"
                                     FontSize="13"

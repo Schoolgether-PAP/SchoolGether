@@ -7,6 +7,8 @@ namespace schoolgether
         public AppShell()
         {
             InitializeComponent();
+            Routing.RegisterRoute("Manual", typeof(Pages.ManualPage));
+            Routing.RegisterRoute("ManualLeitor", typeof(Pages.ManualLeitorPage));
             Routing.RegisterRoute("PerfilConta", typeof(Pages.PerfilPage));
             Routing.RegisterRoute("TurmaDetalhe", typeof(Pages.TurmaDetalhePage));
             Routing.RegisterRoute("MaterialDetalhe", typeof(Pages.MaterialDetalhePage));

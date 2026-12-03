@@ -98,6 +98,7 @@ namespace schoolgether.Controls
             {
                 _itens.Add(Item("📅", "Calendário", "#2196F3", "//Calendario"));
                 _itens.Add(Item("📚", "Materiais", "#FF9800", "//Materiais"));
+                _itens.Add(Item("📖", "Biblioteca e manuais", "#9C27B0", "Biblioteca"));
                 if (role == "docente")
                 {
                     var porCorrigir = ProfessorService.TrabalhosDoDocente()

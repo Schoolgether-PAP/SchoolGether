@@ -17,3 +17,4 @@ Esta pasta guarda os registos de todas as alterações feitas à aplicação And
 | 2026-12-02 | [ligacao-api](2026-12-02-ligacao-api.md) | Login, sessão e contas da instituição pela API (base de dados online) |
 | 2026-12-03 | [nova-paleta](2026-12-03-nova-paleta.md) | Paleta roxo/lilás/verde, com tema escuro |
 | 2026-12-03 | [perfil](2026-12-03-perfil.md) | Perfil com foto, estado, mensagem e dados da conta |
+| 2026-12-03 | [manuais-catalogo](2026-12-03-manuais-catalogo.md) | Manuais com páginas e desafios para cada disciplina |

@@ -79,6 +79,19 @@ namespace schoolgether.Pages
                 await CarregarAsync();
         }
 
+        private async void OnLivroTapped(object? sender, TappedEventArgs e)
+        {
+            if ((sender as BindableObject)?.BindingContext is not LivroItem livro) return;
+            if (sender is VisualElement toque) await Animacoes.ToqueAsync(toque);
+
+            if (livro.TemManual)
+                await Shell.Current.GoToAsync($"Manual?titulo={Uri.EscapeDataString(livro.Titulo)}");
+            else if (livro.Livro.CaminhoFicheiro is { } f && File.Exists(f))
+                await Launcher.Default.OpenAsync(new OpenFileRequest(livro.Titulo, new ReadOnlyFile(f)));
+            else
+                await DisplayAlertAsync(livro.Titulo, "Este livro ainda não tem conteúdo para ler na app.", "OK");
+        }
+
         private async void OnPublicarClicked(object? sender, EventArgs e) => await Shell.Current.GoToAsync("PublicarLivro");
     }
 }

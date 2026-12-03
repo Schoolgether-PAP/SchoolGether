@@ -116,8 +116,13 @@ namespace schoolgether.Services
                 await db.CreateTableAsync<Livro>();
                 await db.CreateTableAsync<EstanteItem>();
 
-                if (await db.Table<Livro>().CountAsync() == 0)
-                    await db.InsertAllAsync(LivrosDeExemplo());
+                // garante um livro no catálogo para cada manual (também em instalações antigas)
+                var titulos = (await db.Table<Livro>().ToListAsync()).Select(l => l.Titulo).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                var licencas = new[] { "Acesso aberto", "Creative Commons" };
+                var emFalta = ManuaisService.Todos.Where(m => !titulos.Contains(m.Titulo))
+                    .Select((m, i) => NovoExemplo(m.Titulo, m.Disciplina, licencas[i % 2])).ToList();
+                if (emFalta.Count > 0)
+                    await db.InsertAllAsync(emFalta);
 
                 _db = db;
                 return db;
@@ -127,17 +132,6 @@ namespace schoolgether.Services
                 _arranque.Release();
             }
         }
-
-        // Conteúdo fictício para demonstração.
-        private static IEnumerable<Livro> LivrosDeExemplo() => new[]
-        {
-            NovoExemplo("Introdução à Programação em C#", "Programação", "Acesso aberto"),
-            NovoExemplo("Bases de Dados Relacionais", "Bases de Dados", "Creative Commons"),
-            NovoExemplo("Redes de Computadores", "Redes", "Acesso aberto"),
-            NovoExemplo("Matemática Discreta", "Matemática", "Creative Commons"),
-            NovoExemplo("Empreendedorismo e Gestão", "Gestão", "Licença da instituição"),
-            NovoExemplo("Acessibilidade Digital", "Interfaces", "Acesso aberto")
-        };
 
         private static Livro NovoExemplo(string titulo, string unidadeCurricular, string licenca) => new()
         {
