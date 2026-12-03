@@ -56,7 +56,7 @@ namespace schoolgether.Pages
                         new Label { Text = $"📘 {manual.Disciplina}".ToUpperInvariant(), FontSize = 12, CharacterSpacing = 1, TextColor = Color.FromArgb("#D9C7EB"), FontFamily = "OpenSansSemibold" },
                         new Label { Text = manual.Titulo, FontSize = 26, FontAttributes = FontAttributes.Bold, FontFamily = "OpenSansSemibold", TextColor = Colors.White },
                         new Label { Text = manual.Descricao, FontSize = 15, TextColor = Color.FromArgb("#F1E9F8") },
-                        new Label { Text = $"{manual.Capitulos.Length} capítulos · {manual.TotalPaginas} páginas · {lidas.Count} lidas", FontSize = 13, TextColor = Color.FromArgb("#D9C7EB"), Margin = new Thickness(0, 6, 0, 0) },
+                        new Label { Text = $"{manual.Capitulos.Length} {(manual.Capitulos.Length == 1 ? "capítulo" : "capítulos")} · {manual.TotalPaginas} {(manual.TotalPaginas == 1 ? "página" : "páginas")} · {lidas.Count} {(lidas.Count == 1 ? "lida" : "lidas")}", FontSize = 13, TextColor = Color.FromArgb("#D9C7EB"), Margin = new Thickness(0, 6, 0, 0) },
                         new ProgressBar { Progress = progresso, ProgressColor = Color.FromArgb("#AACE91") }
                     }
                 }

@@ -7,6 +7,7 @@ namespace schoolgether.Pages
     {
         private DateTime _mes = new(DateTime.Today.Year, DateTime.Today.Month, 1);
         private DateTime _dia = DateTime.Today;
+        private readonly Button _propor = new() { Text = "🗓️ Propor evento à direção", StyleClass = new[] { "Contorno" } };
 
         public CalendarioPage()
         {
@@ -15,12 +16,19 @@ namespace schoolgether.Pages
             var nomes = new[] { "S", "T", "Q", "Q", "S", "S", "D" };
             for (var i = 0; i < 7; i++)
                 SemanaGrid.Add(new Label { Text = nomes[i], HorizontalOptions = LayoutOptions.Center, FontFamily = "OpenSansSemibold", FontSize = 13, Style = (Style)Application.Current!.Resources["Muted"] }, i, 0);
+
+            // o docente propõe eventos; a direção aprova (e só então aparecem a todos)
+            _propor.Clicked += async (_, _) => await Shell.Current.GoToAsync("ProporEvento");
+            Raiz.Insert(1, _propor);
         }
 
         protected override void OnAppearing()
         {
             base.OnAppearing();
             Header.Atualizar();
+            _propor.IsVisible = SessionService.Current?.Role == "docente";
+            var minhas = ProfessorService.Propostas.Count(p => p.Autor == EscolaService.NomeDocenteAtual && p.Estado == EstadoProposta.Pendente);
+            _propor.Text = minhas > 0 ? $"🗓️ Propor evento · {minhas} à espera" : "🗓️ Propor evento à direção";
             Desenhar();
             _ = Animacoes.EntrarAsync(Raiz);
         }

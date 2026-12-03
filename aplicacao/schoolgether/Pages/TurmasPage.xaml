@@ -37,6 +37,8 @@
                         <IndicatorView x:Name="Bolinhas" HorizontalOptions="Center" IndicatorSize="9" IndicatorColor="{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray500}}" SelectedIndicatorColor="{AppThemeBinding Light={StaticResource Accent}, Dark={StaticResource PrimaryDark}}" />
                     </VerticalStackLayout>
 
+                    <Button x:Name="DocenteTrabalhosBotao" Text="✏️ Trabalhos e notas dos alunos" Clicked="OnDocenteTrabalhosClicked" />
+
                     <VerticalStackLayout x:Name="TurmasLista" Spacing="16">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="models:TurmaItem">
@@ -64,8 +66,6 @@
                             </DataTemplate>
                         </BindableLayout.ItemTemplate>
                     </VerticalStackLayout>
-
-                    <Button x:Name="DocenteTrabalhosBotao" Text="✏️ Trabalhos e notas dos alunos" Clicked="OnDocenteTrabalhosClicked" />
 
                     <Button x:Name="AdicionarDisciplinaBotao" Text="+ Adicionar disciplina" StyleClass="Contorno" Clicked="OnAdicionarDisciplinaClicked" />
 

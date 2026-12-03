@@ -52,11 +52,12 @@ namespace schoolgether.Pages
             ResumoLabel.Text = conta.Role == "instituicao"
                 ? $"{InstituicaoService.Professores.Count} professores · {InstituicaoService.TotalAlunos} alunos · {EscolaService.Turmas.Length} turmas"
                 : conta.Role == "docente"
-                ? $"{turmas} turmas · {materiais} materiais criados"
+                ? $"{turmas} turmas · {materiais} materiais · {ManuaisService.Criados.Count} manuais"
                 : $"{turmas} turma · {materiais} materiais · média {(media is { } v ? EscolaService.Formatar(v) : "–")}";
 
             ResumoCard.IsVisible = conta.Role != "suporte";
-            MelhorarLabel.IsVisible = conta.Role == "aluno";
+            MelhorarLabel.IsVisible = conta.Role is "aluno" or "docente";
+            MelhorarLabel.Text = conta.Role == "docente" ? "📊 Toca para ver as tuas turmas, alunos em risco e o que falta corrigir ›" : "🎯 Toca para ver onde podes melhorar ›";
             TemaBtn.Text = Escuro ? "Usar modo claro" : "Usar modo escuro";
             TrocarBtn.Text = conta.Role == "docente" ? "Ver área do aluno" : "Ver área do docente";
             TrocarBtn.IsVisible = conta.Role is "aluno" or "docente" && !ApiService.Ligado;
@@ -131,9 +132,10 @@ namespace schoolgether.Pages
 
         private async void OnResumoTapped(object? sender, TappedEventArgs e)
         {
-            if (SessionService.Current?.Role != "aluno") return;
+            var role = SessionService.Current?.Role;
+            if (role is not ("aluno" or "docente")) return;
             if (sender is VisualElement toque) await Animacoes.ToqueAsync(toque);
-            await Shell.Current.GoToAsync("Melhorar");
+            await Shell.Current.GoToAsync(role == "docente" ? "DocenteResumo" : "Melhorar");
         }
 
         private void OnTemaClicked(object? sender, EventArgs e)

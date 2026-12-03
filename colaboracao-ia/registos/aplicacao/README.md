@@ -19,3 +19,4 @@ Esta pasta guarda os registos de todas as alterações feitas à aplicação And
 | 2026-12-03 | [perfil](2026-12-03-perfil.md) | Perfil com foto, estado, mensagem e dados da conta |
 | 2026-12-03 | [manuais-catalogo](2026-12-03-manuais-catalogo.md) | Manuais com páginas e desafios para cada disciplina |
 | 2026-12-03 | [onde-melhorar](2026-12-03-onde-melhorar.md) | Tocar no resumo para ver onde o aluno pode melhorar |
+| 2026-12-03 | [area-docente](2026-12-03-area-docente.md) | Área do docente: turma, ficha do aluno, pauta, avisos por turma, propostas de eventos e manuais |

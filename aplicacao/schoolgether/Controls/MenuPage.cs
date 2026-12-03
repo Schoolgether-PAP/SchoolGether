@@ -88,6 +88,7 @@ namespace schoolgether.Controls
                 _itens.Add(Item("🧑‍🏫", "Professores", "#FF9800", "//Professores"));
                 _itens.Add(Item("🎒", "Alunos", "#9C27B0", "//Alunos"));
                 _itens.Add(Item("📢", "Avisos", "#E91E63", "Avisos"));
+                _itens.Add(Item("📅", "Eventos propostos", "#2196F3", "EventosPropostos", ProfessorService.PropostasPendentes.Count is > 0 and var ep ? ep.ToString() : null));
                 _itens.Add(Seccao("Gestão"));
                 _itens.Add(Item("🌐", "Rede de partilha", "#4CAF50", "RedePartilha"));
                 _itens.Add(Item("💳", "Plano e faturação", "#3F51B5", "Plano", PlataformaService.PromocoesPara(EscolaService.Instituicao).Count is > 0 and var n ? $"{n} 🎁" : null));
@@ -106,6 +107,9 @@ namespace schoolgether.Controls
                     _itens.Add(Item("✏️", "Trabalhos e notas", "#E91E63", "ProfTrabalhos", porCorrigir > 0 ? porCorrigir.ToString() : null));
                     _itens.Add(Item("📢", "Avisos", "#00BCD4", "Avisos"));
                     _itens.Add(Item("🔑", "Disciplinas opcionais", "#9C27B0", "ProfOpcionais"));
+                    _itens.Add(Item("📖", "Os meus manuais", "#63903B", "MeusManuais", ManuaisService.Criados.Count is > 0 and var nm ? nm.ToString() : null));
+                    _itens.Add(Item("🗓️", "Propor evento", "#2196F3", "ProporEvento"));
+                    _itens.Add(Item("📊", "O meu resumo", "#503465", "DocenteResumo"));
                 }
                 if (role == "aluno")
                 {

@@ -14,6 +14,13 @@ namespace schoolgether.Services
         public const string AnoLetivoAtual = "2026/2027";
         public const string NomeDocente = "Docente de Exemplo";
 
+        /// <summary>Nome a mostrar para o docente com sessão iniciada: numa conta real (API) é o nome da pessoa;
+        /// <see cref="NomeDocente"/> continua a ser só a chave dos dados de demonstração.</summary>
+        public static string NomeDocenteAtual => SessionService.Current is { Role: "docente" } c && !string.IsNullOrWhiteSpace(c.Nome) ? c.Nome : NomeDocente;
+
+        /// <summary>Troca a chave «Docente de Exemplo» pelo nome verdadeiro do docente com sessão iniciada.</summary>
+        public static string Mostrar(string professor) => professor == NomeDocente ? NomeDocenteAtual : professor;
+
         public static readonly Turma[] Turmas =
         {
             new("A", "Turma A", "Curso Profissional de Exemplo", "10.º ano", AnoLetivoAtual,
@@ -24,7 +31,7 @@ namespace schoolgether.Services
                 new[] { new Disciplina("Matemática", "Nuno Ferreira"), new Disciplina("Projeto", "Por atribuir") }, 17)
         };
 
-        public static readonly Evento[] Eventos =
+        private static readonly Evento[] _eventos =
         {
             new(1, new(2026, 11, 27, 15, 0, 0), new(2026, 11, 27, 16, 30, 0), "Reunião de turma", "Sala 12", "Balanço do 1.º período com o diretor de turma.", true),
             new(2, new(2026, 12, 2, 10, 0, 0), new(2026, 12, 2, 11, 0, 0), "Sessão de apresentação", "Sala de exemplo", "Apresentação da plataforma às turmas do 10.º ano.", true),
@@ -53,7 +60,8 @@ namespace schoolgether.Services
 
         public record Trabalho(int Id, string TurmaId, string Disciplina, string Titulo, string Descricao, DateTime? Entrega);
 
-        public record Aviso(string Texto, DateTime Quando);
+        /// <summary>Aviso da escola. <c>Turma</c> nulo = para todas as turmas.</summary>
+        public record Aviso(string Texto, DateTime Quando, string? Turma = null, string? Autor = null);
 
         private static readonly Trabalho[] _trabalhos =
         {
@@ -77,6 +85,12 @@ namespace schoolgether.Services
         public static Trabalho[] TrabalhosDoAluno => Trabalhos.Where(t => t.TurmaId == "A").ToArray();
 
         public static Aviso[] Avisos => _avisos.Concat(ProfessorService.AvisosPublicados).ToArray();
+
+        /// <summary>Avisos que o aluno de demonstração (turma A) vê: os gerais e os da sua turma.</summary>
+        public static Aviso[] AvisosDoAluno => Avisos.Where(a => a.Turma is null || a.Turma == "A").ToArray();
+
+        /// <summary>Eventos publicados: os da escola e as propostas dos docentes já aprovadas.</summary>
+        public static Evento[] Eventos => _eventos.Concat(ProfessorService.EventosAprovados).ToArray();
 
         private const string EntreguesKey = "trabalhos_entregues";
 
@@ -126,7 +140,7 @@ namespace schoolgether.Services
             {
                 m.Publicado = !m.Publicado;
                 Guardar();
-                InstituicaoService.Registar("Materiais", $"{m.Autor} {(m.Publicado ? "publicou" : "passou a rascunho")} \"{m.Titulo}\" ({Turma(m.TurmaId)?.Nome})");
+                InstituicaoService.Registar("Materiais", $"{Mostrar(m.Autor)} {(m.Publicado ? "publicou" : "passou a rascunho")} \"{m.Titulo}\" ({Turma(m.TurmaId)?.Nome})");
             }
         }
 
@@ -144,7 +158,7 @@ namespace schoolgether.Services
             material.AnoLetivo = AnoLetivoAtual;
             if (string.IsNullOrEmpty(material.Autor)) material.Autor = NomeDocente;
             lista.Add(material);
-            InstituicaoService.Registar("Materiais", $"{material.Autor} criou \"{material.Titulo}\" ({Turma(material.TurmaId)?.Nome})");
+            InstituicaoService.Registar("Materiais", $"{Mostrar(material.Autor)} criou \"{material.Titulo}\" ({Turma(material.TurmaId)?.Nome})");
             Guardar();
         }
 

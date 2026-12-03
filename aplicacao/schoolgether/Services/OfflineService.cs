@@ -56,7 +56,7 @@ namespace schoolgether.Services
         {
             var texto = $"{m.Titulo}\n\n{(m.Descricao.Length > 0 ? m.Descricao : "Sem descrição.")}" +
                         (string.IsNullOrEmpty(m.Ligacao) ? string.Empty : $"\n\nLigação original: {m.Ligacao}") +
-                        $"\n\n— {m.Disciplina} · partilhado por {m.Autor} · {m.CriadoEm:dd/MM/yyyy}";
+                        $"\n\n— {m.Disciplina} · partilhado por {EscolaService.Mostrar(m.Autor)} · {m.CriadoEm:dd/MM/yyyy}";
 
             var chave = await ChaveAsync();
             var nonce = RandomNumberGenerator.GetBytes(12);

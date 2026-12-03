@@ -38,7 +38,7 @@ namespace schoolgether.Pages
                 BindableLayout.SetItemsSource(DisciplinasLista, turma.Disciplinas.Select(d =>
                 {
                     var materiais = EscolaService.Materiais.Count(m => m.TurmaId == turma.Id && m.Disciplina == d.Nome && m.AnoLetivo == EscolaService.AnoLetivoAtual);
-                    return new DisciplinaItem(d.Nome, d.Professor, $"{materiais} materiais");
+                    return new DisciplinaItem(d.Nome, EscolaService.Mostrar(d.Professor), $"{materiais} materiais");
                 }).ToList());
                 return;
             }
@@ -53,8 +53,8 @@ namespace schoolgether.Pages
             {
                 var das = notas.Where(n => n.Disciplina == d.Nome).ToList();
                 var detalhe = das.Count > 0
-                    ? $"{d.Professor} · " + string.Join(" · ", das.Select(n => $"{n.Tipo} {EscolaService.Formatar(n.Valor)}"))
-                    : $"{d.Professor} · Sem notas ainda";
+                    ? $"{EscolaService.Mostrar(d.Professor)} · " + string.Join(" · ", das.Select(n => $"{n.Tipo} {EscolaService.Formatar(n.Valor)}"))
+                    : $"{EscolaService.Mostrar(d.Professor)} · Sem notas ainda";
                 var m = EscolaService.Media(das.Select(n => n.Valor));
                 return new DisciplinaItem(d.Nome, detalhe, m is { } x ? EscolaService.Formatar(x) : "–");
             }).ToList());

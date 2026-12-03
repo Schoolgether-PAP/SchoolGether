@@ -116,12 +116,17 @@ namespace schoolgether.Pages
             _raiz.Add(Ui.Cartao(lista));
 
             if (t.Id >= 100)
-                _raiz.Add(Ui.Botao("Apagar este trabalho", async () =>
+            {
+                var gestao = new Grid { ColumnDefinitions = { new(GridLength.Star), new(GridLength.Star) }, ColumnSpacing = 8 };
+                gestao.Add(Ui.Botao("✏️ Editar", () => Shell.Current.GoToAsync($"CriarTrabalho?id={t.Id}"), contorno: true), 0);
+                gestao.Add(Ui.Botao("🗑️ Apagar", async () =>
                 {
                     if (!await DisplayAlertAsync("Apagar trabalho", $"Apagar \"{t.Titulo}\"? Os alunos deixam de o ver.", "Apagar", "Cancelar")) return;
                     ProfessorService.ApagarCriado(t.Id);
                     await Shell.Current.GoToAsync("..");
-                }, contorno: true));
+                }, contorno: true), 1);
+                _raiz.Add(gestao);
+            }
         }
 
         private View LinhaAluno(EscolaService.Trabalho t, EntregaAluno e, bool naApp)
@@ -150,27 +155,38 @@ namespace schoolgether.Pages
         {
             if (!e.Entregou)
             {
-                await DisplayAlertAsync(e.Nome, "Ainda não entregou este trabalho.", "OK");
+                if (await DisplayAlertAsync(e.Nome, "Ainda não entregou este trabalho.", "Ver ficha do aluno", "OK"))
+                    await AbrirFicha(t, e);
                 return;
             }
 
             if (naApp && e.Submissao is { } s)
             {
                 var temas = string.Join("\n", TarefasService.PorTema(s).Select(r => $"• {r.Tema}: {r.Certas}/{r.Total}"));
-                await DisplayAlertAsync(e.Nome, $"Nota {EscolaService.Formatar(e.Nota ?? 0)} · {TarefasService.Certas(s)} de {TarefasService.Perguntas[t.Id].Length} certas\n\nPor tema:\n{temas}\n\nCorrigido automaticamente pela app.", "OK");
+                if (await DisplayAlertAsync(e.Nome, $"Nota {EscolaService.Formatar(e.Nota ?? 0)} · {TarefasService.Certas(s)} de {TarefasService.Perguntas[t.Id].Length} certas\n\nPor tema:\n{temas}\n\nCorrigido automaticamente pela app.", "Ver ficha do aluno", "OK"))
+                    await AbrirFicha(t, e);
                 return;
             }
 
-            var texto = await DisplayPromptAsync($"Nota de {e.Nome}", $"\"{t.Titulo}\"\nEscreve a nota de 0 a 20.", "Guardar", "Cancelar",
+            if (await PedirNotaAsync(this, t, e)) Construir();
+        }
+
+        private static Task AbrirFicha(EscolaService.Trabalho t, EntregaAluno e) =>
+            Shell.Current.GoToAsync($"AlunoDocente?turma={t.TurmaId}&nome={Uri.EscapeDataString(e.Nome)}");
+
+        /// <summary>Pede ao professor a nota (0–20, arredondada a 0,5) de um trabalho entregue fora da app. Devolve true se guardou.</summary>
+        public static async Task<bool> PedirNotaAsync(Page pagina, EscolaService.Trabalho t, EntregaAluno e)
+        {
+            var texto = await pagina.DisplayPromptAsync($"Nota de {e.Nome}", $"\"{t.Titulo}\"\nEscreve a nota de 0 a 20.", "Guardar", "Cancelar",
                 "Ex.: 15,5", maxLength: 4, keyboard: Keyboard.Numeric, initialValue: e.Nota is { } n ? EscolaService.Formatar(n) : string.Empty);
-            if (texto is null) return;
+            if (texto is null) return false;
             if (!double.TryParse(texto.Replace('.', ','), System.Globalization.NumberStyles.Number, EscolaService.Pt, out var nota) || nota < 0 || nota > 20)
             {
-                await DisplayAlertAsync("Nota inválida", "A nota tem de ser um número de 0 a 20.", "OK");
-                return;
+                await pagina.DisplayAlertAsync("Nota inválida", "A nota tem de ser um número de 0 a 20.", "OK");
+                return false;
             }
             ProfessorService.DarNota(t.Id, e.Nome, Math.Round(nota * 2, MidpointRounding.AwayFromZero) / 2);
-            Construir();
+            return true;
         }
     }
 }

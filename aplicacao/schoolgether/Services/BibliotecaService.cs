@@ -13,6 +13,7 @@ namespace schoolgether.Services
         public async Task<IReadOnlyList<LivroItem>> ListarCatalogoAsync(string? pesquisa = null)
         {
             var db = await ObterBaseAsync();
+            await SincronizarManuaisAsync(db);
             var livros = await db.Table<Livro>().ToListAsync();
             var naEstante = await ObterIdsDaEstanteAsync(db);
 
@@ -116,13 +117,7 @@ namespace schoolgether.Services
                 await db.CreateTableAsync<Livro>();
                 await db.CreateTableAsync<EstanteItem>();
 
-                // garante um livro no catálogo para cada manual (também em instalações antigas)
-                var titulos = (await db.Table<Livro>().ToListAsync()).Select(l => l.Titulo).ToHashSet(StringComparer.OrdinalIgnoreCase);
-                var licencas = new[] { "Acesso aberto", "Creative Commons" };
-                var emFalta = ManuaisService.Todos.Where(m => !titulos.Contains(m.Titulo))
-                    .Select((m, i) => NovoExemplo(m.Titulo, m.Disciplina, licencas[i % 2])).ToList();
-                if (emFalta.Count > 0)
-                    await db.InsertAllAsync(emFalta);
+                await SincronizarManuaisAsync(db);
 
                 _db = db;
                 return db;
@@ -130,6 +125,32 @@ namespace schoolgether.Services
             finally
             {
                 _arranque.Release();
+            }
+        }
+
+        public const string LicencaManualDocente = "Manual do docente";
+
+        /// <summary>Garante um livro no catálogo para cada manual (também em instalações antigas) e retira
+        /// os livros de manuais de docentes que já foram apagados.</summary>
+        private static async Task SincronizarManuaisAsync(SQLiteAsyncConnection db)
+        {
+            var livros = await db.Table<Livro>().ToListAsync();
+            var titulos = livros.Select(l => l.Titulo).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var licencas = new[] { "Acesso aberto", "Creative Commons" };
+            var doDocente = ManuaisService.Criados.ToDictionary(c => c.Manual.Titulo, StringComparer.OrdinalIgnoreCase);
+
+            var emFalta = ManuaisService.Todos.Where(m => !titulos.Contains(m.Titulo))
+                .Select((m, i) => doDocente.TryGetValue(m.Titulo, out var c)
+                    ? new Livro { Titulo = m.Titulo, Autor = c.Autor, UnidadeCurricular = m.Disciplina, Licenca = LicencaManualDocente, Origem = OrigemLivro.Docente }
+                    : NovoExemplo(m.Titulo, m.Disciplina, licencas[i % 2]))
+                .ToList();
+            if (emFalta.Count > 0)
+                await db.InsertAllAsync(emFalta);
+
+            foreach (var velho in livros.Where(l => l.Licenca == LicencaManualDocente && !doDocente.ContainsKey(l.Titulo)))
+            {
+                await db.DeleteAsync(velho);
+                await db.ExecuteAsync("DELETE FROM Estante WHERE LivroId = ?", velho.Id);
             }
         }
 

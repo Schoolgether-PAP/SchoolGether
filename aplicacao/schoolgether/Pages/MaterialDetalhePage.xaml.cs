@@ -31,7 +31,7 @@ namespace schoolgether.Pages
             CabecalhoLabel.Text = $"{EscolaService.Turma(m.TurmaId)?.Nome} · {m.Disciplina}";
             TituloLabel.Text = m.Titulo;
             DescricaoLabel.Text = m.Descricao.Length > 0 ? m.Descricao : "Sem descrição.";
-            AutorLabel.Text = $"Partilhado por {m.Autor}";
+            AutorLabel.Text = $"Partilhado por {EscolaService.Mostrar(m.Autor)}";
             DataLabel.Text = $"{m.CriadoEm.ToString("d 'de' MMMM 'de' yyyy", EscolaService.Pt)} · ano letivo {m.AnoLetivo}";
             LigacaoBtn.IsVisible = !string.IsNullOrEmpty(m.Ligacao);
 

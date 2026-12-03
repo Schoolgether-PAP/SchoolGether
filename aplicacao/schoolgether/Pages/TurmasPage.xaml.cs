@@ -53,10 +53,11 @@ namespace schoolgether.Pages
 
             TrabalhosCard.IsVisible = !docente;
             AvisosCard.IsVisible = !docente;
-            ResumoArea.IsVisible = !docente;
             AdicionarDisciplinaBotao.IsVisible = !docente;
             DocenteTrabalhosBotao.IsVisible = docente;
-            if (!docente)
+            if (docente)
+                Resumo.ItemsSource = ResumoDocente();
+            else
             {
                 var entregues = EscolaService.Entregues;
                 var pendentes = EscolaService.TrabalhosDoAluno.Where(t => !entregues.Contains(t.Id)).OrderBy(t => t.Entrega ?? DateTime.MaxValue).ToList();
@@ -67,7 +68,7 @@ namespace schoolgether.Pages
                 ProximoPrazoLabel.Text = proximo is null ? $"{total} de {total} entregues" : $"{proximo.Disciplina} · {EscolaService.Prazo(proximo.Entrega).Texto}";
                 _ = TrabalhosBarra.ProgressTo(total == 0 ? 0 : (double)(total - pendentes.Count) / total, 600, Easing.CubicOut);
 
-                var aviso = EscolaService.Avisos.OrderByDescending(a => a.Quando).FirstOrDefault();
+                var aviso = EscolaService.AvisosDoAluno.OrderByDescending(a => a.Quando).FirstOrDefault();
                 var ev = EscolaService.ProximoEvento();
                 var notas = TarefasService.Submissoes.Select(TarefasService.Nota).ToList();
                 Resumo.ItemsSource = new List<DisciplinaItem>
@@ -80,7 +81,7 @@ namespace schoolgether.Pages
                     new("➕ Disciplinas opcionais", TarefasService.Extras.Count == 0 ? "Junta-te com o código do professor" : string.Join(", ", TarefasService.Extras), "AdicionarDisciplina"),
                 };
 
-                BindableLayout.SetItemsSource(AvisosLista, EscolaService.Avisos
+                BindableLayout.SetItemsSource(AvisosLista, EscolaService.AvisosDoAluno
                     .OrderByDescending(a => a.Quando)
                     .Select(a => new DisciplinaItem(a.Texto, InstituicaoService.QuandoTexto(a.Quando), string.Empty))
                     .ToList());
@@ -95,6 +96,29 @@ namespace schoolgether.Pages
             }
         }
 
+        /// <summary>Cartões do resumo deslizante do docente: o que precisa de fazer hoje.</summary>
+        private static List<DisciplinaItem> ResumoDocente()
+        {
+            var trabalhos = ProfessorService.TrabalhosDoDocente();
+            var porCorrigir = trabalhos.Select(t => (t, n: ProfessorService.Entregas(t).Count(e => e.Entregou && e.Nota is null))).Where(x => x.n > 0).ToList();
+            var aFechar = trabalhos.Where(t => t.Entrega is { } d && d >= DateTime.Now).OrderBy(t => t.Entrega).FirstOrDefault();
+            var conta = SessionService.Current!;
+            var turmas = EscolaService.TurmasDe(conta).ToList();
+            var risco = turmas.SelectMany(t => ProfessorService.ResumoDaTurma(t.Id)).Where(a => a.EmRisco).ToList();
+            var pendentes = ProfessorService.Propostas.Count(p => p.Autor == EscolaService.NomeDocenteAtual && p.Estado == EstadoProposta.Pendente);
+            var ev = EscolaService.ProximoEvento();
+
+            return new List<DisciplinaItem>
+            {
+                new("✏️ Por corrigir", porCorrigir.Count == 0 ? "Está tudo corrigido 🎉" : $"{porCorrigir.Sum(x => x.n)} entregas em {porCorrigir.Count} trabalho(s) · a mais antiga: {porCorrigir[0].t.Titulo}", "ProfTrabalhos"),
+                new("⏰ Próximo prazo", aFechar is null ? "Sem prazos marcados" : $"{aFechar.Titulo} · turma {aFechar.TurmaId} · {EscolaService.Prazo(aFechar.Entrega).Texto}", aFechar is null ? "CriarTrabalho" : $"ProfTrabalho?id={aFechar.Id}"),
+                new("⚠️ Alunos em risco", risco.Count == 0 ? "Ninguém com média negativa ou trabalhos em falta" : $"{risco.Count}: {string.Join(", ", risco.Take(3).Select(a => a.Nome))}{(risco.Count > 3 ? "…" : "")}", "DocenteResumo"),
+                new("📅 Próximo evento", (ev is null ? "Sem eventos marcados" : $"{ev.Titulo} · {ev.Inicio:dd/MM}") + (pendentes > 0 ? $" · {pendentes} proposta(s) à espera" : ""), "//Calendario"),
+                new("📢 Avisos", $"{ProfessorService.AvisosPublicados.Count(a => a.Autor == EscolaService.NomeDocenteAtual)} publicados por ti · escreve um novo", "Avisos"),
+                new("📖 Os meus manuais", ManuaisService.Criados.Count == 0 ? "Escreve um manual com páginas para os teus alunos" : $"{ManuaisService.Criados.Count} manual(ais) no catálogo", "MeusManuais"),
+            };
+        }
+
         private void OnRefreshing(object? sender, EventArgs e)
         {
             Carregar();
@@ -103,17 +127,20 @@ namespace schoolgether.Pages
 
         private static string? IdDe(object? sender) => (sender as BindableObject)?.BindingContext is TurmaItem t ? t.Id : null;
 
+        // o docente abre a turma por dentro (alunos, notas, pauta); o aluno vê as suas notas
+        private static string RotaTurma(string id) => SessionService.Current?.Role == "docente" ? $"TurmaDocente?id={id}" : $"TurmaDetalhe?id={id}";
+
         private async void OnTurmaTapped(object? sender, TappedEventArgs e)
         {
             if (sender is VisualElement toque) await Animacoes.ToqueAsync(toque);
             if (IdDe(sender) is { } id)
-                await Shell.Current.GoToAsync($"TurmaDetalhe?id={id}");
+                await Shell.Current.GoToAsync(RotaTurma(id));
         }
 
         private async void OnDetalhesClicked(object? sender, EventArgs e)
         {
             if (IdDe(sender) is { } id)
-                await Shell.Current.GoToAsync($"TurmaDetalhe?id={id}");
+                await Shell.Current.GoToAsync(RotaTurma(id));
         }
 
         private async void OnVerMateriaisClicked(object? sender, EventArgs e)

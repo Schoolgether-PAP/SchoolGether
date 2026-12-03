@@ -16,6 +16,9 @@ namespace schoolgether.Services
         public int TotalPaginas => Capitulos.Sum(c => c.Paginas.Length);
     }
 
+    /// <summary>Manual escrito por um docente na app.</summary>
+    public record ManualDocente(Manual Manual, string Autor, DateTime Atualizado);
+
     /// <summary>Manuais do catálogo: explicação da matéria de cada disciplina, dividida em capítulos e páginas.
     /// O progresso de leitura fica guardado neste dispositivo, por conta.</summary>
     public static class ManuaisService
@@ -50,9 +53,53 @@ namespace schoolgether.Services
 
         public static void MarcarDesafio(Manual m, int capitulo) => Preferences.Default.Set(ChaveEstavel(m, $"desafio{capitulo}"), true);
 
+        // ---------- manuais criados pelos docentes ----------
+
+        private const string CriadosKey = "manuais_docente";
+        private static List<ManualDocente>? _criados;
+
+        /// <summary>Todos os manuais: os da app e os criados pelos docentes neste dispositivo.</summary>
+        public static Manual[] Todos => _base.Concat(Criados.Select(c => c.Manual)).ToArray();
+
+        public static IReadOnlyList<ManualDocente> Criados => _criados ??= LerCriados();
+
+        public static bool EDoDocente(Manual m) => Criados.Any(c => c.Manual.Titulo.Equals(m.Titulo, StringComparison.OrdinalIgnoreCase));
+
+        public static bool TituloLivre(string titulo, string? tituloAtual) =>
+            !Todos.Any(m => m.Titulo.Equals(titulo, StringComparison.OrdinalIgnoreCase) && !m.Titulo.Equals(tituloAtual ?? "", StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>Cria ou substitui (pelo título antigo) um manual do docente.</summary>
+        public static void GuardarCriado(Manual manual, string autor, string? tituloAntigo = null)
+        {
+            var lista = LerCriados();
+            lista.RemoveAll(c => c.Manual.Titulo.Equals(tituloAntigo ?? manual.Titulo, StringComparison.OrdinalIgnoreCase));
+            lista.Add(new ManualDocente(manual, autor, DateTime.Now));
+            GravarCriados(lista);
+            InstituicaoService.Registar("Materiais", $"{autor} {(tituloAntigo is null ? "criou" : "editou")} o manual \"{manual.Titulo}\"");
+        }
+
+        public static void ApagarCriado(string titulo)
+        {
+            var lista = LerCriados();
+            lista.RemoveAll(c => c.Manual.Titulo.Equals(titulo, StringComparison.OrdinalIgnoreCase));
+            GravarCriados(lista);
+        }
+
+        private static List<ManualDocente> LerCriados()
+        {
+            try { return System.Text.Json.JsonSerializer.Deserialize<List<ManualDocente>>(Preferences.Default.Get(CriadosKey, string.Empty)) ?? new(); }
+            catch (System.Text.Json.JsonException) { return new(); }
+        }
+
+        private static void GravarCriados(List<ManualDocente> lista)
+        {
+            Preferences.Default.Set(CriadosKey, System.Text.Json.JsonSerializer.Serialize(lista));
+            _criados = lista;
+        }
+
         // ---------- conteúdo ----------
 
-        public static readonly Manual[] Todos =
+        private static readonly Manual[] _base =
         {
             new("Introdução à Programação em C#", "Programação",
                 "Os primeiros passos para escrever programas: variáveis, decisões, repetições e métodos.",
