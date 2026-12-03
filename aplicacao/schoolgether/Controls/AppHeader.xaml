@@ -4,19 +4,19 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
-    <!-- Faixa verde em degradê com cantos inferiores arredondados -->
+    <!-- Faixa roxa em degradê com cantos inferiores arredondados -->
     <Border
         StrokeThickness="0"
         StrokeShape="RoundRectangle 0,0,26,26"
         Padding="20,12,16,16">
         <Border.Background>
             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                <GradientStop Color="#1C4033" Offset="0.0" />
-                <GradientStop Color="#3A6B4C" Offset="1.0" />
+                <GradientStop Color="#503465" Offset="0.0" />
+                <GradientStop Color="#6B4A87" Offset="1.0" />
             </LinearGradientBrush>
         </Border.Background>
         <Border.Shadow>
-            <Shadow Brush="#1C4033" Opacity="0.25" Radius="16" Offset="0,6" />
+            <Shadow Brush="#503465" Opacity="0.25" Radius="16" Offset="0,6" />
         </Border.Shadow>
 
         <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
@@ -26,7 +26,7 @@
                 HeightRequest="50"
                 StrokeThickness="0"
                 StrokeShape="RoundRectangle 25"
-                BackgroundColor="#F3F7EC"
+                BackgroundColor="#F4EEF9"
                 Padding="3">
                 <Border.Shadow>
                     <Shadow Brush="Black" Opacity="0.2" Radius="8" Offset="0,2" />
@@ -49,7 +49,7 @@
                 <Label
                     x:Name="SaudacaoLabel"
                     FontSize="12"
-                    TextColor="#C9E3B4" />
+                    TextColor="#D9C7EB" />
             </VerticalStackLayout>
             <Border
                 Grid.Column="2"
@@ -74,9 +74,9 @@
                 WidthRequest="46"
                 HeightRequest="46"
                 StrokeThickness="2"
-                Stroke="#B5D99C"
+                Stroke="#AACE91"
                 StrokeShape="RoundRectangle 23"
-                BackgroundColor="#E3EDC8"
+                BackgroundColor="#D9C7EB"
                 SemanticProperties.Description="Abrir o meu perfil">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnAvatarTapped" />
@@ -88,7 +88,7 @@
                     FontSize="18"
                     HorizontalOptions="Center"
                     VerticalOptions="Center"
-                    TextColor="#173D2F" />
+                    TextColor="#503465" />
             </Border>
         </Grid>
     </Border>

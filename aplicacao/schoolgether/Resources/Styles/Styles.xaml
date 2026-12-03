@@ -20,7 +20,7 @@
         <Setter Property="StrokeShape" Value="RoundRectangle 22"/>
         <Setter Property="StrokeThickness" Value="1"/>
         <Setter Property="Shadow">
-            <Shadow Brush="#1C4033" Opacity="0.07" Radius="20" Offset="0,6" />
+            <Shadow Brush="#503465" Opacity="0.07" Radius="20" Offset="0,6" />
         </Setter>
     </Style>
 

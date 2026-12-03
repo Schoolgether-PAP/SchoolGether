@@ -49,10 +49,10 @@
 
 	<ItemGroup>
 		<!-- App Icon -->
-		<MauiIcon Include="Resources\AppIcon\appicon.png" Color="#E5EDDC" />
+		<MauiIcon Include="Resources\AppIcon\appicon.png" Color="#EFE7F6" />
 
 		<!-- Splash Screen -->
-		<MauiSplashScreen Include="Resources\Splash\splash.png" Color="#E5EDDC" BaseSize="288,288" />
+		<MauiSplashScreen Include="Resources\Splash\splash.png" Color="#EFE7F6" BaseSize="288,288" />
 
 		<!-- Images -->
 		<MauiImage Include="Resources\Images\*" />

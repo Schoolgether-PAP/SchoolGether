@@ -8,7 +8,7 @@ namespace schoolgether.Models
         {
             Color.FromArgb("#4A2C1A"),
             Color.FromArgb("#A85A1C"),
-            Color.FromArgb("#2F7D4F"),
+            Color.FromArgb("#63903B"),
             Color.FromArgb("#7A4A2A")
         };
 
