@@ -69,27 +69,40 @@
                     VerticalOptions="Center"
                     TextColor="White" />
             </Border>
-            <Border
-                Grid.Column="3"
-                WidthRequest="46"
-                HeightRequest="46"
-                StrokeThickness="2"
-                Stroke="#AACE91"
-                StrokeShape="RoundRectangle 23"
-                BackgroundColor="#D9C7EB"
-                SemanticProperties.Description="Abrir o meu perfil">
-                <Border.GestureRecognizers>
+            <Grid Grid.Column="3" WidthRequest="48" HeightRequest="48" VerticalOptions="Center">
+                <Grid.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnAvatarTapped" />
-                </Border.GestureRecognizers>
-                <Label
-                    x:Name="InicialLabel"
-                    FontFamily="OpenSansSemibold"
-                    FontAttributes="Bold"
-                    FontSize="18"
-                    HorizontalOptions="Center"
-                    VerticalOptions="Center"
-                    TextColor="#503465" />
-            </Border>
+                </Grid.GestureRecognizers>
+                <Border
+                    WidthRequest="46"
+                    HeightRequest="46"
+                    StrokeThickness="2"
+                    Stroke="#AACE91"
+                    StrokeShape="RoundRectangle 23"
+                    BackgroundColor="#D9C7EB"
+                    SemanticProperties.Description="Abrir o meu perfil">
+                    <Grid>
+                        <Label
+                            x:Name="InicialLabel"
+                            FontFamily="OpenSansSemibold"
+                            FontAttributes="Bold"
+                            FontSize="18"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center"
+                            TextColor="#503465" />
+                        <Image x:Name="FotoImagem" Aspect="AspectFill" IsVisible="False" />
+                    </Grid>
+                </Border>
+                <!-- bolinha do estado (disponível, ocupado…) -->
+                <Ellipse
+                    x:Name="EstadoPonto"
+                    WidthRequest="14"
+                    HeightRequest="14"
+                    Stroke="White"
+                    StrokeThickness="2"
+                    HorizontalOptions="End"
+                    VerticalOptions="End" />
+            </Grid>
         </Grid>
     </Border>
 

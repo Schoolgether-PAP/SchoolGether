@@ -14,18 +14,97 @@
             <VerticalStackLayout x:Name="Raiz" Padding="20,24" Spacing="14">
                 <Label Text="O meu perfil" Style="{StaticResource PageTitle}" SemanticProperties.HeadingLevel="Level1" />
 
-                <Border Padding="20">
-                    <VerticalStackLayout Spacing="10">
-                        <Label x:Name="NomeLabel" Style="{StaticResource CardTitle}" FontSize="20" />
-                        <Label x:Name="PerfilLabel" Style="{StaticResource Muted}" />
-                        <Label Text="E-mail" Style="{StaticResource Muted}" Margin="0,4,0,0" />
-                        <Label x:Name="EmailLabel" FontSize="17" />
-                        <Label Text="Instituição" Style="{StaticResource Muted}" Margin="0,4,0,0" />
-                        <Label x:Name="InstituicaoLabel" FontSize="17" />
+                <!-- Cartão principal: foto, nome, estado e mensagem -->
+                <Border Padding="20,24">
+                    <VerticalStackLayout Spacing="12" HorizontalOptions="Fill">
+                        <Grid WidthRequest="116" HeightRequest="116" HorizontalOptions="Center">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnFotoTapped" />
+                            </Grid.GestureRecognizers>
+                            <Border
+                                WidthRequest="110"
+                                HeightRequest="110"
+                                StrokeThickness="3"
+                                Stroke="{AppThemeBinding Light={StaticResource Accent}, Dark={StaticResource PrimaryDark}}"
+                                StrokeShape="RoundRectangle 55"
+                                BackgroundColor="{StaticResource Secondary}"
+                                SemanticProperties.Description="Foto de perfil. Toca para mudar">
+                                <Grid>
+                                    <Label x:Name="InicialGrande" FontSize="44" FontAttributes="Bold" FontFamily="OpenSansSemibold"
+                                           HorizontalOptions="Center" VerticalOptions="Center" TextColor="{StaticResource Primary}" />
+                                    <Image x:Name="FotoGrande" Aspect="AspectFill" IsVisible="False" />
+                                </Grid>
+                            </Border>
+                            <Border
+                                WidthRequest="36"
+                                HeightRequest="36"
+                                StrokeThickness="2"
+                                Stroke="White"
+                                StrokeShape="RoundRectangle 18"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource ActionDark}}"
+                                HorizontalOptions="End"
+                                VerticalOptions="End"
+                                Shadow="{x:Null}">
+                                <Label Text="📷" FontSize="15" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                        </Grid>
+
+                        <Label x:Name="NomeLabel" Style="{StaticResource CardTitle}" FontSize="22" HorizontalTextAlignment="Center" />
+                        <Label x:Name="PerfilLabel" Style="{StaticResource Muted}" HorizontalTextAlignment="Center" Margin="0,-8,0,0" />
+
+                        <Border x:Name="EstadoChip" Style="{StaticResource Chip}" HorizontalOptions="Center" Padding="14,6"
+                                SemanticProperties.Description="Mudar o estado">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnEstadoTapped" />
+                            </Border.GestureRecognizers>
+                            <Label x:Name="EstadoLabel" Style="{StaticResource ChipText}" FontSize="14" />
+                        </Border>
+
+                        <Label x:Name="MensagemLabel" FontSize="15" FontAttributes="Italic" HorizontalTextAlignment="Center">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnMensagemTapped" />
+                            </Label.GestureRecognizers>
+                        </Label>
                     </VerticalStackLayout>
                 </Border>
 
+                <!-- Dados da conta -->
                 <Border Padding="20">
+                    <VerticalStackLayout Spacing="14">
+                        <Label Text="Dados da conta" Style="{StaticResource CardTitle}" FontSize="16" />
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                            <Label Text="✉️" FontSize="20" VerticalOptions="Center" />
+                            <VerticalStackLayout Grid.Column="1" Spacing="0">
+                                <Label Text="E-mail" Style="{StaticResource Muted}" FontSize="12" />
+                                <Label x:Name="EmailLabel" FontSize="16" LineBreakMode="CharacterWrap" />
+                            </VerticalStackLayout>
+                            <Button Grid.Column="2" Text="Copiar" StyleClass="Contorno" FontSize="13" Padding="14,4" MinimumHeightRequest="36" VerticalOptions="Center" Clicked="OnCopiarClicked" />
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <Label Text="🏫" FontSize="20" VerticalOptions="Center" />
+                            <VerticalStackLayout Grid.Column="1" Spacing="0">
+                                <Label Text="Instituição" Style="{StaticResource Muted}" FontSize="12" />
+                                <Label x:Name="InstituicaoLabel" FontSize="16" />
+                            </VerticalStackLayout>
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <Label Text="🔐" FontSize="20" VerticalOptions="Center" />
+                            <VerticalStackLayout Grid.Column="1" Spacing="0">
+                                <Label Text="Tipo de conta" Style="{StaticResource Muted}" FontSize="12" />
+                                <Label x:Name="LigacaoLabel" FontSize="16" />
+                            </VerticalStackLayout>
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <Label Text="🔥" FontSize="20" VerticalOptions="Center" />
+                            <VerticalStackLayout Grid.Column="1" Spacing="0">
+                                <Label Text="Atividade" Style="{StaticResource Muted}" FontSize="12" />
+                                <Label x:Name="AtividadeLabel" FontSize="16" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border x:Name="ResumoCard" Padding="20">
                     <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="16">
                         <VerticalStackLayout>
                             <Label Text="Resumo" Style="{StaticResource CardTitle}" FontSize="16" />

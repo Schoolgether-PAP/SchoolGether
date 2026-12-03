@@ -8,12 +8,18 @@ namespace schoolgether.Controls
         {
             InitializeComponent();
             Atualizar();
+            PerfilService.Mudou += () => MainThread.BeginInvokeOnMainThread(Atualizar);
         }
 
         public void Atualizar()
         {
             var conta = SessionService.Current;
             InicialLabel.Text = conta?.Inicial ?? "?";
+            var foto = PerfilService.FotoSource;
+            FotoImagem.Source = foto;
+            FotoImagem.IsVisible = foto is not null;
+            EstadoPonto.Fill = new SolidColorBrush(Color.FromArgb(PerfilService.EstadoAtual.Cor));
+            EstadoPonto.IsVisible = conta is not null;
             var primeiro = conta?.Nome.Split(' ').FirstOrDefault() ?? string.Empty;
             var ola = DateTime.Now.Hour switch { < 12 => "Bom dia", < 20 => "Boa tarde", _ => "Boa noite" };
             var emoji = DateTime.Now switch

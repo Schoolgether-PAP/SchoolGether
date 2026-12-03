@@ -7,6 +7,7 @@ namespace schoolgether
         public AppShell()
         {
             InitializeComponent();
+            Routing.RegisterRoute("PerfilConta", typeof(Pages.PerfilPage));
             Routing.RegisterRoute("TurmaDetalhe", typeof(Pages.TurmaDetalhePage));
             Routing.RegisterRoute("MaterialDetalhe", typeof(Pages.MaterialDetalhePage));
             Routing.RegisterRoute("NovoMaterial", typeof(Pages.NovoMaterialPage));
@@ -49,6 +50,6 @@ namespace schoolgether
 
         public static string RotaInicial(string role) => role switch { "instituicao" => "//Painel", "suporte" => "//Suporte", _ => "//Turmas" };
 
-        public static string RotaPerfil => SessionService.Current?.Role switch { "instituicao" => "//PerfilEscola", "suporte" => "//Suporte", _ => "//Perfil" };
+        public static string RotaPerfil => SessionService.Current?.Role switch { "instituicao" => "//PerfilEscola", "suporte" => "PerfilConta", _ => "//Perfil" };
     }
 }
