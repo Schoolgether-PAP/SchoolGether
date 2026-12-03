@@ -1,5 +1,10 @@
 # Estado de colaboração — 03/12/2026
 
+## Ajustes da opção escolhida — 03/12
+
+- O utilizador escolheu a opção 2 e pediu faixa automática flutuante, enquadramento da cabeça e botões arredondados. Ajustados os recursos do modelo 2; controlo de reprodução em movimento reduzido corrigido em todos os modelos.
+- Dez vistas Chromium e movimento/pausa reais verificados; Web Release aprovado. Revisão/publicação em curso. Registo: registos/2026-12-03-ajustes-modelo-2-codex.md.
+
 ## Três propostas de página inicial — 03/12
 
 - Em feature/homepage-three-models, pasta Marketing/modelos: Ligação, Presença e Horizonte, galeria, pesquisa, carrossel, planos, FAQ e rodapé. Propostas para escolha do utilizador; a página inicial ativa continua a anterior.
