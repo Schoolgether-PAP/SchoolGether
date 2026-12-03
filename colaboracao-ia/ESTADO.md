@@ -3,7 +3,7 @@
 ## Carrossel automático sem controlos — 03/12
 
 - Pedido posterior explícito: modelo 2 inicia automaticamente e não tem botão de reprodução/pausa, incluindo em sistema com movimento reduzido. Modelos 1/3 conservam comportamento anterior.
-- Oito combinações Chromium aprovadas com deslocamento real medido; Web Release aprovado. Código/revisão/publicação em curso. Registo: registos/2026-12-03-autoplay-modelo-2-codex.md.
+- Oito combinações Chromium aprovadas com deslocamento real medido; Web Release aprovado. Código c950873, revisão sem achados e CI 47103672780 aprovado. Publicado em gh-pages 333c2e1, Pages 47104170859 aprovado. Oito combinações verificadas no site público, com reprodução automática real sem controlos. PR #26 sem merge. Registo: registos/2026-12-03-autoplay-modelo-2-codex.md.
 
 ## Ajustes da opção escolhida — 03/12
 
