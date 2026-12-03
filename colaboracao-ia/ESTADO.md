@@ -1,5 +1,10 @@
 # Estado de colaboração — 03/12/2026
 
+## Carrossel automático sem controlos — 03/12
+
+- Pedido posterior explícito: modelo 2 inicia automaticamente e não tem botão de reprodução/pausa, incluindo em sistema com movimento reduzido. Modelos 1/3 conservam comportamento anterior.
+- Oito combinações Chromium aprovadas com deslocamento real medido; Web Release aprovado. Código/revisão/publicação em curso. Registo: registos/2026-12-03-autoplay-modelo-2-codex.md.
+
 ## Ajustes da opção escolhida — 03/12
 
 - O utilizador escolheu a opção 2 e pediu faixa automática flutuante, enquadramento da cabeça e botões arredondados. Ajustados os recursos do modelo 2; controlo de reprodução em movimento reduzido corrigido em todos os modelos.
