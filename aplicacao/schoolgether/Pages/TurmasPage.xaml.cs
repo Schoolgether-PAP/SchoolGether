@@ -72,6 +72,7 @@ namespace schoolgether.Pages
                 var notas = TarefasService.Submissoes.Select(TarefasService.Nota).ToList();
                 Resumo.ItemsSource = new List<DisciplinaItem>
                 {
+                    new("🎯 Onde posso melhorar", "Vê as disciplinas a reforçar e o teu plano da semana", "Melhorar"),
                     new("📝 Trabalhos", proximo is null ? "Tudo entregue, parabéns!" : $"{pendentes.Count} por entregar · próximo: {proximo.Titulo}", "Trabalhos"),
                     new("📊 Notas dos trabalhos", notas.Count == 0 ? "Faz um trabalho na app para veres a correção" : $"Média {EscolaService.Formatar(notas.Average())} em {notas.Count} trabalho(s)", "Trabalhos"),
                     new("📅 Próximo evento", ev is null ? "Sem eventos marcados" : $"{ev.Titulo} · {ev.Inicio:dd/MM}", "//Calendario"),

@@ -56,6 +56,7 @@ namespace schoolgether.Pages
                 : $"{turmas} turma · {materiais} materiais · média {(media is { } v ? EscolaService.Formatar(v) : "–")}";
 
             ResumoCard.IsVisible = conta.Role != "suporte";
+            MelhorarLabel.IsVisible = conta.Role == "aluno";
             TemaBtn.Text = Escuro ? "Usar modo claro" : "Usar modo escuro";
             TrocarBtn.Text = conta.Role == "docente" ? "Ver área do aluno" : "Ver área do docente";
             TrocarBtn.IsVisible = conta.Role is "aluno" or "docente" && !ApiService.Ligado;
@@ -126,6 +127,13 @@ namespace schoolgether.Pages
                 await Task.Delay(1500);
                 b.Text = "Copiar";
             }
+        }
+
+        private async void OnResumoTapped(object? sender, TappedEventArgs e)
+        {
+            if (SessionService.Current?.Role != "aluno") return;
+            if (sender is VisualElement toque) await Animacoes.ToqueAsync(toque);
+            await Shell.Current.GoToAsync("Melhorar");
         }
 
         private void OnTemaClicked(object? sender, EventArgs e)

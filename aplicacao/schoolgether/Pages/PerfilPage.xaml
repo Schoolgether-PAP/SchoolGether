@@ -105,10 +105,14 @@
                 </Border>
 
                 <Border x:Name="ResumoCard" Padding="20">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnResumoTapped" />
+                    </Border.GestureRecognizers>
                     <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="16">
                         <VerticalStackLayout>
                             <Label Text="Resumo" Style="{StaticResource CardTitle}" FontSize="16" />
                             <Label x:Name="ResumoLabel" Style="{StaticResource Muted}" FontSize="13" />
+                            <Label x:Name="MelhorarLabel" Text="🎯 Toca para ver onde podes melhorar ›" FontSize="13" FontFamily="OpenSansSemibold" Margin="0,6,0,0" TextColor="{AppThemeBinding Light={StaticResource Accent}, Dark={StaticResource PrimaryDark}}" />
                         </VerticalStackLayout>
                     </Grid>
                 </Border>
