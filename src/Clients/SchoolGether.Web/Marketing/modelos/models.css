@@ -26,6 +26,8 @@ html[data-theme=dark] .model-page :is(.section-heading h2,.faq-intro h2,.plan h3
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.marquee{overflow:hidden}.marquee-track{width:max-content}.logo-list[aria-hidden]{display:none}.model-thumbnail img{transform:none!important}}
 
 /* Selected model: a seamless, floating school wordmark ribbon. */
+html:not([data-theme=dark]) .model-2 .resources,
+html:not([data-theme=dark]) .model-2 .resources>.shell { background:#FFFCF7; }
 .model-2 .button { border-radius:999px; }
 .model-2 .icon-button { border-radius:50%; }
 .model-2 .site-search { border-radius:999px; }

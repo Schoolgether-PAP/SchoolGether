@@ -1,5 +1,9 @@
 # Estado de colaboração — 03/12/2026
 
+## Cor dos recursos do modelo 2 — 03/12
+
+- A pedido do utilizador, secção e folha interna de recursos usam #FFFCF7 no tema claro; tema escuro preservado. Quatro vistas Chromium aprovadas e Web Release aprovado. Publicação em preparação. Registo: registos/2026-12-03-cor-recursos-modelo-2-codex.md.
+
 ## Carrossel automático sem controlos — 03/12
 
 - Pedido posterior explícito: modelo 2 inicia automaticamente e não tem botão de reprodução/pausa, incluindo em sistema com movimento reduzido. Modelos 1/3 conservam comportamento anterior.
