@@ -44,6 +44,7 @@ html[data-theme=dark] .model-page :is(.section-heading h2,.faq-intro h2,.plan h3
 .model-2 .school-logo>.icon { width:46px;height:46px; }
 .model-2 .school-note { margin-top:24px; }
 .model-2 .partners.is-playing .school-logo { animation:school-float 5s ease-in-out infinite alternate; }
+.model-2 .marquee:focus-within .school-logo { animation-play-state:paused; }
 .model-2 .school-logo:nth-child(2n) { animation-delay:-2.5s!important; }
 .model-2 .school-logo:nth-child(3n) { animation-delay:-1.25s!important; }
 .model-2 .partners:not(.is-paused) .marquee:not(:focus-within) .marquee-track { animation-play-state:running; }
@@ -54,6 +55,7 @@ html[data-theme=dark] .model-page :is(.section-heading h2,.faq-intro h2,.plan h3
   .partners.motion-enabled .logo-list[aria-hidden] { display:flex; }
   .partners.motion-enabled.is-paused .marquee-track,
   .partners.motion-enabled .marquee:focus-within .marquee-track { animation-play-state:paused!important; }
+  .model-page:not(.model-2) .partners.motion-enabled .marquee:hover .marquee-track { animation-play-state:paused!important; }
 }
 @media(max-width:700px) {
   .model-2 .marquee { mask-image:linear-gradient(to right,transparent,#000 8%,#000 92%,transparent); }

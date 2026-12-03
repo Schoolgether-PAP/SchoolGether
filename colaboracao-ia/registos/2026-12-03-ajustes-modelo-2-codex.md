@@ -17,4 +17,4 @@ Utilizador escolheu a segunda proposta e pediu carrossel automático semelhante 
 - Evidência local: C:/PAP/artifacts/model2-carousel-20261203/.
 
 ## Entrega
-Revisão, CI e publicação por concluir. Continuar no PR #26 e publicar apenas recursos dos modelos; página principal e aplicação não fazem parte deste ajuste.
+Revisão independente encontrou a flutuação vertical ainda ativa durante foco e hover dos modelos 1/3 ignorado após reprodução explícita em movimento reduzido. Corrigidos ambos e repetidas as dez vistas e cenários de movimento/foco/hover, aprovados. CI e publicação por concluir. Continuar no PR #26 e publicar apenas recursos dos modelos; página principal e aplicação não fazem parte deste ajuste.
