@@ -2,7 +2,7 @@
 
 ## Cor dos recursos do modelo 2 — 03/12
 
-- A pedido do utilizador, secção e folha interna de recursos usam #FFFCF7 no tema claro; tema escuro preservado. Quatro vistas Chromium aprovadas e Web Release aprovado. Publicação em preparação. Registo: registos/2026-12-03-cor-recursos-modelo-2-codex.md.
+- A pedido do utilizador, secção e folha interna de recursos usam #FFFCF7 no tema claro; tema escuro preservado. Quatro vistas Chromium aprovadas e Web Release aprovado. Código 247ab85 e CI 47106977045 aprovados, revisão sem achados. Publicado em gh-pages 5106ed5, Pages 47107425709 aprovado. Quatro vistas online confirmaram a cor exata. PR #26 sem merge. Registo: registos/2026-12-03-cor-recursos-modelo-2-codex.md.
 
 ## Carrossel automático sem controlos — 03/12
 
