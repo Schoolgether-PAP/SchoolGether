@@ -34,7 +34,13 @@ namespace schoolgether
             Routing.RegisterRoute("SuporteOpiniao", typeof(Pages.SuporteOpiniaoPage));
 
             // registos técnicos: cada mudança de página fica no log (só o caminho, sem dados pessoais)
-            Navigated += (_, e) => LogService.Info("Navegação", e.Current?.Location.OriginalString ?? "?");
+            Navigated += (_, e) =>
+            {
+                LogService.Info("Navegação", e.Current?.Location.OriginalString ?? "?");
+#if ANDROID
+                (Platform.CurrentActivity as MainActivity)?.AjustarBarraDeEstado();
+#endif
+            };
 
             // A app começa sempre pela animação (IntroPage), que decide se vai para o login ou para a área do utilizador.
             if (SessionService.Current?.Role is not ("aluno" or "docente" or "instituicao" or "suporte"))

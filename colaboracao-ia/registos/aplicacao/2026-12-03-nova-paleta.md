@@ -49,3 +49,11 @@ Enviado para `feature/aplicacao-maui`. Revisão, integração e publicação: n�
 ## Próximo passo
 
 Abrir a app nos temas claro e escuro e confirmar que tudo se lê bem.
+
+## Atualização — verificação visual e barra de estado
+
+- Emulador Android, temas claro e escuro: cabeçalho, chips, cartões e texto legíveis. A app não fechou no modo escuro, por isso a correção do `values-night` funcionou.
+- Encontrado: no tema claro, os ícones da barra de estado (hora, bateria) ficavam brancos sobre fundo claro. A Shell repõe essa cor.
+- Corrigido: `MainActivity.AjustarBarraDeEstado()` escolhe ícones escuros no tema claro e claros no escuro. É chamado ao ganhar o foco, ao mudar de tema e depois de cada navegação da Shell (`AppShell.xaml.cs`). No emulador, a barra fica legível no tema claro.
+- Ficheiros: `aplicacao/schoolgether/Platforms/Android/MainActivity.cs`, `aplicacao/schoolgether/AppShell.xaml.cs`.
+- Não executado: versão Windows.
