@@ -1,4 +1,10 @@
-# Estado de colaboração — 02/12/2026
+# Estado de colaboração — 03/12/2026
+
+## Três propostas de página inicial — 03/12
+
+- Em feature/homepage-three-models, pasta Marketing/modelos: Ligação, Presença e Horizonte, galeria, pesquisa, carrossel, planos, FAQ e rodapé. Propostas para escolha do utilizador; a página inicial ativa continua a anterior.
+- Recursos da marca reutilizados, fotografia de parceria gerada e ícones Lucide locais com licença. Escolas com nomes/símbolos conceptuais autorizados e identificados; sem depoimentos fabricados.
+- 24 vistas Chromium e interações verificadas; Web Release aprovado, zero avisos/erros. Revisão independente concluída e correção tablet aplicada. Publicação em preparação. Registo: registos/2026-12-03-tres-modelos-inicial-codex.md.
 
 ## Hierarquia e fundos das secções — 02/12
 
