@@ -157,7 +157,7 @@ namespace schoolgether.Pages
             foreach (var t in EscolaService.TrabalhosDoAluno)
             {
                 var sub = TarefasService.SubmissaoDe(t.Id);
-                var nota = sub is not null ? TarefasService.Nota(sub) : ProfessorService.NotaManual(t.Id, AuthService.Aluno.Nome);
+                var nota = sub is not null ? TarefasService.Nota(sub) : ProfessorService.NotaManual(t.Id, AlunoService.Nome);
                 if (nota is { } n) lista.Add((t.Titulo, t.Disciplina, n, sub?.Enviado ?? t.Entrega ?? DateTime.Today, $"trabalho{t.Id}"));
             }
             return lista.OrderByDescending(x => x.Item3).ToList();

@@ -163,12 +163,51 @@ namespace schoolgether.Pages
             if (naApp && e.Submissao is { } s)
             {
                 var temas = string.Join("\n", TarefasService.PorTema(s).Select(r => $"• {r.Tema}: {r.Certas}/{r.Total}"));
-                if (await DisplayAlertAsync(e.Nome, $"Nota {EscolaService.Formatar(e.Nota ?? 0)} · {TarefasService.Certas(s)} de {TarefasService.Perguntas[t.Id].Length} certas\n\nPor tema:\n{temas}\n\nCorrigido automaticamente pela app.", "Ver ficha do aluno", "OK"))
-                    await AbrirFicha(t, e);
+                const string ficha = "👤 Ver ficha do aluno", comentar = "💬 Escrever comentário";
+                var escolha = await DisplayActionSheetAsync($"{e.Nome} · nota {EscolaService.Formatar(e.Nota ?? 0)} · {TarefasService.Certas(s)}/{TarefasService.Perguntas[t.Id].Length} certas\n{temas}", "Fechar", null, comentar, ficha);
+                if (escolha == ficha) await AbrirFicha(t, e);
+                else if (escolha == comentar && await PedirComentarioAsync(this, t, e.Nome)) Construir();
                 return;
             }
 
-            if (await PedirNotaAsync(this, t, e)) Construir();
+            if (await AcoesEntregaAsync(this, t, e)) Construir();
+        }
+
+        /// <summary>Trabalho entregue fora da app: ver o que o aluno enviou, dar nota e comentar. Devolve true se algo mudou.</summary>
+        public static async Task<bool> AcoesEntregaAsync(Page pagina, EscolaService.Trabalho t, EntregaAluno e)
+        {
+            const string ver = "📎 Ver a entrega", nota = "📊 Dar nota", comentar = "💬 Escrever comentário";
+            var entrega = e.EstaConta ? AlunoService.EntregaDe(t.Id) : null;
+            var opcoes = new List<string>();
+            if (entrega is not null) opcoes.Add(ver);
+            opcoes.Add(nota);
+            opcoes.Add(comentar);
+            var mudou = false;
+            while (true)
+            {
+                var titulo = $"{e.Nome} · {(ProfessorService.NotaManual(t.Id, e.Nome) is { } n ? $"nota {EscolaService.Formatar(n)}" : "sem nota")}";
+                var escolha = await pagina.DisplayActionSheetAsync(titulo, "Fechar", null, opcoes.ToArray());
+                if (escolha == ver && entrega is not null)
+                {
+                    var texto = entrega.Texto.Length > 0 ? entrega.Texto : "(sem texto)";
+                    var temFicheiro = entrega.Ficheiro is { } f && File.Exists(f);
+                    var abrir = await pagina.DisplayAlertAsync($"Entrega de {e.Nome}", $"{entrega.Quando:dd/MM HH:mm}{(t.Entrega is { } p && entrega.Quando > p ? " · fora do prazo" : "")}\n\n{texto}{(temFicheiro ? $"\n\n📎 {entrega.NomeFicheiro}" : "")}", temFicheiro ? "Abrir ficheiro" : "OK", "Voltar");
+                    if (abrir && temFicheiro)
+                        await Launcher.Default.OpenAsync(new OpenFileRequest(entrega.NomeFicheiro ?? "Entrega", new ReadOnlyFile(entrega.Ficheiro!)));
+                }
+                else if (escolha == nota) mudou |= await PedirNotaAsync(pagina, t, e with { Nota = ProfessorService.NotaManual(t.Id, e.Nome) });
+                else if (escolha == comentar) mudou |= await PedirComentarioAsync(pagina, t, e.Nome);
+                else return mudou;
+            }
+        }
+
+        public static async Task<bool> PedirComentarioAsync(Page pagina, EscolaService.Trabalho t, string aluno)
+        {
+            var texto = await pagina.DisplayPromptAsync($"Comentário para {aluno}", $"«{t.Titulo}» — o aluno vê-o junto da nota. Deixa vazio para apagar.", "Guardar", "Cancelar",
+                "Ex.: Muito bem! Revê só os nomes das variáveis.", maxLength: 300, initialValue: ProfessorService.Comentario(t.Id, aluno) ?? string.Empty);
+            if (texto is null) return false;
+            ProfessorService.Comentar(t.Id, aluno, texto);
+            return true;
         }
 
         private static Task AbrirFicha(EscolaService.Trabalho t, EntregaAluno e) =>

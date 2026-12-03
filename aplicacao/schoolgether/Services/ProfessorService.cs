@@ -91,6 +91,20 @@ namespace schoolgether.Services
             Gravar(NotasKey, notas);
         }
 
+        // ---- comentários do professor a um trabalho de um aluno ----
+        private const string ComentariosKey = "comentarios_professor";
+
+        public static string? Comentario(int trabalhoId, string aluno) =>
+            Ler(ComentariosKey, new Dictionary<string, string>()).TryGetValue(Chave(trabalhoId, aluno), out var c) ? c : null;
+
+        public static void Comentar(int trabalhoId, string aluno, string? texto)
+        {
+            var todos = Ler(ComentariosKey, new Dictionary<string, string>());
+            if (string.IsNullOrWhiteSpace(texto)) todos.Remove(Chave(trabalhoId, aluno));
+            else todos[Chave(trabalhoId, aluno)] = texto.Trim();
+            Gravar(ComentariosKey, todos);
+        }
+
         // ---- entregas da turma ----
         private static int Sorte(params int[] valores)
         {

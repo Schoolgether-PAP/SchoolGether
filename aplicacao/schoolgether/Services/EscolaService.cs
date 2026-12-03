@@ -95,13 +95,13 @@ namespace schoolgether.Services
         private const string EntreguesKey = "trabalhos_entregues";
 
         public static HashSet<int> Entregues =>
-            Preferences.Default.Get(EntreguesKey, string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToHashSet();
+            Preferences.Default.Get(AlunoService.Chave(EntreguesKey), string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToHashSet();
 
         public static void AlternarEntregue(int id)
         {
             var e = Entregues;
             if (!e.Remove(id)) e.Add(id);
-            Preferences.Default.Set(EntreguesKey, string.Join(',', e));
+            Preferences.Default.Set(AlunoService.Chave(EntreguesKey), string.Join(',', e));
         }
 
         // "em 2 dias", "amanhã", "hoje", "atrasado há 1 dia"; urgente se faltar menos de 48 h ou estiver atrasado

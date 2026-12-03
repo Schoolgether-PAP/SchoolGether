@@ -234,7 +234,7 @@ namespace schoolgether.Pages
             _raiz.Add(Ui.Cartao(Ui.Texto($"💡 {conselho}")));
 
             // trabalhos
-            var lista = new VerticalStackLayout { Spacing = 0, Children = { Ui.Subtitulo("Trabalhos"), Ui.Discreto("Toca num trabalho entregue fora da app para dar ou mudar a nota.") } };
+            var lista = new VerticalStackLayout { Spacing = 0, Children = { Ui.Subtitulo("Trabalhos"), Ui.Discreto("Toca num trabalho entregue fora da app para ver a entrega, dar nota ou comentar.") } };
             foreach (var (t, e, emFalta) in ficha)
             {
                 var (estado, cor) = e is not { Entregou: true } ? (emFalta ? "Em falta" : "Por entregar", emFalta ? Ui.Vermelho : Ui.Cor("Gray300", "Gray500"))
@@ -248,7 +248,7 @@ namespace schoolgether.Pages
                 {
                     var trabalho = t;
                     var entrega = e;
-                    linha.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(async () => { if (await ProfTrabalhoPage.PedirNotaAsync(this, trabalho, entrega)) Construir(); }) });
+                    linha.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(async () => { if (await ProfTrabalhoPage.AcoesEntregaAsync(this, trabalho, entrega)) Construir(); }) });
                 }
                 lista.Add(linha);
             }

@@ -107,6 +107,7 @@ namespace schoolgether.Controls
                     _itens.Add(Item("✏️", "Trabalhos e notas", "#E91E63", "ProfTrabalhos", porCorrigir > 0 ? porCorrigir.ToString() : null));
                     _itens.Add(Item("📢", "Avisos", "#00BCD4", "Avisos"));
                     _itens.Add(Item("🔑", "Disciplinas opcionais", "#9C27B0", "ProfOpcionais"));
+                    _itens.Add(Item("❓", "Dúvidas dos alunos", "#63903B", "DuvidasDocente", AlunoService.DuvidasDoDocente().Count(d => d.Resposta is null) is > 0 and var dq ? dq.ToString() : null));
                     _itens.Add(Item("📖", "Os meus manuais", "#63903B", "MeusManuais", ManuaisService.Criados.Count is > 0 and var nm ? nm.ToString() : null));
                     _itens.Add(Item("🗓️", "Propor evento", "#2196F3", "ProporEvento"));
                     _itens.Add(Item("📊", "O meu resumo", "#503465", "DocenteResumo"));
@@ -115,7 +116,10 @@ namespace schoolgether.Controls
                 {
                     var pendentes = EscolaService.TrabalhosDoAluno.Count(t => !EscolaService.Entregues.Contains(t.Id));
                     _itens.Add(Item("📝", "Os meus trabalhos", "#E91E63", "Trabalhos", pendentes > 0 ? pendentes.ToString() : null));
+                    _itens.Add(Item("📢", "Avisos", "#00BCD4", "AvisosAluno", AlunoService.AvisosNovos is > 0 and var av ? av.ToString() : null));
+                    _itens.Add(Item("❓", "Dúvidas ao professor", "#63903B", "Duvidas", AlunoService.RespostasNovas is > 0 and var rn ? rn.ToString() : null));
                     _itens.Add(Item("➕", "Adicionar disciplina", "#9C27B0", "AdicionarDisciplina"));
+                    _itens.Add(Item("🔔", "Lembretes de prazos", "#FFC107", null, LembretesService.Ativos ? "ligados" : "desligados", acao: AlternarLembretesAsync));
                     _itens.Add(Seccao("Evolução"));
                     _itens.Add(Item("📈", "O meu progresso", "#2196F3", "Progresso"));
                     _itens.Add(Item("🏅", "Conquistas", "#FF9800", "Conquistas", $"nv {ConquistasService.NivelAtual.Numero}"));
@@ -279,6 +283,16 @@ namespace schoolgether.Controls
             linha.Add(new Label { Text = "Modo escuro", FontSize = 16, FontFamily = "OpenSansSemibold", VerticalOptions = LayoutOptions.Center, TextColor = Cor("Heading", "TextDark") }, 1);
             linha.Add(interruptor, 2);
             return linha;
+        }
+
+        private async Task AlternarLembretesAsync()
+        {
+            LembretesService.Ativos = !LembretesService.Ativos;
+            if (LembretesService.Ativos) await LembretesService.PedirPermissaoAsync();
+            await DisplayAlertAsync("Lembretes de prazos", LembretesService.Ativos
+                ? "Ligados: recebes uma notificação 24 horas antes de cada entrega."
+                : "Desligados: deixas de receber notificações de prazos.", "OK");
+            await FecharAsync();
         }
 
         private async Task MostrarAjudaAsync() =>

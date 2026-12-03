@@ -19,17 +19,8 @@ namespace schoolgether.Pages
         }
 
         /// <summary>Todas as avaliações do aluno: notas da escola + trabalhos feitos na app + notas dadas pelo professor.</summary>
-        private static List<(string Disciplina, string Tipo, double Valor, DateTime Data)> Avaliacoes()
-        {
-            var lista = EscolaService.Notas.Select(n => (n.Disciplina, n.Tipo, n.Valor, n.Data)).ToList();
-            foreach (var s in TarefasService.Submissoes.Where(s => TarefasService.TemPerguntas(s.TrabalhoId)))
-                if (EscolaService.Trabalhos.FirstOrDefault(t => t.Id == s.TrabalhoId) is { } t)
-                    lista.Add((t.Disciplina, "Trabalho na app", TarefasService.Nota(s), s.Enviado));
-            foreach (var t in EscolaService.TrabalhosDoAluno)
-                if (ProfessorService.NotaManual(t.Id, AuthService.Aluno.Nome) is { } n)
-                    lista.Add((t.Disciplina, "Trabalho", n, t.Entrega ?? DateTime.Today));
-            return lista.OrderBy(a => a.Data).ToList();
-        }
+        private static List<(string Disciplina, string Tipo, double Valor, DateTime Data)> Avaliacoes() =>
+            AlunoService.Notas().Select(n => (n.Disciplina, n.Tipo, n.Valor, n.Data)).ToList();
 
         private void Construir()
         {
@@ -99,13 +90,20 @@ namespace schoolgether.Pages
             _raiz.Add(Ui.Cartao(disciplinas));
 
             // objetivos
-            var objetivos = new VerticalStackLayout { Spacing = 12, Children = { Ui.Subtitulo("Objetivos do período") } };
-            foreach (var o in EscolaService.Objetivos)
+            var objetivos = new VerticalStackLayout { Spacing = 12, Children = { Ui.Subtitulo("Os meus objetivos"), Ui.Discreto("Toca num objetivo para atualizar o progresso, mudar o nome ou apagá-lo.") } };
+            var meusObjetivos = AlunoService.Objetivos;
+            if (meusObjetivos.Count == 0) objetivos.Add(Ui.Discreto("Ainda não tens objetivos. Cria o primeiro! 🎯"));
+            for (var i = 0; i < meusObjetivos.Count; i++)
             {
-                var barra = new ProgressBar { Progress = 0, ProgressColor = Ui.Verde };
-                objetivos.Add(new VerticalStackLayout { Spacing = 4, Children = { Ui.Linha(Ui.Texto(o.Titulo, 14), new Label { Text = $"{o.Progresso}%", FontFamily = "OpenSansSemibold" }), barra } });
+                var o = meusObjetivos[i];
+                var indice = i;
+                var barra = new ProgressBar { Progress = 0, ProgressColor = o.Progresso >= 100 ? Ui.Verde : Ui.Cor("Primary", "PrimaryDark") };
+                var linha = new VerticalStackLayout { Spacing = 4, Children = { Ui.Linha(Ui.Texto((o.Progresso >= 100 ? "✅ " : "") + o.Titulo, 14), new Label { Text = $"{o.Progresso}%", FontFamily = "OpenSansSemibold" }), barra } };
+                linha.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(async () => await EditarObjetivoAsync(indice)) });
+                objetivos.Add(linha);
                 _ = barra.ProgressTo(o.Progresso / 100.0, 700, Easing.CubicOut);
             }
+            objetivos.Add(Ui.Botao("+ Novo objetivo", NovoObjetivoAsync, contorno: true));
             _raiz.Add(Ui.Cartao(objetivos));
 
             // competências
@@ -128,6 +126,44 @@ namespace schoolgether.Pages
             _raiz.Add(Ui.Cartao(comp));
 
             _raiz.Add(Ui.Botao("🏅 Ver conquistas e nível", () => Shell.Current.GoToAsync("Conquistas"), contorno: true));
+        }
+
+        private async Task NovoObjetivoAsync()
+        {
+            var titulo = await DisplayPromptAsync("Novo objetivo", "O que queres conseguir este período?", "Criar", "Cancelar", "Ex.: Média de 14 a Matemática", maxLength: 60);
+            if (string.IsNullOrWhiteSpace(titulo)) return;
+            var lista = AlunoService.Objetivos;
+            lista.Add(new Models.Objetivo(titulo.Trim(), 0));
+            AlunoService.GuardarObjetivos(lista);
+            Construir();
+        }
+
+        private async Task EditarObjetivoAsync(int indice)
+        {
+            var lista = AlunoService.Objetivos;
+            if (indice >= lista.Count) return;
+            var o = lista[indice];
+            const string mais = "+ 10%", menos = "− 10%", feito = "✅ Concluído", nome = "✏️ Mudar o nome", apagar = "🗑️ Apagar";
+            var escolha = await DisplayActionSheetAsync($"{o.Titulo} · {o.Progresso}%", "Cancelar", apagar, mais, menos, feito, nome);
+            switch (escolha)
+            {
+                case mais: lista[indice] = o with { Progresso = Math.Min(100, o.Progresso + 10) }; break;
+                case menos: lista[indice] = o with { Progresso = Math.Max(0, o.Progresso - 10) }; break;
+                case feito: lista[indice] = o with { Progresso = 100 }; break;
+                case nome:
+                    var novo = await DisplayPromptAsync("Mudar o nome", null, "Guardar", "Cancelar", maxLength: 60, initialValue: o.Titulo);
+                    if (string.IsNullOrWhiteSpace(novo)) return;
+                    lista[indice] = o with { Titulo = novo.Trim() };
+                    break;
+                case apagar:
+                    if (!await DisplayAlertAsync("Apagar objetivo", $"Apagar «{o.Titulo}»?", "Apagar", "Cancelar")) return;
+                    lista.RemoveAt(indice);
+                    break;
+                default: return;
+            }
+            AlunoService.GuardarObjetivos(lista);
+            if (escolha == feito) await DisplayAlertAsync("Parabéns! 🎉", $"Conseguiste: {o.Titulo}", "Obrigado");
+            Construir();
         }
     }
 }

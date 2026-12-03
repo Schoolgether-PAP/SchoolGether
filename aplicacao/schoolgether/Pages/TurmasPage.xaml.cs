@@ -37,6 +37,7 @@ namespace schoolgether.Pages
 
             var docente = conta.Role == "docente";
             SubtituloLabel.Text = $"{conta.Rotulo} · ano letivo {EscolaService.AnoLetivoAtual}";
+            if (AlunoService.ContaReal) SubtituloLabel.Text += " · turma de demonstração até a escola ligar as turmas";
 
             var turmas = EscolaService.TurmasDe(conta).Select(t =>
             {
@@ -70,19 +71,29 @@ namespace schoolgether.Pages
 
                 var aviso = EscolaService.AvisosDoAluno.OrderByDescending(a => a.Quando).FirstOrDefault();
                 var ev = EscolaService.ProximoEvento();
-                var notas = TarefasService.Submissoes.Select(TarefasService.Nota).ToList();
-                Resumo.ItemsSource = new List<DisciplinaItem>
-                {
+                var notas = AlunoService.Notas();
+                var novosAvisos = AlunoService.AvisosNovos;
+                var respostas = AlunoService.RespostasNovas;
+                var lembrete = pendentes.FirstOrDefault(t => EscolaService.Prazo(t.Entrega).Urgente);
+                List<DisciplinaItem> cartoes =
+                [
+                    .. (lembrete is null ? Array.Empty<DisciplinaItem>() : new[] { new DisciplinaItem("⏰ Atenção ao prazo", $"{lembrete.Titulo} ({lembrete.Disciplina}) · {EscolaService.Prazo(lembrete.Entrega).Texto}", "Trabalhos") }),
                     new("🎯 Onde posso melhorar", "Vê as disciplinas a reforçar e o teu plano da semana", "Melhorar"),
                     new("📝 Trabalhos", proximo is null ? "Tudo entregue, parabéns!" : $"{pendentes.Count} por entregar · próximo: {proximo.Titulo}", "Trabalhos"),
-                    new("📊 Notas dos trabalhos", notas.Count == 0 ? "Faz um trabalho na app para veres a correção" : $"Média {EscolaService.Formatar(notas.Average())} em {notas.Count} trabalho(s)", "Trabalhos"),
+                    new("📊 As minhas notas", notas.Count == 0 ? "Ainda sem notas" : $"Média {EscolaService.Formatar(notas.Average(n => n.Valor))} em {notas.Count} avaliações · última: {notas[^1].Disciplina} {EscolaService.Formatar(notas[^1].Valor)}", "Progresso"),
                     new("📅 Próximo evento", ev is null ? "Sem eventos marcados" : $"{ev.Titulo} · {ev.Inicio:dd/MM}", "//Calendario"),
-                    new("📢 Último aviso", aviso?.Texto ?? "Sem avisos", string.Empty),
+                    new(novosAvisos > 0 ? $"📢 {novosAvisos} aviso(s) novo(s)" : "📢 Último aviso", aviso?.Texto ?? "Sem avisos", "AvisosAluno"),
+                    new("❓ Dúvidas", respostas > 0 ? $"O professor respondeu a {respostas} dúvida(s)!" : "Pergunta ao professor o que não percebeste", "Duvidas"),
                     new("➕ Disciplinas opcionais", TarefasService.Extras.Count == 0 ? "Junta-te com o código do professor" : string.Join(", ", TarefasService.Extras), "AdicionarDisciplina"),
-                };
+                ];
+                Resumo.ItemsSource = cartoes;
+
+                LembretesService.Agendar();
+                _ = LembretesService.PedirPermissaoAsync();
 
                 BindableLayout.SetItemsSource(AvisosLista, EscolaService.AvisosDoAluno
                     .OrderByDescending(a => a.Quando)
+                    .Take(3)
                     .Select(a => new DisciplinaItem(a.Texto, InstituicaoService.QuandoTexto(a.Quando), string.Empty))
                     .ToList());
             }
@@ -114,6 +125,7 @@ namespace schoolgether.Pages
                 new("⏰ Próximo prazo", aFechar is null ? "Sem prazos marcados" : $"{aFechar.Titulo} · turma {aFechar.TurmaId} · {EscolaService.Prazo(aFechar.Entrega).Texto}", aFechar is null ? "CriarTrabalho" : $"ProfTrabalho?id={aFechar.Id}"),
                 new("⚠️ Alunos em risco", risco.Count == 0 ? "Ninguém com média negativa ou trabalhos em falta" : $"{risco.Count}: {string.Join(", ", risco.Take(3).Select(a => a.Nome))}{(risco.Count > 3 ? "…" : "")}", "DocenteResumo"),
                 new("📅 Próximo evento", (ev is null ? "Sem eventos marcados" : $"{ev.Titulo} · {ev.Inicio:dd/MM}") + (pendentes > 0 ? $" · {pendentes} proposta(s) à espera" : ""), "//Calendario"),
+                new("❓ Dúvidas dos alunos", AlunoService.DuvidasDoDocente().Count(d => d.Resposta is null) is var dq and > 0 ? $"{dq} por responder" : "Nenhuma dúvida por responder", "DuvidasDocente"),
                 new("📢 Avisos", $"{ProfessorService.AvisosPublicados.Count(a => a.Autor == EscolaService.NomeDocenteAtual)} publicados por ti · escreve um novo", "Avisos"),
                 new("📖 Os meus manuais", ManuaisService.Criados.Count == 0 ? "Escreve um manual com páginas para os teus alunos" : $"{ManuaisService.Criados.Count} manual(ais) no catálogo", "MeusManuais"),
             };
@@ -167,6 +179,8 @@ namespace schoolgether.Pages
         private async void OnDocenteTrabalhosClicked(object? sender, EventArgs e) => await Shell.Current.GoToAsync("ProfTrabalhos");
 
         private async void OnAdicionarDisciplinaClicked(object? sender, EventArgs e) => await Shell.Current.GoToAsync("AdicionarDisciplina");
+
+        private async void OnAvisosClicked(object? sender, EventArgs e) => await Shell.Current.GoToAsync("AvisosAluno");
 
         private async void OnCalendarioClicked(object? sender, EventArgs e) => await Shell.Current.GoToAsync("//Calendario");
     }

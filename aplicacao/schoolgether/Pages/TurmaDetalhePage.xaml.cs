@@ -43,7 +43,7 @@ namespace schoolgether.Pages
                 return;
             }
 
-            var notas = EscolaService.Notas.ToList();
+            var notas = AlunoService.Notas();
             var media = EscolaService.Media(notas.Select(n => n.Valor));
             MediaLabel.Text = media is { } v ? EscolaService.Formatar(v) : "–";
             AvaliacoesLabel.Text = $"Em {notas.Count} avaliações";
@@ -59,8 +59,8 @@ namespace schoolgether.Pages
                 return new DisciplinaItem(d.Nome, detalhe, m is { } x ? EscolaService.Formatar(x) : "–");
             }).ToList());
 
-            var objetivos = EscolaService.Objetivos;
-            ObjetivosTitulo.Text = $"O meu progresso · {(int)Math.Round(objetivos.Average(o => o.Progresso))}%";
+            var objetivos = AlunoService.Objetivos;
+            ObjetivosTitulo.Text = objetivos.Count == 0 ? "O meu progresso · sem objetivos" : $"O meu progresso · {(int)Math.Round(objetivos.Average(o => o.Progresso))}%";
             BindableLayout.SetItemsSource(ObjetivosLista, objetivos.Select(o => new ObjetivoItem(o.Titulo, o.Progresso / 100.0, $"{o.Progresso}%")).ToList());
         }
 

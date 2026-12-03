@@ -48,7 +48,7 @@ namespace schoolgether.Pages
             var materiais = conta.Role == "docente"
                 ? EscolaService.Materiais.Count(m => m.Autor == EscolaService.NomeDocente)
                 : EscolaService.Materiais.Count(m => m.Publicado && m.TurmaId == "A");
-            var media = EscolaService.Media(EscolaService.Notas.Select(n => n.Valor));
+            var media = AlunoService.Media();
             ResumoLabel.Text = conta.Role == "instituicao"
                 ? $"{InstituicaoService.Professores.Count} professores · {InstituicaoService.TotalAlunos} alunos · {EscolaService.Turmas.Length} turmas"
                 : conta.Role == "docente"

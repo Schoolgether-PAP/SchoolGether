@@ -8,6 +8,10 @@ namespace schoolgether
         {
             InitializeComponent();
             Routing.RegisterRoute("Melhorar", typeof(Pages.MelhorarPage));
+            Routing.RegisterRoute("EntregarTrabalho", typeof(Pages.EntregarTrabalhoPage));
+            Routing.RegisterRoute("AvisosAluno", typeof(Pages.AvisosAlunoPage));
+            Routing.RegisterRoute("Duvidas", typeof(Pages.DuvidasPage));
+            Routing.RegisterRoute("DuvidasDocente", typeof(Pages.DuvidasDocentePage));
             Routing.RegisterRoute("TurmaDocente", typeof(Pages.TurmaDocentePage));
             Routing.RegisterRoute("AlunoDocente", typeof(Pages.AlunoDocentePage));
             Routing.RegisterRoute("Pauta", typeof(Pages.PautaPage));

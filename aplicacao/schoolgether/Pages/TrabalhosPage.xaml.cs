@@ -40,14 +40,19 @@ namespace schoolgether.Pages
                     var quando = t.Entrega is { } d ? $" · {d:dd/MM HH:mm}" : string.Empty;
                     var sub = TarefasService.SubmissaoDe(t.Id);
                     var naApp = TarefasService.TemPerguntas(t.Id);
-                    var notaProf = ProfessorService.NotaManual(t.Id, AuthService.Aluno.Nome);
+                    var notaProf = ProfessorService.NotaManual(t.Id, AlunoService.Nome);
+                    var comentario = ProfessorService.Comentario(t.Id, AlunoService.Nome);
+                    var entrega = AlunoService.EntregaDe(t.Id);
+                    var rascunho = naApp && sub is null ? AlunoService.Rascunho(t.Id) : null;
                     var estado = sub is not null ? $"Nota {EscolaService.Formatar(TarefasService.Nota(sub))}"
                         : _entregues && notaProf is { } np ? $"Nota {EscolaService.Formatar(np)}"
                         : _entregues ? "Entregue" : prazo;
                     var botao = naApp
-                        ? (sub is not null ? "Ver correção e estatísticas" : "Fazer o trabalho na app")
-                        : (_entregues ? "Desfazer entrega" : "Marcar como entregue");
+                        ? (sub is not null ? "Ver correção e estatísticas" : rascunho is not null ? $"Continuar ({rascunho.Count(r => r >= 0)}/{rascunho.Length} respondidas)" : "Fazer o trabalho na app")
+                        : (_entregues ? "Ver a minha entrega" : "📤 Entregar trabalho");
                     var descricao = naApp && sub is null ? $"{t.Descricao}\n📝 {TarefasService.Perguntas[t.Id].Length} perguntas, respondes aqui e envias no fim." : t.Descricao;
+                    if (entrega is not null) descricao += $"\n📎 Entregaste a {entrega.Quando:dd/MM HH:mm}" + (entrega.NomeFicheiro is { } nf ? $" · {nf}" : "");
+                    if (comentario is not null) descricao += $"\n💬 Professor: «{comentario}»";
                     return new MaterialItem(t.Id, $"{t.Disciplina}{quando}", t.Titulo, descricao, null, estado, botao,
                         !_entregues && urgente && sub is null, true);
                 })
@@ -56,7 +61,7 @@ namespace schoolgether.Pages
             BindableLayout.SetItemsSource(Lista, itens);
             VazioCard.IsVisible = itens.Count == 0;
             VazioCard.Title = _entregues ? "Ainda nada entregue" : "Tudo em dia";
-            VazioCard.Description = _entregues ? "Quando marcares um trabalho como entregue, aparece aqui." : "Não tens trabalhos por entregar.";
+            VazioCard.Description = _entregues ? "Quando entregares um trabalho, aparece aqui." : "Não tens trabalhos por entregar.";
         }
 
         private async void OnAlternarClicked(object? sender, EventArgs e)
@@ -71,13 +76,8 @@ namespace schoolgether.Pages
                 return;
             }
 
-            // o cartão desliza para fora antes de mudar de lista
-            if (sender is Element el && el.Parent?.Parent is VisualElement cartao)
-                await Task.WhenAll(cartao.FadeToAsync(0, 220), cartao.TranslateToAsync(60, 0, 220, Easing.CubicIn));
-
-            EscolaService.AlternarEntregue(item.Id);
-            SemanticScreenReader.Announce(_entregues ? "Entrega desfeita" : "Marcado como entregue");
-            Carregar();
+            // trabalhos fora da app: entregar com texto e/ou ficheiro (ou ver o que já foi entregue)
+            await Shell.Current.GoToAsync($"EntregarTrabalho?id={item.Id}");
         }
 
         private void OnPorEntregarClicked(object? sender, EventArgs e) { _entregues = false; Carregar(); _ = Animacoes.EntrarAsync(Lista); }

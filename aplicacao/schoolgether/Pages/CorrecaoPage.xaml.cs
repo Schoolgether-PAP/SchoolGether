@@ -40,6 +40,12 @@ namespace schoolgether.Pages
             CertasLabel.Text = $"{certas} de {perguntas.Length} respostas certas";
             MensagemLabel.Text = nota >= 17 ? "Excelente trabalho! 🎉" : nota >= 14 ? "Bom trabalho, falta pouco para a perfeição." : nota >= 10 ? "Positivo! Revê os temas abaixo para subir a nota." : "Ainda não chegou lá. Os exemplos abaixo vão ajudar.";
 
+            // comentário do professor e ligação para tirar dúvidas
+            if (ProfessorService.Comentario(Numero, AlunoService.Nome) is { } comentario)
+                Raiz.Insert(3, schoolgether.Controls.Ui.Cartao(new Label { Text = $"💬 O professor comentou:\n«{comentario}»", FontSize = 15 }));
+            var id = Numero;
+            Raiz.Add(schoolgether.Controls.Ui.Botao("❓ Perguntar ao professor sobre este trabalho", () => Shell.Current.GoToAsync($"Duvidas?trabalho={id}"), contorno: true));
+
             // estatísticas por tema (do mais fraco para o mais forte)
             var temas = TarefasService.PorTema(sub);
             foreach (var t in temas)
@@ -79,7 +85,7 @@ namespace schoolgether.Pages
                         Children =
                         {
                             new Label { Text = $"{t.Tema} · {t.Total - t.Certas} {(t.Total - t.Certas == 1 ? "erro" : "erros")}", Style = Estilo("CardTitle"), FontSize = 16, TextColor = Cor("ErrorLight", "ErrorDark") },
-                            new Label { Text = "Lê a explicação de cada pergunta errada na correção abaixo e tenta refazê-la sem olhar para a resposta. Se a dúvida continuar, pergunta ao professor na próxima aula.", FontSize = 15 }
+                            new Label { Text = "Lê a explicação de cada pergunta errada na correção abaixo e tenta refazê-la sem olhar para a resposta. Se a dúvida continuar, usa «Perguntar ao professor» no fim desta página.", FontSize = 15 }
                         }
                     });
                     continue;

@@ -42,7 +42,7 @@ namespace schoolgether.Pages
         {
             MesLabel.Text = _mes.ToString("MMMM yyyy", EscolaService.Pt);
 
-            var doMes = EscolaService.Eventos.Where(e => e.Inicio.Year == _mes.Year && e.Inicio.Month == _mes.Month).OrderBy(e => e.Inicio).ToList();
+            var doMes = Todos().Where(e => e.Inicio.Year == _mes.Year && e.Inicio.Month == _mes.Month).OrderBy(e => e.Inicio).ToList();
 
             // grelha: começa à segunda-feira
             DiasGrid.Children.Clear();
@@ -103,13 +103,33 @@ namespace schoolgether.Pages
             ProximosTitulo.IsVisible = outros.Count > 0;
         }
 
-        private static EventoItem Item(Evento e) => new(e.Id, e.Inicio.ToString("dd/MM"), EscolaService.Horas(e), e.Titulo,
-            $"{e.Local} · {(e.Fim < DateTime.Now ? "Terminado" : "Publicado")}");
+        /// <summary>Eventos da escola mais os prazos dos trabalhos (do aluno, ou das turmas do docente). Os prazos têm id negativo.</summary>
+        private static Evento[] Todos()
+        {
+            var conta = SessionService.Current;
+            var trabalhos = conta?.Role switch
+            {
+                "aluno" => EscolaService.TrabalhosDoAluno.ToList(),
+                "docente" => ProfessorService.TrabalhosDoDocente(),
+                _ => new List<EscolaService.Trabalho>()
+            };
+            var entregues = conta?.Role == "aluno" ? EscolaService.Entregues : new HashSet<int>();
+            var prazos = trabalhos.Where(t => t.Entrega is not null).Select(t => new Evento(-t.Id, t.Entrega!.Value, t.Entrega.Value,
+                $"📝 {t.Titulo}", conta?.Role == "docente" ? $"{t.Disciplina} · turma {t.TurmaId}" : t.Disciplina,
+                entregues.Contains(t.Id) ? "Já entregaste este trabalho. ✅" : t.Descricao, true));
+            return EscolaService.Eventos.Concat(prazos).ToArray();
+        }
+
+        private static EventoItem Item(Evento e) => e.Id < 0
+            ? new(e.Id, e.Inicio.ToString("dd/MM"), $"entrega até {e.Inicio:HH:mm}", e.Titulo,
+                $"{e.Local} · {(SessionService.Current?.Role == "aluno" && EscolaService.Entregues.Contains(-e.Id) ? "Entregue ✅" : e.Fim < DateTime.Now ? "Prazo terminado" : "Prazo de entrega")}")
+            : new(e.Id, e.Inicio.ToString("dd/MM"), EscolaService.Horas(e), e.Titulo,
+                $"{e.Local} · {(e.Fim < DateTime.Now ? "Terminado" : "Publicado")}");
 
         private void MudarMes(int meses)
         {
             _mes = _mes.AddMonths(meses);
-            var primeiro = EscolaService.Eventos.Where(e => e.Inicio.Year == _mes.Year && e.Inicio.Month == _mes.Month).OrderBy(e => e.Inicio).FirstOrDefault();
+            var primeiro = Todos().Where(e => e.Inicio.Year == _mes.Year && e.Inicio.Month == _mes.Month).OrderBy(e => e.Inicio).FirstOrDefault();
             _dia = _mes.Year == DateTime.Today.Year && _mes.Month == DateTime.Today.Month ? DateTime.Today : primeiro?.Inicio.Date ?? _mes;
             Desenhar();
         }
@@ -120,7 +140,7 @@ namespace schoolgether.Pages
 
         private void OnProximoTapped(object? sender, TappedEventArgs e)
         {
-            if ((sender as BindableObject)?.BindingContext is EventoItem item && EscolaService.Eventos.FirstOrDefault(x => x.Id == item.Id) is { } ev)
+            if ((sender as BindableObject)?.BindingContext is EventoItem item && Todos().FirstOrDefault(x => x.Id == item.Id) is { } ev)
             {
                 _dia = ev.Inicio.Date;
                 Desenhar();
@@ -131,8 +151,16 @@ namespace schoolgether.Pages
         {
             if (sender is VisualElement toque) await Animacoes.ToqueAsync(toque);
             if ((sender as BindableObject)?.BindingContext is not EventoItem item
-                || EscolaService.Eventos.FirstOrDefault(x => x.Id == item.Id) is not { } evento)
+                || Todos().FirstOrDefault(x => x.Id == item.Id) is not { } evento)
                 return;
+
+            if (evento.Id < 0)
+            {
+                var aluno = SessionService.Current?.Role == "aluno";
+                if (await DisplayAlertAsync(evento.Titulo, $"{evento.Local}\nEntrega até {evento.Inicio.ToString("dddd, d 'de' MMMM 'às' HH:mm", EscolaService.Pt)}\n\n{evento.Descricao}", "Abrir trabalho", "Fechar"))
+                    await Shell.Current.GoToAsync(aluno ? "Trabalhos" : $"ProfTrabalho?id={-evento.Id}");
+                return;
+            }
 
             var quando = evento.Inicio.ToString("dddd, d 'de' MMMM", EscolaService.Pt);
             await DisplayAlertAsync(evento.Titulo, $"{quando}\n{EscolaService.Horas(evento)} · {evento.Local}\n\n{evento.Descricao}", "Fechar");

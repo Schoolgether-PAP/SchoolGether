@@ -36,13 +36,9 @@ namespace schoolgether.Pages
             _raiz.Add(Ui.Discreto("Uma análise das tuas notas, trabalhos e estudo, com sugestões concretas para subires."));
 
             // ---- médias por disciplina (notas + trabalhos feitos na app) ----
-            var notasApp = TarefasService.Submissoes
-                .Select(s => (Disciplina: EscolaService.Trabalhos.FirstOrDefault(t => t.Id == s.TrabalhoId)?.Disciplina, Valor: TarefasService.Nota(s)))
-                .Where(x => x.Disciplina is not null)
-                .Select(x => (x.Disciplina!, x.Valor));
-            var disciplinas = EscolaService.Notas.Select(n => (n.Disciplina, n.Valor)).Concat(notasApp)
-                .GroupBy(x => x.Item1)
-                .Select(g => new Disc(g.Key, g.Average(x => x.Item2), g.Count()))
+            var disciplinas = AlunoService.Notas()
+                .GroupBy(n => n.Disciplina)
+                .Select(g => new Disc(g.Key, g.Average(n => n.Valor), g.Count()))
                 .OrderBy(d => d.Media)
                 .ToList();
 

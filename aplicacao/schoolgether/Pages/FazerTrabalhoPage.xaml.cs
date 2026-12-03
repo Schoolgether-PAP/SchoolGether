@@ -27,6 +27,8 @@ namespace schoolgether.Pages
             var trabalho = EscolaService.Trabalhos.First(t => t.Id == Numero);
             TituloLabel.Text = $"{trabalho.Disciplina} · {trabalho.Titulo}";
             _respostas = Enumerable.Repeat(-1, perguntas.Length).ToArray();
+            var rascunho = AlunoService.Rascunho(Numero);
+            var radios = new List<RadioButton[]>();
 
             var muted = (Style)Application.Current!.Resources["Muted"];
             var titulo = (Style)Application.Current.Resources["CardTitle"];
@@ -35,13 +37,16 @@ namespace schoolgether.Pages
                 var indice = i;
                 var p = perguntas[i];
                 var opcoes = new VerticalStackLayout { Spacing = 2 };
+                var grupo = new RadioButton[p.Opcoes.Length];
                 for (var o = 0; o < p.Opcoes.Length; o++)
                 {
                     var opcao = o;
                     var radio = new RadioButton { Content = p.Opcoes[o], GroupName = $"p{i}" };
-                    radio.CheckedChanged += (_, e) => { if (e.Value) { _respostas[indice] = opcao; Atualizar(); } };
+                    radio.CheckedChanged += (_, e) => { if (e.Value) { _respostas[indice] = opcao; AlunoService.GuardarRascunho(Numero, _respostas); Atualizar(); } };
+                    grupo[o] = radio;
                     opcoes.Add(radio);
                 }
+                radios.Add(grupo);
 
                 PerguntasLista.Add(new Border
                 {
@@ -59,6 +64,13 @@ namespace schoolgether.Pages
                 });
             }
 
+            // retoma as respostas guardadas da última vez
+            if (rascunho is not null && rascunho.Length == perguntas.Length)
+            {
+                for (var i = 0; i < rascunho.Length; i++)
+                    if (rascunho[i] >= 0 && rascunho[i] < radios[i].Length) radios[i][rascunho[i]].IsChecked = true;
+            }
+
             Atualizar();
             _ = Animacoes.EntrarAsync(PerguntasLista);
         }
@@ -66,7 +78,7 @@ namespace schoolgether.Pages
         private void Atualizar()
         {
             var feitas = _respostas.Count(r => r >= 0);
-            ProgressoLabel.Text = $"{feitas} de {_respostas.Length} respondidas";
+            ProgressoLabel.Text = $"{feitas} de {_respostas.Length} respondidas" + (feitas > 0 ? " · guardado automaticamente" : "");
             _ = Barra.ProgressTo(_respostas.Length == 0 ? 0 : (double)feitas / _respostas.Length, 250, Easing.CubicOut);
         }
 
@@ -83,6 +95,8 @@ namespace schoolgether.Pages
                 return;
 
             TarefasService.Enviar(Numero, _respostas);
+            AlunoService.ApagarRascunho(Numero);
+            LembretesService.Agendar();
             await Shell.Current.GoToAsync($"../Correcao?id={Numero}");
         }
     }

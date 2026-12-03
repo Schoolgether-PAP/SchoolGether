@@ -155,7 +155,7 @@ namespace schoolgether.Services
             }
 
             // a partir das notas das disciplinas
-            foreach (var g in EscolaService.Notas.GroupBy(n => n.Disciplina))
+            foreach (var g in AlunoService.Notas().GroupBy(n => n.Disciplina))
                 lista.Add(new Competencia($"{g.Key} (geral)", g.Key, g.Average(n => n.Valor) / 20, g.Count()));
 
             // competências transversais

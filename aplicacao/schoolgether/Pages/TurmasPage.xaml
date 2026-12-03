@@ -103,6 +103,7 @@
                                     </DataTemplate>
                                 </BindableLayout.ItemTemplate>
                             </VerticalStackLayout>
+                            <Button Text="Ver todos os avisos" StyleClass="Contorno" Clicked="OnAvisosClicked" />
                         </VerticalStackLayout>
                     </Border>
 
