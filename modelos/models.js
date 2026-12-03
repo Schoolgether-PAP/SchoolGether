@@ -45,12 +45,16 @@ const carousel = $('.carousel-toggle');
 function pauseCarousel(paused) {
   if (!carousel) return;
   $('.partners').classList.toggle('is-paused', paused);
+  $('.partners').classList.toggle('is-playing', !paused);
+  if (!paused) $('.partners').classList.add('motion-enabled');
   carousel.setAttribute('aria-pressed', String(paused));
   carousel.innerHTML = icon(paused ? 'play' : 'pause') + `<span>${paused ? 'Reproduzir' : 'Pausar'}</span><span class="sr-only"> carrossel de escolas</span>`;
 }
 function adaptMotion() {
   if (!carousel) return;
-  carousel.hidden = reducedMotion.matches;
+  // Keep the control available so the visitor can explicitly allow motion.
+  carousel.hidden = false;
+  $('.partners').classList.remove('motion-enabled');
   pauseCarousel(reducedMotion.matches);
 }
 carousel?.addEventListener('click', () => pauseCarousel(carousel.getAttribute('aria-pressed') !== 'true'));

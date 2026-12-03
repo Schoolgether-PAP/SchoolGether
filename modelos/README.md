@@ -25,3 +25,6 @@ Nomes e símbolos das seis escolas criados a pedido do utilizador e identificado
 ## Continuidade
 
 Escolher uma proposta antes de substituir a página principal. Os protótipos usam CSS/JS próprios para não alterar os painéis ou o site atual. Preservar as condições de adesão e indicar a inexistência de cobrança no percurso respetivo.
+
+## Ajuste da opção escolhida
+O utilizador escolheu Presença e pediu botões em cápsula, fotografia alinhada ao topo e faixa contínua de marcas monocromáticas com esbatimento lateral e flutuação. Movimento reduzido começa em pausa e conserva um botão Reproduzir visível; uma ação explícita permite a animação, sem mudar a preferência do sistema.
