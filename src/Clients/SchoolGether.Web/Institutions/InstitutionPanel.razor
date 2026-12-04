@@ -6,21 +6,18 @@
 <div class="institution-shell teams-workspace" @onkeydown="HandleKeyAsync">
     <header class="institution-header">
         <a class="workspace-brand" href="../"><img src="images/schoolgether-badge.png" alt="SchoolGether" /><strong>@T("Brand")</strong></a>
-        <div class="workspace-breadcrumb"><span>@T("InstitutionArea")</span><span aria-hidden="true">/</span><strong>@T(area)</strong></div>
-        <AppearanceControls Sidebar /><button class="menu-toggle" type="button" aria-expanded="@(menuOpen ? "true" : "false")" aria-controls="institution-navigation" @ref="menuToggle" @onclick="() => menuOpen = !menuOpen">@T(menuOpen ? "InstitutionCloseMenu" : "InstitutionOpenMenu")</button>
+        <WorkspaceAccountMenu Name="@(Session.Account?.Name ?? "")" Role="@T("RoleInstitutionAdmin")" Busy="@Busy" ProfileRequested='() => NavigateAsync("InstitutionProfile")' SignOut="LeaveAsync" /><button class="menu-toggle" type="button" aria-expanded="@(menuOpen ? "true" : "false")" aria-controls="institution-navigation" @ref="menuToggle" @onclick="() => menuOpen = !menuOpen">@T(menuOpen ? "InstitutionCloseMenu" : "InstitutionOpenMenu")</button>
     </header>
     @if (Active)
     {
         <aside class="institution-sidebar @(menuOpen ? "menu-open" : "")" id="institution-navigation">
             @if (setup is not null) { <p class="sidebar-institution">@setup.Name</p> }
             <nav aria-label="@T("InstitutionAreas")">
-                @foreach (var item in Areas)
+                @foreach (var item in Areas.Where(item => item != "InstitutionProfile"))
                 {
                     <button type="button" class="@(item is "Support" or "InstitutionSetup" ? "workspace-nav-divider" : null)" disabled="@(Busy || !CanNavigate(item))" title="@T(item)" aria-current="@(area == item ? "page" : null)" @onclick="() => NavigateAsync(item)"><WorkspaceIcon Name="@item" /><span>@T(item)</span></button>
                 }
             </nav>
-            <div class="workspace-account"><span class="account-avatar" aria-hidden="true">@Initial</span><div><strong>@Session.Account?.Name</strong><span>@T("RoleInstitutionAdmin")</span></div><button type="button" aria-label="@T("SignOut")" title="@T("SignOut")" @onclick="LeaveAsync"><WorkspaceIcon Name="Exit" /></button></div>
-            <a class="workspace-return" href="../"><WorkspaceIcon Name="External" />@T("PublicBack")</a>
         </aside>
         <main class="institution-content @(area == "Support" ? "institution-support" : "")" aria-busy="@(Busy ? "true" : "false")">
             @if (Error is not null)
@@ -103,7 +100,6 @@
     private InstitutionSetupResponse? setup;
     private InstitutionSubscriptionResponse? subscription;
     private string area = "InstitutionSummary";
-    private string Initial => Session.Account?.Name.Trim().FirstOrDefault().ToString().ToUpperInvariant() ?? "S";
     private string? notice;
     private ElementReference heading, menuToggle;
     private bool focusHeading, menuOpen, loadingSetup;

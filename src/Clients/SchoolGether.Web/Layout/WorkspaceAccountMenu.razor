@@ -1,0 +1,53 @@
+<div class="account-actions" @onkeydown="HandleKeyAsync">
+    @if (profileOpen || settingsOpen)
+    {
+        <button class="account-menu-dismiss" type="button" tabindex="-1" aria-label="@WorkspaceMessages.Get("CloseMenu")" @onclick="Close" />
+    }
+    <div class="account-menu-anchor">
+        <button class="account-profile-toggle" type="button" aria-label="@WorkspaceMessages.Get("AccountMenu")" aria-expanded="@(profileOpen ? "true" : "false")" aria-controls="workspace-profile-menu" @ref="profileToggle" @onclick="ToggleProfile">
+            <span class="account-avatar" aria-hidden="true">@Initial</span><span class="account-profile-label"><strong>@Name</strong><small>@Role</small></span><WorkspaceIcon Name="ChevronDown" />
+        </button>
+        @if (profileOpen)
+        {
+            <div class="account-popover" id="workspace-profile-menu">
+                <div class="account-menu-heading"><strong>@Name</strong><span>@Role</span></div>
+                <button type="button" class="account-menu-action" @onclick="OpenProfileAsync"><WorkspaceIcon Name="Profile" />@UiMessages.Get("ProfileTitle")</button>
+                <button type="button" class="account-menu-action" disabled="@Busy" @onclick="SignOutAsync"><WorkspaceIcon Name="Exit" />@UiMessages.Get("SignOut")</button>
+            </div>
+        }
+    </div>
+    <div class="account-menu-anchor">
+        <button class="account-settings-toggle" type="button" aria-label="@WorkspaceMessages.Get("SettingsMenu")" aria-expanded="@(settingsOpen ? "true" : "false")" aria-controls="workspace-settings-menu" @ref="settingsToggle" @onclick="ToggleSettings"><WorkspaceIcon Name="More" /></button>
+        @if (settingsOpen)
+        {
+            <div class="account-popover" id="workspace-settings-menu">
+                <h2>@WorkspaceMessages.Get("Settings")</h2>
+                <AppearanceControls Expanded />
+                <a class="account-menu-action" href="../"><WorkspaceIcon Name="External" />@UiMessages.Get("PublicBack")</a>
+            </div>
+        }
+    </div>
+</div>
+@code {
+    [Parameter] public string Name { get; set; } = "";
+    [Parameter] public string Role { get; set; } = "";
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback ProfileRequested { get; set; }
+    [Parameter] public EventCallback SignOut { get; set; }
+    private bool profileOpen, settingsOpen;
+    private ElementReference profileToggle, settingsToggle;
+    private string Initial => Name.Trim().FirstOrDefault().ToString().ToUpperInvariant();
+    private void Close() { profileOpen = false; settingsOpen = false; }
+    private void ToggleProfile() { profileOpen = !profileOpen; settingsOpen = false; }
+    private void ToggleSettings() { settingsOpen = !settingsOpen; profileOpen = false; }
+    private async Task OpenProfileAsync() { Close(); await ProfileRequested.InvokeAsync(); }
+    private async Task SignOutAsync() { if (Busy) return; Close(); await SignOut.InvokeAsync(); }
+    private async Task HandleKeyAsync(KeyboardEventArgs args)
+    {
+        if (args.Key != "Escape") return;
+        var wasProfile = profileOpen; var wasSettings = settingsOpen;
+        Close();
+        if (wasProfile) await profileToggle.FocusAsync();
+        else if (wasSettings) await settingsToggle.FocusAsync();
+    }
+}

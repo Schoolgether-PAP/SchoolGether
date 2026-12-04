@@ -61,3 +61,6 @@ A versão 2, Presença, substitui a página inicial anterior. Marketing/index.ht
 
 ## Páginas públicas após revisão — 04/12/2026
 A demonstração aprovada usa public-pages.css sobre o sistema da versão 2 em Home, Sobre nós, Contacto e Privacidade. Cabeçalho sem pesquisa e sem Serviços; Entrar é botão com texto em todos os tamanhos. CTAs de ação usam fundos contrastantes, planos têm superfície uniforme e o título de escolas no escuro é claro. O formulário de contacto prepara e-mail e informa que o envio é confirmado no programa de correio. Mantém-se a natureza conceptual das marcas na privacidade.
+
+## Topo integrado dos espaços de trabalho — 04/12/2026
+A proposta docente aprovada passa aos quatro perfis. workspace-chrome.css aplica o topo na cor do conteúdo, sem faixa roxa, com nome/papel no perfil à direita e três pontos para as definições de aspeto. Não apresentar botão para recolher o rail; conservar rótulos, contexto e favoritos mesmo com uma preferência antiga recolhida. Os menus móveis mantêm nomes e os conteúdos adaptam-se à função. WorkspaceAccountMenu usa as ações reais do espaço de trabalho; não copiar o comportamento simulado do protótipo.
