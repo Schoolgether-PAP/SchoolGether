@@ -22,3 +22,11 @@ Pré-visualização docente em http://127.0.0.1:63442/ aprovada. O utilizador pe
 
 ## Publicação
 Em preparação após CI. Publicar pacote novo com API HTTPS real e sem o servidor/configuração QA; esta etapa recompila a app, ao contrário das alterações institucionais anteriores. Sem migrações, sem publicação de API, sem merge automático.
+
+## Resultado final
+- Código 2d40824abad0b4e840dd8b7298dfd5ab1d230878 no ramo feature/workspace-header-approved; PR https://github.com/Schoolgether-PAP/SchoolGether/pull/27 aberto, sem merge.
+- CI 47347964050 aprovado. Pacote de produção novo em release/site, sem o modo Development nem o servidor/contas QA.
+- Publicado em gh-pages ee5490bb37350450c6868a1669cbd2c04b235343; Pages 47348350827 aprovado.
+- Verificação pública em 04/12 às 14:11 UTC: manifesto correto, site inicial/planos/fundo/adesão preservados, CSS novo disponível, configuração API HTTPS real, health e ready 200.
+- Aplicação publicada abriu o login no navegador sem erro. Os quatro painéis autenticados foram verificados no ambiente local controlado; não foi iniciada sessão de produção para o teste.
+- Ligação: https://schoolgether-pap.github.io/SchoolGether/app/?view=entrar&v=20261204-panel.

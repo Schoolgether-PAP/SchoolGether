@@ -2,7 +2,7 @@
 
 ## Painéis com topo integrado — 04/12
 
-- Aprovada a proposta docente, sem recolher menu e com nomes visíveis. Visual aplicado a professor/aluno/instituição/plataforma, com menus reais de perfil/saída/tema. Web Release e 20 testes aprovados; quatro perfis e mobile verificados com API local controlada. Revisão sem pendências após corrigir favoritos com preferência recolhida. CI/publicação em preparação; ver registos/2026-12-04-paineis-topo-integrado-codex.md.
+- Aprovada a proposta docente, sem recolher menu e com nomes visíveis. Visual aplicado a professor/aluno/instituição/plataforma, com menus reais de perfil/saída/tema. Web Release e 20 testes aprovados; quatro perfis e mobile verificados com API local controlada. Revisão sem pendências após corrigir favoritos com preferência recolhida. Código 2d40824, CI 47347964050 e revisão aprovados. Publicado em gh-pages ee5490b; Pages 47348350827 aprovado. Recursos/login públicos e API health/ready 200 verificados. PR #27 aberto sem merge; ver registos/2026-12-04-paineis-topo-integrado-codex.md.
 
 ## Notas públicas aprovadas e páginas consistentes — 04/12
 
