@@ -2,7 +2,7 @@
 
 ## Notas públicas aprovadas e páginas consistentes — 04/12
 
-- Demonstração local aprovada para GitHub. CTAs destacados, entrar explícito, cabeçalho sem pesquisa e sem Serviços, planos uniformes e contraste corrigido. Empresa/Contacto/Privacidade usam a identidade da versão 2. Web Release e 18 vistas locais aprovados; revisão e publicação em preparação. Registo: registos/2026-12-04-notas-publicas-codex.md.
+- Demonstração local aprovada para GitHub. CTAs destacados, entrar explícito, cabeçalho sem pesquisa e sem Serviços, planos uniformes e contraste corrigido. Empresa/Contacto/Privacidade usam a identidade da versão 2. Web Release e 18 vistas locais/online aprovados. Revisão concluída; código 9bec22c e CI 47341676215 aprovados. Publicado em gh-pages f58fe5d; Pages 47342134554 aprovado. PR #26 sem merge. Registo: registos/2026-12-04-notas-publicas-codex.md.
 
 ## Publicação da versão 2 como página inicial — 04/12
 

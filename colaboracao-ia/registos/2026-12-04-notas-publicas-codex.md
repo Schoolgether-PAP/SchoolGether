@@ -18,3 +18,12 @@ Revisão independente e publicação em preparação. Evidência local: C:/PAP/a
 
 Revisão independente: atualizada a privacidade para retirar a descrição da pesquisa removida, mantendo a informação sobre preferências de tema. Nenhuma regressão de lógica ou caminhos identificada na revisão estática.
 
+
+## Publicação concluída
+- Código: 9bec22cf0feee85f3d7089f6eab770aaf0e4a596 no ramo feature/homepage-three-models. CI 47341676215 aprovado.
+- gh-pages: f58fe5d2efe84ebee2128f1ac7344ff31c6e9f27. Pages 47342134554 aprovado.
+- Chromium público: 18 vistas aprovadas, sem erros; ausência de Serviços/pesquisa, Entrar visível, planos uniformes, menu móvel e preparação de e-mail confirmados.
+- Verificador público confirmou manifesto, homepage, planos, fundo, adesão e health 200; readiness devolveu 503 transitório na primeira consulta e 200 na confirmação seguinte. Não foram efetuadas alterações na API.
+- App conservada em cbae5881ec5fabda1d2490642ba99dfb36a1ce15. PR #26 atualizado, sem merge.
+- Site: https://schoolgether-pap.github.io/SchoolGether/?v=20261204-notes.
+
