@@ -1,4 +1,9 @@
-# Estado de colaboração — 03/12/2026
+# Estado de colaboração — 04/12/2026
+
+## Publicação da versão 2 como página inicial — 04/12
+
+- O utilizador pediu subir a versão 2 aprovada. Marketing/index.html passa a usar Presença, sem comparação nem título de protótipo. Privacidade pública e caminhos de recursos/search/contactos/login ajustados; âncoras antigas preservadas.
+- Fonte partilhada com os modelos; apenas site público será publicado, mantendo a app existente com appSourceCommit separado no manifesto. Web Release e seis vistas/fluxos locais aprovados. Revisão, CI e publicação em curso. Registo: registos/2026-12-04-publicacao-homepage-v2-codex.md.
 
 ## Cor dos recursos do modelo 2 — 03/12
 
