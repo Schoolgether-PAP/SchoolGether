@@ -1,4 +1,5 @@
 /* Approved shared workspace chrome. Business screens keep their own layout and permissions. */
+#app .teams-workspace .academic-year-select {width:200px;max-width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);font:inherit;font-weight:600;line-height:1.4}
 #app .teams-workspace {grid-template-rows:72px minmax(0,1fr)}
 #app .teams-workspace :is(.platform-topbar,.institution-header,.member-header),
 html[data-theme=dark] #app .teams-workspace :is(.platform-topbar,.institution-header,.member-header) {

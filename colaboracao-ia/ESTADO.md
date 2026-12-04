@@ -1,5 +1,9 @@
 # Estado de colaboração — 04/12/2026
 
+## Anos letivos e próximo âmbito — 04/12
+
+- Seletores de ano implementados em Turmas/Materiais/Planificações; 27 testes e revisão aprovados, duas consultas locais verificadas. Contas/Chat/Tarefas aguardam decisões do utilizador: sessões simultâneas ou nova autenticação; funcionalidades completas ou demonstração. Sem nova publicação da app. Registo: registos/2026-12-04-filtros-anos-contas-chat-tarefas-codex.md.
+
 ## Painéis com topo integrado — 04/12
 
 - Aprovada a proposta docente, sem recolher menu e com nomes visíveis. Visual aplicado a professor/aluno/instituição/plataforma, com menus reais de perfil/saída/tema. Web Release e 20 testes aprovados; quatro perfis e mobile verificados com API local controlada. Revisão sem pendências após corrigir favoritos com preferência recolhida. Código 2d40824, CI 47347964050 e revisão aprovados. Publicado em gh-pages ee5490b; Pages 47348350827 aprovado. Recursos/login públicos e API health/ready 200 verificados. PR #27 aberto sem merge; ver registos/2026-12-04-paineis-topo-integrado-codex.md.

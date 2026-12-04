@@ -11,7 +11,7 @@
  <h1 id="plans-title">@T("Title")</h1>
  @if (!Allowed) { <p>@T("Denied")</p> }
  else {
- <div class="plans-toolbar"><label>@T("Year") <input @bind="year" @bind:event="oninput" maxlength="9" disabled="@(busy || editing)" /></label><button type="button" @onclick="Search" disabled="@(busy || editing)">@T("Load")</button></div>
+ <div class="plans-toolbar"><label>@T("Year") <AcademicYearSelect @bind-Value="year" Disabled="@(busy || editing)" /></label><button type="button" @onclick="Search" disabled="@(busy || editing)">@T("Load")</button></div>
  @if (error is not null) { <p role="alert">@error</p> }
  @if (rows.Count == 0) { <p>@T("Empty")</p> }
  <ul class="plan-list">@foreach (var plan in rows) { <li @key="plan.Id"><strong>@plan.Title</strong> · @plan.Date.ToString("dd/MM/yyyy") <button type="button" @onclick="() => Edit(plan)" disabled="@(busy || editing || year != loadedYear)">@T("Edit")</button> <button type="button" @onclick="() => Archive(plan)" disabled="@(busy || editing || year != loadedYear)">@T("Archive")</button></li> }</ul>
