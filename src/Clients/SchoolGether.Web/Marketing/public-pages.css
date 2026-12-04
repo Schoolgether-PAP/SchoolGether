@@ -1,0 +1,71 @@
+/* Shared visual language for the public pages. */
+.homepage .button { border-radius:999px; min-height:48px; padding:13px 24px; font-size:1rem; font-weight:700; }
+.homepage .header-row { gap:28px; }
+.homepage .header-tools { gap:12px; }
+.homepage .login-link { display:inline-flex; width:auto; height:auto; white-space:nowrap; }
+.homepage .login-link:hover { background:#3e264e; }
+.homepage #main-nav a[aria-current=page] { color:var(--purple); text-decoration:underline; text-underline-offset:8px; }
+.homepage .hero .product-action { color:#30243a; background:#fff; border:1px solid #fff; padding:12px 20px; font-size:1rem; }
+.homepage .product-action img { width:32px; height:32px; }
+.homepage .product-action:hover { background:#d9c7eb; border-color:#d9c7eb; }
+.homepage .resources .section-heading { align-items:center; }
+.homepage .resources .section-heading>div { justify-self:end; }
+.homepage .hero .button.secondary { background:#503465; border-color:#d9c7eb; color:#fff; }
+.homepage .hero .button.secondary:hover { background:#69477e; }
+.homepage .plan { background:var(--paper); }
+.homepage .partners h2 { color:var(--purple); }
+html[data-theme=dark] .homepage .partners h2 { color:#f2edf6; }
+html[data-theme=dark] .homepage #main-nav a[aria-current=page] { color:#d9c7eb; }
+html[data-theme=dark] .homepage .login-link:hover { background:#bedaaa; }
+.homepage .faq-section .button.secondary { background:#aace91; color:#30243a; border-color:#aace91; }
+.homepage .faq-section .button.secondary:hover { background:#bedaaa; }
+html[data-theme=dark] .homepage .faq-section .button.secondary { background:#aace91; color:#30243a; border-color:#aace91; }
+.homepage a.button:focus-visible { outline:3px solid #9475b5; outline-offset:5px; }
+.inner-page h1 { font-size:clamp(2.6rem,4.7vw,5rem); color:var(--purple); }
+.inner-page h2 { color:var(--purple); }
+.inner-page p { color:var(--muted); font-size:1.0625rem; max-width:65ch; }
+.back-link { display:inline-flex; align-items:center; min-height:44px; margin-bottom:22px; text-decoration:underline; text-underline-offset:5px; font-size:.9375rem; font-weight:650; }
+.company-page-intro { background:var(--soft); }
+.company-page-grid { display:grid; grid-template-columns:1.3fr .7fr; align-items:center; gap:9%; }
+.company-page-grid p { margin-top:28px; max-width:54ch; font-size:1.1875rem; }
+.company-page-grid>img { width:min(100%,290px); height:auto; justify-self:center; }
+.about-layout,.purpose-layout { display:grid; grid-template-columns:1fr 1fr; gap:10%; }
+.about-copy p+p,.purpose-layout p+p { margin-top:20px; }
+.company-principles { display:grid; grid-template-columns:repeat(3,1fr); gap:48px; margin-top:64px; }
+.company-principles>div { border-top:1px solid var(--line); padding-top:24px; }
+.company-principles h3 { margin-bottom:14px; }
+.company-purpose { background:#fffcf7; }
+.purpose-layout .button { margin-top:28px; }
+.contact-page { background:#fffcf7; }
+.contact-layout { display:grid; grid-template-columns:1fr 1fr; gap:9%; align-items:start; }
+.contact-intro>p { margin:28px 0; }
+.contact-details { margin-top:48px; }
+.contact-details h2 { font-size:1.125rem; margin:28px 0 12px; letter-spacing:-.02em; }
+.contact-details>a { text-decoration:underline; text-underline-offset:5px; overflow-wrap:anywhere; }
+.contact-details address { color:var(--muted); font-style:normal; line-height:1.8; }
+.contact-form-panel { background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:clamp(24px,3vw,48px); }
+.contact-form-panel>h2 { font-size:clamp(1.6rem,2.1vw,2.2rem); }
+.contact-form-panel>p { margin:14px 0 28px; }
+#contact-form { display:grid; gap:22px; }
+#contact-form label { display:grid; gap:9px; font-size:.9375rem; font-weight:650; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+#contact-form input,#contact-form textarea { width:100%; min-width:0; border:1px solid var(--line); border-radius:8px; background:var(--paper); color:var(--ink); font:inherit; font-weight:400; padding:13px 14px; line-height:1.5; }
+#contact-form textarea { resize:vertical; }
+#contact-form .button { justify-self:start; }
+#contact-form .form-help { font-size:.875rem; line-height:1.6; }
+#contact-status:empty { display:none; }
+html[data-theme=dark] .inner-page :is(h1,h2) { color:#e2cdef; }
+html[data-theme=dark] .inner-page :is(.company-purpose,.contact-page) { background:#25202c; }
+.inner-page .site-footer p { color:#e6d9f0; }
+.inner-page .site-footer h2 { color:#fff; }
+@media(max-width:1000px) { .homepage .header-row{gap:16px} .homepage #main-nav {gap:20px} }
+@media(max-width:700px) {
+ .homepage .header-row {gap:8px;} .homepage .header-tools {gap:4px;} .homepage .login-link {padding:10px 14px; min-height:44px; font-size:.875rem;} .homepage .login-link .icon {display:none;}
+ .homepage .resources .section-heading>div {justify-self:start;}
+ .company-page-grid,.about-layout,.purpose-layout,.contact-layout {grid-template-columns:1fr; gap:32px;}
+ .company-page-grid>img {width:160px; justify-self:start;}
+ .company-principles {grid-template-columns:1fr; gap:24px; margin-top:36px;}
+ .form-row {grid-template-columns:1fr; gap:22px;}
+ .contact-form-panel {padding:24px;}
+ .contact-intro h1 br {display:none;}
+}

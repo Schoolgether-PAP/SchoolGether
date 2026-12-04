@@ -55,3 +55,9 @@ Comparar os quatro perfis em claro/escuro e a 390px. Verificar os menus abertos/
 ### Consistência pública — 02/12/2026
 - Navegação principal uniforme (1rem); títulos de secção partilham a mesma variável, incluindo Serviços adicionais e produto no telemóvel. Títulos dos cartões usam 1,15rem e ligações das funcionalidades 1rem.
 - O modo escuro acompanha os grupos do claro: secções brancas passam a base #19171d; secções lilás a #292331; abertura a #352940. Fundos pertencem à secção inteira; workflow e FAQ internos transparentes.
+
+## Página inicial aprovada — 04/12/2026
+A versão 2, Presença, substitui a página inicial anterior. Marketing/index.html apresenta abertura fotográfica, recursos em #FFFCF7 no claro, carrossel automático sem controlos por pedido explícito, planos e FAQ. Remove-se a barra de comparação da versão pública. A folha e o script partilhados permanecem em Marketing/modelos; não editar o exemplar do modelo para tentar alterar automaticamente a página principal: são duas entradas HTML distintas. Preservar tema escuro, ligações dedicadas à empresa/contactos, rotas de adesão e compatibilidade das âncoras antigas. Privacidade pública está em Marketing/privacidade.html. As restrições anteriores de conservar o antigo layout público são substituídas por esta aprovação.
+
+## Páginas públicas após revisão — 04/12/2026
+A demonstração aprovada usa public-pages.css sobre o sistema da versão 2 em Home, Sobre nós, Contacto e Privacidade. Cabeçalho sem pesquisa e sem Serviços; Entrar é botão com texto em todos os tamanhos. CTAs de ação usam fundos contrastantes, planos têm superfície uniforme e o título de escolas no escuro é claro. O formulário de contacto prepara e-mail e informa que o envio é confirmado no programa de correio. Mantém-se a natureza conceptual das marcas na privacidade.

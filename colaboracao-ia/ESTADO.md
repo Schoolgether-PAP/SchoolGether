@@ -1,4 +1,33 @@
-# Estado de colaboração — 02/12/2026
+# Estado de colaboração — 04/12/2026
+
+## Notas públicas aprovadas e páginas consistentes — 04/12
+
+- Demonstração local aprovada para GitHub. CTAs destacados, entrar explícito, cabeçalho sem pesquisa e sem Serviços, planos uniformes e contraste corrigido. Empresa/Contacto/Privacidade usam a identidade da versão 2. Web Release e 18 vistas locais/online aprovados. Revisão concluída; código 9bec22c e CI 47341676215 aprovados. Publicado em gh-pages f58fe5d; Pages 47342134554 aprovado. PR #26 sem merge. Registo: registos/2026-12-04-notas-publicas-codex.md.
+
+## Publicação da versão 2 como página inicial — 04/12
+
+- O utilizador pediu subir a versão 2 aprovada. Marketing/index.html passa a usar Presença, sem comparação nem título de protótipo. Privacidade pública e caminhos de recursos/search/contactos/login ajustados; âncoras antigas preservadas.
+- Fonte partilhada com os modelos; apenas site público será publicado, mantendo a app existente com appSourceCommit separado no manifesto. Web Release e seis vistas/fluxos locais aprovados. Revisão concluída e CI 47315466181 aprovado. Código 404c22b publicado em gh-pages bd8601c; Pages 47315915127 aprovado. Seis vistas e fluxos online aprovados; API health/ready 200. PR #26 pronto para revisão, sem merge. Registo: registos/2026-12-04-publicacao-homepage-v2-codex.md.
+
+## Cor dos recursos do modelo 2 — 03/12
+
+- A pedido do utilizador, secção e folha interna de recursos usam #FFFCF7 no tema claro; tema escuro preservado. Quatro vistas Chromium aprovadas e Web Release aprovado. Código 247ab85 e CI 47106977045 aprovados, revisão sem achados. Publicado em gh-pages 5106ed5, Pages 47107425709 aprovado. Quatro vistas online confirmaram a cor exata. PR #26 sem merge. Registo: registos/2026-12-03-cor-recursos-modelo-2-codex.md.
+
+## Carrossel automático sem controlos — 03/12
+
+- Pedido posterior explícito: modelo 2 inicia automaticamente e não tem botão de reprodução/pausa, incluindo em sistema com movimento reduzido. Modelos 1/3 conservam comportamento anterior.
+- Oito combinações Chromium aprovadas com deslocamento real medido; Web Release aprovado. Código c950873, revisão sem achados e CI 47103672780 aprovado. Publicado em gh-pages 333c2e1, Pages 47104170859 aprovado. Oito combinações verificadas no site público, com reprodução automática real sem controlos. PR #26 sem merge. Registo: registos/2026-12-03-autoplay-modelo-2-codex.md.
+
+## Ajustes da opção escolhida — 03/12
+
+- O utilizador escolheu a opção 2 e pediu faixa automática flutuante, enquadramento da cabeça e botões arredondados. Ajustados os recursos do modelo 2; controlo de reprodução em movimento reduzido corrigido em todos os modelos.
+- Dez vistas Chromium e movimento/pausa reais verificados; Web Release aprovado. Revisão concluída com correções de pausa/foco verificadas. Código final 642d91d e CI 47100307422 aprovados; publicado em gh-pages 4385ffa, Pages 47100851908 aprovado. Dez vistas/movimento real verificados no site público. PR #26 sem merge. Registo: registos/2026-12-03-ajustes-modelo-2-codex.md.
+
+## Três propostas de página inicial — 03/12
+
+- Em feature/homepage-three-models, pasta Marketing/modelos: Ligação, Presença e Horizonte, galeria, pesquisa, carrossel, planos, FAQ e rodapé. Propostas para escolha do utilizador; a página inicial ativa continua a anterior.
+- Recursos da marca reutilizados, fotografia de parceria gerada e ícones Lucide locais com licença. Escolas com nomes/símbolos conceptuais autorizados e identificados; sem depoimentos fabricados.
+- 24 vistas Chromium e interações verificadas; Web Release aprovado, zero avisos/erros. Revisão independente concluída e correção tablet aplicada. Código 83ca1d4 e PR #26 em rascunho, sem merge. CI 47096970685 aprovado; modelos publicados em gh-pages faf8de1, Pages 47097465457 aprovado. Galeria /SchoolGether/modelos/ e 24 vistas online/interações verificadas. Manifesto principal mantém cbae588. Aguardar escolha do modelo. Registo: registos/2026-12-03-tres-modelos-inicial-codex.md.
 
 ## Hierarquia e fundos das secções — 02/12
 
