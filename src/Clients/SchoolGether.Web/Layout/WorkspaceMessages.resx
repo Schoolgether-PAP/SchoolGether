@@ -8,4 +8,8 @@
   <data name="ActivityHelp"><value>O centro de notificações da comunidade escolar ainda não está disponível. Consulte o calendário e os materiais para acompanhar a informação já publicada.</value></data>
   <data name="PostsHelp"><value>As publicações e as conversas da turma ainda não estão disponíveis. Os materiais publicados podem ser consultados na área de Materiais.</value></data>
   <data name="OpenActivity"><value>Abrir atividade e notificações</value></data>
+  <data name="Settings"><value>Definições</value></data>
+  <data name="CloseMenu"><value>Fechar menu</value></data>
+  <data name="AccountMenu"><value>Abrir menu da conta</value></data>
+  <data name="SettingsMenu"><value>Definições do painel</value></data>
 </root>

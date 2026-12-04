@@ -1,0 +1,75 @@
+/* Approved shared workspace chrome. Business screens keep their own layout and permissions. */
+#app .teams-workspace {grid-template-rows:72px minmax(0,1fr)}
+#app .teams-workspace :is(.platform-topbar,.institution-header,.member-header),
+html[data-theme=dark] #app .teams-workspace :is(.platform-topbar,.institution-header,.member-header) {
+    background:var(--surface-soft);color:var(--text);border:0;min-height:72px;padding:12px 26px;gap:18px;flex-wrap:nowrap;
+}
+#app .teams-workspace .workspace-brand {color:var(--text);width:auto;min-width:160px;flex:0 0 auto;gap:12px}
+#app .teams-workspace .workspace-brand strong {color:var(--text);font-size:1rem}
+#app .teams-workspace .workspace-brand img {width:34px;height:34px;flex-basis:34px;border-radius:50%;background:transparent}
+#app .teams-workspace :is(.platform-sidebar,.institution-sidebar,.member-sidebar) {top:72px;height:calc(100dvh - 72px);padding-top:12px}
+#app .teams-workspace :is(.platform-main,.platform-workspace,.institution-content,.member-content) {min-height:calc(100dvh - 72px)}
+#app .teams-workspace .member-content {padding:24px 36px 48px}
+#app .teams-workspace.member-shell {grid-template-columns:104px minmax(0,1fr)}
+#app .teams-workspace .member-sidebar nav {border:0;padding:0;gap:4px}
+#app .teams-workspace .member-sidebar nav button {min-height:57px;font-size:.6875rem;padding:9px 3px;border-radius:8px;line-height:1.3}
+#app .teams-workspace .member-sidebar nav button[aria-current=page] {box-shadow:none}
+html[data-sidebar=collapsed] #app :is(.workspace-context,.workspace-saved,.sidebar-institution) {display:block}
+html[data-sidebar=collapsed] #app .platform-dialog .workspace-return {font-size:.875rem;justify-content:flex-start}
+html[data-sidebar=collapsed] #app .teams-workspace :is(.platform-sidebar,.institution-sidebar,.member-sidebar) nav button span {position:static;clip-path:none;overflow:visible;white-space:normal;width:auto;height:auto;margin:0;padding:0}
+/* A saved collapsed preference from other workspaces must not hide these labels. */
+@media(min-width:901px) {
+    html[data-sidebar=collapsed] #app .teams-workspace {grid-template-columns:176px minmax(0,1fr)}
+    html[data-sidebar=collapsed] #app .teams-workspace.member-shell {grid-template-columns:104px minmax(0,1fr)}
+    html[data-sidebar=collapsed] #app .teams-workspace :is(.platform-sidebar,.institution-sidebar) nav button {flex-direction:row;text-align:left;justify-content:flex-start;gap:10px;padding:10px;font-size:.78rem;min-height:47px}
+    html[data-sidebar=collapsed] #app .teams-workspace .member-sidebar nav button {min-height:57px;font-size:.6875rem;padding:9px 3px}
+    html[data-sidebar=collapsed] #app .teams-workspace :is(.platform-sidebar,.institution-sidebar,.member-sidebar) nav button span {position:static;clip-path:none;overflow:visible;white-space:normal;width:auto;height:auto;margin:0;padding:0}
+}
+#app .teams-workspace .area-search {margin-left:auto}
+#app .teams-workspace .area-search input {background:var(--surface);color:var(--text);border-color:var(--border)}
+#app .teams-workspace .area-search :is(input::placeholder,.workspace-icon) {color:var(--text-secondary)}
+#app .teams-workspace .account-actions {display:flex;align-items:center;gap:14px;margin-left:auto;position:relative;flex-shrink:0}
+#app .teams-workspace .account-menu-anchor {position:relative;z-index:2}
+#app .teams-workspace .account-menu-dismiss {position:fixed;inset:0;width:100%;height:100%;border:0;border-radius:0;padding:0;background:transparent;z-index:1;cursor:default}
+#app .teams-workspace :is(.account-profile-toggle,.account-settings-toggle) {display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:transparent;color:var(--text);border:0;box-shadow:none;border-radius:8px;padding:4px 8px;gap:10px}
+#app .teams-workspace :is(.account-profile-toggle,.account-settings-toggle):hover:enabled {background:var(--active);box-shadow:none;transform:none}
+#app .teams-workspace .account-settings-toggle {width:40px;padding:8px;color:var(--text-secondary)}
+#app .teams-workspace .account-profile-toggle>.workspace-icon {width:14px;height:14px;color:var(--text-secondary)}
+#app .teams-workspace .account-avatar {width:34px;height:34px;min-width:34px;display:grid;place-items:center;flex-shrink:0;background:#d9c7eb;color:#503465;border-radius:50%;font-size:.8125rem;font-weight:700}
+html[data-theme=dark] #app .teams-workspace .account-avatar {background:#d9c7eb;color:#503465}
+#app .teams-workspace .account-profile-label {display:grid;gap:3px;text-align:left;min-width:0;max-width:180px}
+#app .teams-workspace .account-profile-label strong {font-size:.8125rem;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4;color:var(--text)}
+#app .teams-workspace .account-profile-label small {font-size:.75rem;line-height:1.4;color:var(--text-secondary)}
+#app .teams-workspace .account-popover {position:absolute;right:0;top:calc(100% + 10px);width:268px;max-height:calc(100dvh - 100px);overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 32px #00000026;padding:12px;z-index:3;color:var(--text)}
+#app .teams-workspace .account-popover h2 {font-size:.9375rem;color:var(--text);margin:6px 10px 20px;letter-spacing:normal}
+#app .teams-workspace .account-menu-heading {display:grid;gap:5px;padding:10px 10px 18px;font-size:.875rem;overflow-wrap:anywhere}
+#app .teams-workspace .account-menu-heading span {font-size:.75rem;color:var(--text-secondary)}
+#app .teams-workspace .account-menu-action {display:flex;align-items:center;width:100%;min-height:44px;padding:10px;gap:12px;text-align:left;background:transparent;color:var(--text);border:0;border-radius:6px;font-size:.8125rem;line-height:1.4;box-shadow:none}
+#app .teams-workspace .account-menu-action:hover:enabled,#app .teams-workspace a.account-menu-action:hover {background:var(--active);box-shadow:none;transform:none}
+#app .teams-workspace .account-menu-action .workspace-icon {width:18px;height:18px;color:var(--text-secondary)}
+#app .teams-workspace .account-popover .appearance-controls {margin:0;display:block}
+#app .teams-workspace .appearance-options {border:0;margin:0 8px 14px;padding:0}
+#app .teams-workspace .appearance-options legend {font-size:.75rem;font-weight:500;color:var(--text-secondary);padding:0 0 10px}
+#app .teams-workspace .appearance-options label {display:flex;align-items:center;gap:10px;min-height:40px;font-size:.875rem;font-weight:500;color:var(--text);cursor:pointer;margin:0}
+#app .teams-workspace .appearance-options input {width:16px;height:16px;min-height:0;margin:0;accent-color:#9475b5}
+#app .teams-workspace :is(.member-menu-toggle,.menu-toggle,.mobile-menu) {background:transparent;color:var(--text);border-color:var(--border)}
+@media(max-width:900px) {
+    #app .teams-workspace :is(.platform-topbar,.institution-header,.member-header) {min-height:64px;padding:10px 16px;gap:10px;flex-wrap:wrap}
+    #app .teams-workspace .account-actions {margin-left:auto;order:1}
+    #app .teams-workspace :is(.member-menu-toggle,.menu-toggle,.mobile-menu) {order:2}
+    #app .teams-workspace .platform-topbar>.area-search {order:3;width:100%;margin:0}
+    #app .teams-workspace .account-popover {position:fixed;right:16px;top:64px;max-height:calc(100dvh - 84px)}
+    #app .teams-workspace .account-profile-label,#app .teams-workspace .account-profile-toggle>.workspace-icon {display:none}
+    #app .teams-workspace .workspace-brand {min-width:0!important;flex:1 1 auto!important;flex-basis:auto!important}
+    #app .teams-workspace .workspace-brand strong {font-size:.875rem}
+    #app .teams-workspace .workspace-brand img {width:30px;height:30px;flex-basis:30px}
+    #app .teams-workspace .account-profile-toggle {padding:4px}
+    #app .teams-workspace .account-actions {gap:4px}
+    #app .teams-workspace :is(.institution-sidebar,.member-sidebar).menu-open {height:auto;max-height:60dvh}
+}
+@media(max-width:520px) {
+    #app .teams-workspace :is(.platform-topbar,.institution-header,.member-header) {gap:6px;padding:10px 12px}
+    #app .teams-workspace .workspace-brand {gap:7px}
+    #app .teams-workspace .account-settings-toggle {width:34px;padding:6px}
+    #app .teams-workspace .account-profile-toggle {padding:2px}
+}

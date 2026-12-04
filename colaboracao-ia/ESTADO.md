@@ -1,5 +1,9 @@
 # Estado de colaboração — 04/12/2026
 
+## Painéis com topo integrado — 04/12
+
+- Aprovada a proposta docente, sem recolher menu e com nomes visíveis. Visual aplicado a professor/aluno/instituição/plataforma, com menus reais de perfil/saída/tema. Web Release e 20 testes aprovados; quatro perfis e mobile verificados com API local controlada. Revisão sem pendências após corrigir favoritos com preferência recolhida. CI/publicação em preparação; ver registos/2026-12-04-paineis-topo-integrado-codex.md.
+
 ## Notas públicas aprovadas e páginas consistentes — 04/12
 
 - Demonstração local aprovada para GitHub. CTAs destacados, entrar explícito, cabeçalho sem pesquisa e sem Serviços, planos uniformes e contraste corrigido. Empresa/Contacto/Privacidade usam a identidade da versão 2. Web Release e 18 vistas locais/online aprovados. Revisão concluída; código 9bec22c e CI 47341676215 aprovados. Publicado em gh-pages f58fe5d; Pages 47342134554 aprovado. PR #26 sem merge. Registo: registos/2026-12-04-notas-publicas-codex.md.
