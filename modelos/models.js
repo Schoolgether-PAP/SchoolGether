@@ -1,6 +1,9 @@
 'use strict';
 const $ = selector => document.querySelector(selector);
-const icon = name => `<svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#i-${name}"/></svg>`;
+// Resolve shared assets and page links from this script, on both public routes.
+const scriptUrl = new URL(document.currentScript.src);
+const iconSprite = new URL('assets/lucide.svg', scriptUrl).href;
+const icon = name => `<svg class="icon" aria-hidden="true"><use href="${iconSprite}#i-${name}"/></svg>`;
 const menu = $('.menu-button'), nav = $('#main-nav');
 function closeMenu() {
   if (!menu || !nav) return;
@@ -89,7 +92,8 @@ $('.site-search')?.addEventListener('submit', event => {
   list.replaceChildren();
   matches.forEach(([title, description, href]) => {
     const li = document.createElement('li'), a = document.createElement('a'), strong = document.createElement('strong'), span = document.createElement('span');
-    strong.textContent = title; span.textContent = description; a.href = href;
+    strong.textContent = title; span.textContent = description;
+    a.href = href.startsWith('#') ? href : new URL(href, scriptUrl).href;
     a.append(strong,span); li.append(a); list.append(li);
     a.addEventListener('click', () => { results.hidden = true; });
   });
