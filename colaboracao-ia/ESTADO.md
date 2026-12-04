@@ -3,7 +3,7 @@
 ## Publicação da versão 2 como página inicial — 04/12
 
 - O utilizador pediu subir a versão 2 aprovada. Marketing/index.html passa a usar Presença, sem comparação nem título de protótipo. Privacidade pública e caminhos de recursos/search/contactos/login ajustados; âncoras antigas preservadas.
-- Fonte partilhada com os modelos; apenas site público será publicado, mantendo a app existente com appSourceCommit separado no manifesto. Web Release e seis vistas/fluxos locais aprovados. Revisão, CI e publicação em curso. Registo: registos/2026-12-04-publicacao-homepage-v2-codex.md.
+- Fonte partilhada com os modelos; apenas site público será publicado, mantendo a app existente com appSourceCommit separado no manifesto. Web Release e seis vistas/fluxos locais aprovados. Revisão concluída e CI 47315466181 aprovado. Código 404c22b publicado em gh-pages bd8601c; Pages 47315915127 aprovado. Seis vistas e fluxos online aprovados; API health/ready 200. PR #26 pronto para revisão, sem merge. Registo: registos/2026-12-04-publicacao-homepage-v2-codex.md.
 
 ## Cor dos recursos do modelo 2 — 03/12
 

@@ -24,3 +24,13 @@ Revisão, CI e publicação em preparação. Publicar apenas os ficheiros instit
 ## Revisão independente
 Revisão sem outras regressões de caminhos, ligações ou scripts. Identificada e corrigida a contagem de planos no verificador: aceita espaços finais nas classes. Confirmadas três correspondências e sintaxe PowerShell válida.
 
+
+## Resultado final
+- Código enviado: 404c22be6b90265c5f949ed3f38123c7f0dd4183, ramo feature/homepage-three-models.
+- CI aprovado: https://github.com/Schoolgether-PAP/SchoolGether/actions/runs/47315466181.
+- Publicação estática: gh-pages bd8601c364a97529eb6b9ca74539febc78777084; Pages aprovado: https://github.com/Schoolgether-PAP/SchoolGether/actions/runs/47315915127.
+- Verificação pública em 04/12 às 10:27 UTC: homepage Model2, três planos, #FFFCF7, sem aviso antigo; recursos da adesão preservados; health/ready 200.
+- Chromium no endereço público: seis vistas (390/1440/3840, claro/escuro), sem erros; pesquisa, ícones, FAQ, privacidade, âncoras e redirecionamento de login aprovados.
+- App conservada em cbae5881ec5fabda1d2490642ba99dfb36a1ce15, identificada por appSourceCommit. API e base de dados sem alterações.
+- PR #26 atualizado e pronto para revisão, sem merge. Página inicial pública: https://schoolgether-pap.github.io/SchoolGether/?v=20261204-v2.
+
