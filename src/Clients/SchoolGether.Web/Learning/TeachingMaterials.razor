@@ -5,6 +5,7 @@
 @inject LearningContextsApiClient ContextsApi
 @inject IdentitySession Session
 @inject PendingLearningCreation<CreateLearningMaterialRequest> Creation
+@inject SchoolGether.Web.Identity.AccountChangeGuard AccountGuard
 @implements IDisposable
 <NavigationLock ConfirmExternalNavigation="@(pending is not null)" OnBeforeInternalNavigation="BeforeNavigation" />
 <section class="teaching-materials" aria-labelledby="materials-title">
@@ -31,6 +32,7 @@
  }
 </section>
 @code {
+ IDisposable? guardRegistration;
  [Parameter] public LearningContextResponse? PreferredContext { get; set; }
  (int? Id, int? Institution, string? Role) identity;
  (int?, int?, string?) CurrentIdentity() => (Session.Account?.Id, Session.Account?.InstitutionId, Session.Account?.Role);
@@ -41,7 +43,7 @@
  static string ContextKey(LearningContextResponse c) => $"{c.CourseId}:{c.ClassId}:{c.UnitId}";
  string ContextLabel(LearningMaterialResponse p) { var c = contexts.FirstOrDefault(x => x.CourseId == p.CourseId && x.ClassId == p.ClassId && x.UnitId == p.UnitId); return c is null ? "" : $"{c.ClassName} · {c.UnitName}"; }
  static string T(string key) => LearningMaterialMessages.Get(key);
- protected override async Task OnInitializedAsync() { generation = Session.Generation; identity = CurrentIdentity(); Session.Changed += SessionChanged; if (Allowed) { if (pending is { } draft) { year = draft.AcademicYear; contextKey = $"{draft.CourseId}:{draft.ClassId}:{draft.UnitId}"; title = draft.Title; content = draft.Content ?? ""; url = draft.Url ?? ""; published = draft.IsPublished; editing = true; } else if (PreferredContext is { } preferred) { year = preferred.AcademicYear; } await Load(); } }
+ protected override async Task OnInitializedAsync() { guardRegistration = AccountGuard.Register(() => (busy || pending is not null, editing)); generation = Session.Generation; identity = CurrentIdentity(); Session.Changed += SessionChanged; if (Allowed) { if (pending is { } draft) { year = draft.AcademicYear; contextKey = $"{draft.CourseId}:{draft.ClassId}:{draft.UnitId}"; title = draft.Title; content = draft.Content ?? ""; url = draft.Url ?? ""; published = draft.IsPublished; editing = true; } else if (PreferredContext is { } preferred) { year = preferred.AcademicYear; } await Load(); } }
  void SessionChanged() { if (generation == Session.Generation && identity == CurrentIdentity()) return; identity = CurrentIdentity(); lifetime.Cancel(); lifetime.Dispose(); lifetime = new(); generation = Session.Generation; rows = []; contexts = []; selected = null;  editing = false; busy = false; error = null; _ = InvokeAsync(StateHasChanged); }
  async Task Load(int? requestedPage = null) {
   if (!Active) return;
@@ -83,5 +85,5 @@
   if (pending is not null) { context.PreventNavigation(); error = T("Pending"); }
  }
  async Task Archive(LearningMaterialResponse p) { if (!Active || busy || editing || year != loadedYear || pending is not null) return; var g = generation; busy = true; try { await Api.ArchiveAsync(p.Id, p.RowVersion, lifetime.Token); if (Active && g == generation) await Load(); } catch { if (Active && g == generation) error = T("Conflict"); } finally { if (Active && g == generation) busy = false; } }
- public void Dispose() { Creation.MarkUncertain(); Session.Changed -= SessionChanged; lifetime.Cancel(); lifetime.Dispose(); }
+ public void Dispose() { guardRegistration?.Dispose(); Creation.MarkUncertain(); Session.Changed -= SessionChanged; lifetime.Cancel(); lifetime.Dispose(); }
 }

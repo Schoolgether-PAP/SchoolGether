@@ -1,3 +1,7 @@
+using SchoolGether.Domain.Coursework;
+using SchoolGether.Infrastructure.Coursework;
+using SchoolGether.Domain.Conversations;
+using SchoolGether.Infrastructure.Conversations;
 using Microsoft.EntityFrameworkCore;
 using SchoolGether.Domain.Calendar;
 using SchoolGether.Domain.Learning;
@@ -22,6 +26,13 @@ namespace SchoolGether.Infrastructure.Persistence;
 public sealed class SchoolGetherDbContext(DbContextOptions<SchoolGetherDbContext> options, ICurrentAccount? current = null)
     : IdentityUserContext<ApplicationUser, int>(options)
 {
+    internal CourseworkWriteScope? CourseworkScope { get; set; }
+    public DbSet<CourseworkTask> CourseworkTasks => Set<CourseworkTask>();
+    public DbSet<CourseworkSubmission> CourseworkSubmissions => Set<CourseworkSubmission>();
+    internal ConversationWriteScope? ConversationScope { get; set; }
+    public DbSet<Conversation> Conversations => Set<Conversation>();
+    public DbSet<ConversationOpenReceipt> ConversationOpenReceipts => Set<ConversationOpenReceipt>();
+    public DbSet<ConversationMessage> ConversationMessages => Set<ConversationMessage>();
     internal LearningMaterialWriteScope? LearningMaterialScope { get; set; }
     public DbSet<LearningMaterial> LearningMaterials => Set<LearningMaterial>();
     internal LessonPlanWriteScope? LessonPlanScope { get; set; }
@@ -63,6 +74,11 @@ public sealed class SchoolGetherDbContext(DbContextOptions<SchoolGetherDbContext
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(SchoolGetherDbContext).Assembly);
         IdentityModel.Configure(modelBuilder);
+        modelBuilder.Entity<CourseworkTask>().HasQueryFilter(x => InstitutionId != null && x.InstitutionId == InstitutionId && ((AccountRoleName == "Teacher" && x.TeacherId == AccountId) || (AccountRoleName == "Student" && x.IsPublished)));
+        modelBuilder.Entity<CourseworkSubmission>().HasQueryFilter(x => InstitutionId != null && x.InstitutionId == InstitutionId && ((AccountRoleName == "Student" && x.StudentId == AccountId) || (AccountRoleName == "Teacher" && CourseworkTasks.Any(t => t.Id == x.TaskId && t.TeacherId == AccountId))));
+        modelBuilder.Entity<Conversation>().HasQueryFilter(x => InstitutionId != null && x.InstitutionId == InstitutionId && (AccountRoleName == "Teacher" || AccountRoleName == "Student") && (x.FirstUserId == AccountId || x.SecondUserId == AccountId));
+        modelBuilder.Entity<ConversationOpenReceipt>().HasQueryFilter(x => InstitutionId != null && x.InstitutionId == InstitutionId && x.ActorId == AccountId && (AccountRoleName == "Teacher" || AccountRoleName == "Student"));
+        modelBuilder.Entity<ConversationMessage>().HasQueryFilter(x => InstitutionId != null && x.InstitutionId == InstitutionId && Conversations.Any(c => c.Id == x.ConversationId));
         modelBuilder.Entity<LearningMaterial>().HasQueryFilter(x => InstitutionId != null && x.InstitutionId == InstitutionId && ((AccountRoleName == "Teacher" && x.TeacherId == AccountId) || (AccountRoleName == "Student" && x.IsPublished)));
         modelBuilder.Entity<LessonPlan>().HasQueryFilter(x => InstitutionId != null && x.InstitutionId == InstitutionId && AccountRoleName == "Teacher" && x.TeacherId == AccountId);
         modelBuilder.Entity<SchoolEvent>().HasQueryFilter(x => InstitutionId != null && x.InstitutionId == InstitutionId && (AccountRoleName == "InstitutionAdmin" || ((AccountRoleName == "Teacher" || AccountRoleName == "Student") && (x.Status == "Published" || (AccountRoleName == "Teacher" && x.CreatedBy == AccountId)))));
@@ -88,6 +104,21 @@ public sealed class SchoolGetherDbContext(DbContextOptions<SchoolGetherDbContext
 
     private void ValidateTenantWrites()
     {
+        if (CourseworkScope is not null)
+        {
+            if (ConversationScope is not null || LearningMaterialScope is not null || LessonPlanScope is not null || AssignmentScope is not null || EnrolmentScope is not null || CalendarScope is not null || ClassScope is not null || CourseUnitScope is not null || AcademicScope is not null || SupportScope is not null || OnboardingScope is not null) throw new InvalidOperationException("CourseworkWriteDenied");
+            foreach (var change in ChangeTracker.Entries().Where(x => x.State is EntityState.Added or EntityState.Modified or EntityState.Deleted))
+                if (!CourseworkScope.Allows(change)) throw new InvalidOperationException("CourseworkWriteDenied");
+            return;
+        }
+        if (ChangeTracker.Entries().Any(x => x.Entity is CourseworkTask or CourseworkSubmission && x.State is EntityState.Added or EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("CourseworkWriteDenied");
+        if (ConversationScope is not null)
+        {
+            foreach (var change in ChangeTracker.Entries().Where(x => x.State is EntityState.Added or EntityState.Modified or EntityState.Deleted))
+                if (!ConversationScope.Allows(change)) throw new InvalidOperationException("ConversationWriteDenied");
+            return;
+        }
+        if (ChangeTracker.Entries().Any(x => x.Entity is Conversation or ConversationMessage or ConversationOpenReceipt && x.State is EntityState.Added or EntityState.Modified or EntityState.Deleted)) throw new InvalidOperationException("ConversationWriteDenied");
         if (ChangeTracker.Entries<AuditEntry>().Any(x => x.State is EntityState.Modified or EntityState.Deleted))
             throw new InvalidOperationException("AuditAppendOnly");
         if (LearningMaterialScope is not null)

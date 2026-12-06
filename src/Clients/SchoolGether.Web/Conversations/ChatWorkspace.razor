@@ -1,0 +1,142 @@
+@using SchoolGether.ApiClient.Conversations
+@using SchoolGether.Contracts.Conversations
+@using Microsoft.JSInterop
+@using System.Net
+@using System.Text.Json
+@inject ConversationsApiClient Api
+@inject IdentitySession Session
+@inject IJSRuntime JS
+@inject AccountChangeGuard Guard
+@implements IDisposable
+<NavigationLock ConfirmExternalNavigation="@(busy || pending is not null || pendingOpen is not null || !string.IsNullOrWhiteSpace(draft))" OnBeforeInternalNavigation="BeforeNavigation" />
+<section class="chat-workspace" aria-labelledby="chat-title">
+ <h1 id="chat-title">@T("Title")</h1>
+ @if (error is not null) { <p role="alert">@error</p> }
+ @if (selected is null && pending is not null) { <p role="status">@T("Pending")</p><button @onclick="Send" disabled="@busy">@T("Retry")</button> }
+ <div class="chat-columns @(selected is null ? "" : "chat-selected")">
+  <div class="chat-list">
+   <form @onsubmit="Search" @onsubmit:preventDefault><label>@T("Search") <input @bind="search" /></label><button>@T("Find")</button></form>
+   <button type="button" @onclick="ShowRecipients" disabled="@busy">@T("New")</button>
+   @if (loading) { <p role="status">@T("Loading")</p> }
+   else if (conversations.Length == 0) { <p>@T(string.IsNullOrWhiteSpace(search) ? "Empty" : "NoResults")</p> }
+   <ul>@foreach (var c in conversations) { <li><button type="button" @onclick="() => Select(c)" disabled="@(busy || pending is not null)">@c.RecipientName</button></li> }</ul>
+   <div><button type="button" @onclick="Previous" disabled="@(busy || page == 1)">@T("Previous")</button> <span>@(page)</span> <button type="button" @onclick="Next" disabled="@(busy || page * 30 >= total)">@T("Next")</button></div>
+   @if (recipientsOpen) { <div><form @onsubmit="SearchRecipients" @onsubmit:preventDefault><label>@T("Recipients") <input @bind="recipientSearch" /></label><button>@T("Find")</button></form><button type="button" @onclick="() => recipientsOpen = false" disabled="@(busy || pendingOpen is not null)">@T("Close")</button>@if (pendingOpen is not null) { <p role="status">@T("PendingOpen")</p><button @onclick="RetryOpen" disabled="@busy">@T("Retry")</button> }<ul>@foreach (var r in recipients) { <li><button type="button" @onclick="() => Open(r)" disabled="@(busy || pendingOpen is not null)">@r.Name</button></li> }</ul><button @onclick="RecipientsPrevious" disabled="@(busy || recipientPage == 1)">@T("Previous")</button> <span>@recipientPage</span> <button @onclick="RecipientsNext" disabled="@(busy || recipientPage * 30 >= recipientTotal)">@T("Next")</button></div> }
+  </div>
+  <div class="chat-thread">
+   @if (selected is null) { <p>@T("Choose")</p> }
+   else {
+    <button class="chat-back" @onclick="Back" disabled="@(busy || pending is not null)">@T("Back")</button><h2>@selected.RecipientName</h2>
+    @if (messages.Length >= 30) { <button type="button" @onclick="Older" disabled="@busy">@T("Older")</button> }
+    <ol>@foreach (var m in messages) { <li @key="m.Id"><strong>@(m.AuthorId == Session.Account?.Id ? T("Me") : selected.RecipientName)</strong> <time>@m.CreatedAt.ToLocalTime().ToString("g")</time><p>@m.Text</p></li> }</ol>
+    <form @onsubmit="Send" @onsubmit:preventDefault><label>@T("Message") <textarea maxlength="8000" @bind="draft" @bind:event="oninput" disabled="@(pending is not null || busy)"></textarea></label>@if (pending is not null) { <p role="status">@T("Pending")</p> }<button disabled="@(busy || (pending is null && string.IsNullOrWhiteSpace(draft)))">@T(busy ? "Sending" : "Send")</button></form>
+   }
+  </div>
+ </div>
+</section>
+@code {
+ ConversationResponse[] conversations = []; ConversationMessageResponse[] messages = []; RecipientResponse[] recipients = [];
+ ConversationResponse? selected; (Guid Key, string Text, int Id)? pending; (Guid Key, RecipientResponse Recipient)? pendingOpen; string draft = "", search = "", recipientSearch = ""; string? error; bool loading, busy, recipientsOpen, pendingUncertain, openUncertain; int page = 1, total, recipientPage = 1, recipientTotal, pendingRecipient; long generation, listRevision, recipientRevision; readonly CancellationTokenSource lifetime = new(); readonly SemaphoreSlim refreshGate = new(1,1); IDisposable? guard; IJSObjectReference? module; string journalScope = "";
+ bool Active(long g) => !lifetime.IsCancellationRequested && g == Session.Generation && g == generation;
+ static string T(string key) => ChatMessages.Get(key);
+ protected override async Task OnInitializedAsync()
+ {
+  generation = Session.Generation;
+  journalScope = $"{Api.PersistenceScope}|{Session.Account?.InstitutionId}|{Session.Account?.Id}";
+  Session.Changed += Changed;
+  guard = Guard.Register(() => (busy || pending is not null || pendingOpen is not null, !string.IsNullOrWhiteSpace(draft)));
+  try
+  {
+   module = await JS.InvokeAsync<IJSObjectReference>("import",lifetime.Token,"./chat.js");
+   var saved = await module.InvokeAsync<string?>("loadPending",lifetime.Token,journalScope);
+   if (!string.IsNullOrEmpty(saved) && JsonSerializer.Deserialize<PendingChatOperation>(saved) is { } operation)
+   {
+    if(operation.Kind=="send") { pending=(operation.Key,operation.Text,operation.ConversationId);pendingUncertain=true;pendingRecipient=operation.RecipientId;draft=operation.Text;selected=new(operation.ConversationId,operation.RecipientId,operation.RecipientName,DateTime.UtcNow); }
+    else if(operation.Kind=="open") { pendingOpen=(operation.Key,new(operation.RecipientId,operation.RecipientName));openUncertain=true;recipientsOpen=true; }
+   }
+  }
+  catch(Exception e) when(e is JSException or JsonException) { error=T("StorageFailure");busy=true;return; }
+  await Load(); _ = Poll();
+ }
+ void Changed() { if (generation == Session.Generation) return; lifetime.Cancel(); conversations = []; messages = []; selected = null; draft = ""; pending = null; _ = InvokeAsync(StateHasChanged); }
+ async Task Load(int? requestedPage = null) { var g = generation; var revision=++listRevision; var targetPage=requestedPage ?? page; var targetSearch=search; loading = true; try { var p = await Api.ListAsync(targetSearch,targetPage,30,lifetime.Token); if (Active(g) && revision==listRevision) { conversations=p.Items; total=p.Total; page=targetPage; error=null; } } catch { if (Active(g) && revision==listRevision) error=T("Failure"); } finally { if (Active(g) && revision==listRevision) loading=false; } }
+ async Task Search() { await Load(1); }
+ async Task Previous() { await Load(page-1); } async Task Next() { await Load(page+1); }
+ async Task ShowRecipients() { recipientsOpen=true; recipientPage=1; await FindRecipients(); }
+ async Task SearchRecipients() { recipientPage=1; await FindRecipients(); }
+ async Task FindRecipients() { var g=generation;var revision=++recipientRevision;var targetSearch=recipientSearch;var targetPage=recipientPage; try { var p=await Api.RecipientsAsync(targetSearch,targetPage,30,lifetime.Token); if(Active(g)&&revision==recipientRevision){recipients=p.Items;recipientTotal=p.Total;error=null;} } catch {if(Active(g)&&revision==recipientRevision)error=T("Failure");} }
+ async Task RecipientsPrevious() { recipientPage--; await FindRecipients(); } async Task RecipientsNext() { recipientPage++; await FindRecipients(); }
+ async Task Open(RecipientResponse r) { if (!await ConfirmLeaveAsync()) return; draft=""; pendingOpen=(Guid.NewGuid(),r);openUncertain=false; await RetryOpen(); }
+ async Task RetryOpen()
+ {
+  if(pendingOpen is not { } p || busy)return;var g=generation;var wasUncertain=openUncertain;busy=true;var submitted=false;
+  try
+  {
+   await Persist(new("open",p.Key,"",0,p.Recipient.Id,p.Recipient.Name));openUncertain=true;submitted=true;
+   var result=await Api.OpenAsync(p.Recipient.Id,p.Key,lifetime.Token);
+   if(Active(g)) { await ClearJournal();pendingOpen=null;openUncertain=false;selected=new(result.Id,p.Recipient.Id,p.Recipient.Name,DateTime.UtcNow);recipientsOpen=false;messages=[];await Refresh();await Load(); }
+  }
+  catch(IdentityApiException e) when(Definitive(e))
+  {
+   var resolution=wasUncertain ? await Resolution("open",p.Key,p.Recipient.Id) : "Rejected";
+   if(Active(g) && resolution is "Confirmed" or "Rejected") { await ClearJournal();pendingOpen=null;openUncertain=false;error=T(resolution); }
+   else if(Active(g))error=T("PendingOpen");
+  }
+  catch { if(Active(g)) { if(!submitted&&!wasUncertain) {pendingOpen=null;openUncertain=false;} error=T(submitted?"PendingOpen":"StorageFailure"); } }
+  finally {if(Active(g))busy=false;}
+ }
+ async Task Select(ConversationResponse c) { if(selected?.Id==c.Id)return;if(!await ConfirmLeaveAsync())return;draft="";selected=c;messages=[];await Refresh(); }
+ async Task Back(){if(!await ConfirmLeaveAsync())return;draft="";selected=null;messages=[];}
+ async Task Refresh()
+ {
+  if(selected is null || !await refreshGate.WaitAsync(0,lifetime.Token))return;
+  var id=selected.Id;var g=generation;
+  try
+  {
+   var cursor=messages.LastOrDefault()?.Id;
+   do
+   {
+    var batch=cursor.HasValue ? await Api.NewMessagesAsync(id,cursor.Value,30,lifetime.Token) : await Api.MessagesAsync(id,null,30,lifetime.Token);
+    if(!Active(g)||selected?.Id!=id)return;
+    messages=messages.Concat(batch).GroupBy(x=>x.Id).Select(x=>x.First()).OrderBy(x=>x.Id).ToArray();
+    if(!cursor.HasValue || batch.Length<30)break;
+    cursor=batch[^1].Id;
+   } while(Active(g));
+  }
+  catch(IdentityApiException e) when(e.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Forbidden) {if(Active(g)&&selected?.Id==id){messages=[];selected=null;error=T("Unavailable");}}
+  catch {if(Active(g))error=T("Failure");}
+  finally {refreshGate.Release();}
+ }
+ async Task Older() { if(selected is null||messages.Length==0)return;var id=selected.Id;var g=generation;busy=true;try{var old=await Api.MessagesAsync(id,messages[0].Id,30,lifetime.Token);if(Active(g)&&selected?.Id==id)messages=old.Concat(messages).GroupBy(x=>x.Id).Select(x=>x.First()).OrderBy(x=>x.Id).ToArray();}catch{if(Active(g))error=T("Failure");}finally{if(Active(g))busy=false;} }
+ async Task Send()
+ {
+  if(busy || (selected is null && pending is null))return;
+  if(pending is null) {pending=(Guid.NewGuid(),draft,selected!.Id);pendingRecipient=selected.RecipientId;pendingUncertain=false;}
+  var p=pending.Value;var wasUncertain=pendingUncertain;var g=generation;busy=true;var submitted=false;
+  try
+  {
+   await Persist(new("send",p.Key,p.Text,p.Id,pendingRecipient,selected?.RecipientName??""));pendingUncertain=true;submitted=true;
+   await Api.SendAsync(p.Id,p.Key,p.Text,lifetime.Token);
+   if(Active(g)) {await ClearJournal();draft="";pending=null;pendingUncertain=false;error=null;await Refresh();}
+  }
+  catch(IdentityApiException e) when(Definitive(e))
+  {
+   var resolution=wasUncertain ? await Resolution("send",p.Key,pendingRecipient) : "Rejected";
+   if(Active(g) && resolution is "Confirmed" or "Rejected") {await ClearJournal();pending=null;pendingUncertain=false;if(resolution=="Confirmed")draft="";error=T(resolution);}
+   else if(Active(g))error=T("Pending");
+  }
+  catch {if(Active(g)) {if(!submitted&&!wasUncertain){pending=null;pendingUncertain=false;}error=T(submitted?"Pending":"StorageFailure");}}
+  finally {if(Active(g))busy=false;}
+ }
+ static bool Definitive(IdentityApiException e)=>e.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.Forbidden or HttpStatusCode.NotFound or HttpStatusCode.Conflict;
+ async Task<string> Resolution(string kind,Guid key,int recipient)
+ {
+  try {return (await Api.OperationStatusAsync(kind,key,recipient,lifetime.Token)).Status;} catch{return "Unknown";}
+ }
+ Task Persist(PendingChatOperation operation)=>module!.InvokeVoidAsync("savePending",lifetime.Token,journalScope,JsonSerializer.Serialize(operation)).AsTask();
+ Task ClearJournal()=>module!.InvokeVoidAsync("clearPending",lifetime.Token,journalScope).AsTask();
+ async Task Poll() { try {while(!lifetime.IsCancellationRequested){await Task.Delay(5000,lifetime.Token);if(selected is not null && await module!.InvokeAsync<bool>("isVisible",lifetime.Token))await InvokeAsync(async()=>{await Refresh();StateHasChanged();});} } catch(OperationCanceledException){} catch(JSException){} }
+ async Task BeforeNavigation(LocationChangingContext context) { if (!await ConfirmLeaveAsync()) context.PreventNavigation(); }
+ public async Task<bool> ConfirmLeaveAsync() { if (busy || pending is not null || pendingOpen is not null) return false; return string.IsNullOrWhiteSpace(draft) || await JS.InvokeAsync<bool>("confirm", T("Discard")); }
+ public void Dispose(){Session.Changed-=Changed;lifetime.Cancel();lifetime.Dispose();guard?.Dispose();if(module is not null)_=module.DisposeAsync();}
+}

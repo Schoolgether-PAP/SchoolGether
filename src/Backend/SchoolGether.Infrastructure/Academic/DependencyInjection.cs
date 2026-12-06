@@ -6,7 +6,7 @@ namespace SchoolGether.Infrastructure.Academic;
 public static class DependencyInjection
 {
     public static IServiceCollection AddAcademicModule(this IServiceCollection services) => services
-        .AddScoped<ILearningContextDirectory, LearningContextDirectory>().AddScoped<AcademicAssignmentService>().AddScoped<IAcademicAssignmentStore, AcademicAssignmentStore>().AddScoped<IAssignmentUnitOfWork, AssignmentUnitOfWork>()
+        .AddScoped<IConversationDirectory, ConversationDirectory>().AddScoped<ILearningContextDirectory, LearningContextDirectory>().AddScoped<AcademicAssignmentService>().AddScoped<IAcademicAssignmentStore, AcademicAssignmentStore>().AddScoped<IAssignmentUnitOfWork, AssignmentUnitOfWork>()
         .AddScoped<AcademicEnrolmentService>().AddScoped<IAcademicEnrolmentStore, AcademicEnrolmentStore>().AddScoped<IEnrolmentUnitOfWork, EnrolmentUnitOfWork>()
         .AddScoped<AcademicAuthorization>().AddScoped<AcademicCourseService>()
         .AddScoped<AcademicClassService>().AddScoped<IAcademicClassStore, AcademicClassStore>().AddScoped<IClassUnitOfWork, ClassUnitOfWork>()

@@ -168,6 +168,7 @@ public sealed class LearningWorkspaceTests
         {
             componentType = type;
             var registrations = new ServiceCollection();
+            registrations.AddSingleton<Microsoft.JSInterop.IJSRuntime>(new TestJsRuntime());
             registrations.AddMemoryIdentitySession("https://example.test/", false);
             registrations.AddScoped(_ => new HttpClient(this, disposeHandler: false) { BaseAddress = new Uri("https://example.test/") });
             services = registrations.BuildServiceProvider();

@@ -1072,4 +1072,15 @@
   <data name="LoginClasses" xml:space="preserve"><value>As tuas turmas e disciplinas</value></data>
   <data name="LoginMaterials" xml:space="preserve"><value>Materiais sempre organizados</value></data>
   <data name="LoginCalendar" xml:space="preserve"><value>O calendário da tua escola</value></data>
+  <data name="AccountDiscardConfirm" xml:space="preserve"><value>Há alterações por guardar. Queres descartá-las e mudar de conta?</value></data>
+  <data name="AccountsTitle" xml:space="preserve"><value>Contas neste navegador</value></data>
+  <data name="AccountActive" xml:space="preserve"><value>Conta ativa</value></data>
+  <data name="AccountSwitch" xml:space="preserve"><value>Trocar</value></data>
+  <data name="AccountAdd" xml:space="preserve"><value>Adicionar conta</value></data>
+  <data name="AccountRemove" xml:space="preserve"><value>Terminar sessão desta conta</value></data>
+  <data name="AccountSignOutAll" xml:space="preserve"><value>Terminar todas as sessões</value></data>
+  <data name="AccountReauthenticate" xml:space="preserve"><value>Entrar novamente</value></data>
+  <data name="AccountChangeBlocked" xml:space="preserve"><value>Conclui a gravação ou resolve o pedido pendente antes de trocar de conta.</value></data>
+  <data name="AccountChangeError" xml:space="preserve"><value>Não foi possível alterar a conta. Verifica os dados e tenta novamente.</value></data>
+  <data name="AccountRevocationUnconfirmed" xml:space="preserve"><value>A sessão local terminou, mas não foi possível confirmar a saída no servidor.</value></data>
 </root>
