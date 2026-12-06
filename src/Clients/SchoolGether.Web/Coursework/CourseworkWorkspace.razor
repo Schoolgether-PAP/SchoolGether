@@ -1,0 +1,128 @@
+@using System.Net
+@using Microsoft.JSInterop
+@using SchoolGether.ApiClient.Coursework
+@using SchoolGether.ApiClient.Learning
+@using SchoolGether.Contracts.Coursework
+@using SchoolGether.Contracts.Learning
+@using SchoolGether.Web.Learning
+@inject CourseworkApiClient Api
+@inject LearningContextsApiClient ContextsApi
+@inject IdentitySession Session
+@inject AccountChangeGuard AccountGuard
+@inject PendingLearningCreation<CreateCourseworkRequest> Creation
+@inject IJSRuntime JS
+@implements IDisposable
+<NavigationLock ConfirmExternalNavigation="@(Dirty || Pending)" OnBeforeInternalNavigation="BeforeNavigation" />
+<section class="coursework" aria-labelledby="coursework-title">
+ <h1 id="coursework-title">@T("Title")</h1>
+ @if (error is not null) { <p role="alert">@error</p> }
+ @if (Pending) { <p role="status">@T("Pending")</p> }
+ @if (submissionUnavailable) { <p role="alert">@T("SubmissionUnavailable")</p><button @onclick="LeaveUnavailableSubmission" disabled="@busy">@T("LeaveUnavailable")</button> }
+ @if (detail is null && !editing) {
+  <div class="toolbar"><label>@T("Year") <AcademicYearSelect @bind-Value="year" Disabled="@busy" /></label><button @onclick="Search" disabled="@busy">@T("Load")</button></div>
+  <nav class="subjects" aria-label="@T("Context")"><button @onclick="() => Filter(null)" disabled="@busy" aria-pressed="@(unitId is null ? "true" : "false")">@T("All")</button>@foreach (var unit in contexts.GroupBy(c => c.UnitId).Select(g => g.First())) { <button @key="unit.UnitId" @onclick="() => Filter(unit.UnitId)" disabled="@busy" aria-pressed="@(unitId == unit.UnitId ? "true" : "false")">@unit.UnitName · @unit.CourseName</button> }</nav>
+  @if (rows.Count == 0) { <p>@T("Empty")</p> }
+  <ul class="cards">@foreach (var task in rows) { <li @key="task.Id"><strong>@task.Title</strong><p>@Label(task)</p><p>@T("Due"): @Local(task.DueAtUtc)</p><span>@T(task.IsPublished ? "Published" : "Draft")</span> <button @onclick="() => Open(task)" disabled="@busy">@T("Open")</button>@if (Teacher) { <button @onclick="() => Edit(task)" disabled="@busy">@T("Edit")</button> @if (!task.IsPublished) { <button @onclick="() => Publish(task)" disabled="@busy">@T("Publish")</button> } <button @onclick="() => Archive(task)" disabled="@busy">@T("Archive")</button> }</li> }</ul>
+  <div class="toolbar"><button @onclick="Previous" disabled="@(busy || page == 1)">@T("Previous")</button><span>@(page)</span><button @onclick="Next" disabled="@(busy || page * 30 >= total)">@T("Next")</button></div>
+  @if (Teacher) { <button @onclick="New" disabled="@(busy || year != loadedYear)">@T("New")</button> }
+ }
+ @if (editing) {
+  <form @onsubmit="SaveTask" @onsubmit:preventDefault>
+   <label>@T("Context") <select @bind="contextKey" disabled="@(busy || selected is not null || Pending)"><option value="">@T("Choose")</option>@foreach (var c in contexts) { <option value="@Key(c)">@c.CourseName · @c.ClassName · @c.UnitName</option> }</select></label>
+   <label>@T("Name") <input @bind="title" @bind:event="oninput" maxlength="200" required disabled="@(busy || Pending)" /></label>
+   <label>@T("Instructions") <textarea @bind="instructions" @bind:event="oninput" maxlength="8000" required disabled="@(busy || Pending)"></textarea></label>
+   <label>@T("Due") <input type="datetime-local" value="@dueLocal" @onchange="e => dueLocal = e.Value?.ToString() ?? string.Empty" required disabled="@(busy || Pending)" /></label><p>@T("Zone"): @zone</p>
+   <button type="submit" disabled="@busy">@T("Save")</button><button type="button" @onclick="CancelEdit" disabled="@(busy || Pending)">@T("Cancel")</button>
+  </form>
+ }
+ @if (detail is not null) {
+  <button @onclick="Back" disabled="@(busy || Pending)">@T("Back")</button><h2>@detail.Title</h2><p>@Label(detail)</p><p>@T("Due"): @Local(detail.DueAtUtc)</p><p class="plain">@detail.Instructions</p>
+  @if (!Teacher) {
+   @if (submission?.SubmittedAt is not null) { <p>@T("Submitted") @if (submission.IsLate) { <strong>@T("Late")</strong> }</p><p class="plain">@submission.Text</p>@if (!string.IsNullOrEmpty(submission.Feedback)) { <h3>@T("Feedback")</h3><p class="plain">@submission.Feedback</p> } }
+   else { <label>@T("Answer") <textarea @bind="answer" @bind:event="oninput" maxlength="8000" disabled="@(busy || submitKey is not null || pendingSave is not null)"></textarea></label><button @onclick="SaveAnswer" disabled="@(busy || submitKey is not null)">@T("Save")</button><button @onclick="Submit" disabled="@(busy || submission is null || answer != submission.Text)">@T("Submit")</button> }
+  } else {
+   <h3>@T("Submissions")</h3>
+   @foreach (var p in submissions) { <article @key="p.StudentId"><strong>@p.StudentName</strong> @if (p.IsLate) { <span>@T("Late")</span> }<p class="plain">@p.Text</p><label>@T("Feedback") <textarea value="@FeedbackText(p)" @oninput="e => SetFeedback(p.StudentId, e.Value?.ToString() ?? string.Empty)" maxlength="8000" disabled="@busy"></textarea></label><button @onclick="() => SaveFeedback(p)" disabled="@busy">@T("Save")</button></article> }
+   <div class="toolbar"><button @onclick="PreviousSubmissions" disabled="@(busy || submissionPage == 1)">@T("Previous")</button><span>@submissionPage</span><button @onclick="NextSubmissions" disabled="@(busy || submissionPage * 30 >= submissionTotal)">@T("Next")</button></div>
+  }
+ }
+</section>
+@code {
+ string year = AcademicYearOptions.Current(DateOnly.FromDateTime(DateTime.Today)), loadedYear = "", contextKey = "", title = "", instructions = "", dueLocal = "", zone = "", answer = "";
+ string? error; int? unitId; int page = 1, total, submissionPage = 1, submissionTotal; bool busy, editing; long generation; CancellationTokenSource lifetime = new(); IDisposable? accountRegistration;
+ CourseworkResponse? selected, detail; CourseworkSubmissionResponse? submission; IReadOnlyList<CourseworkResponse> rows = []; IReadOnlyList<CourseworkSubmissionResponse> submissions = []; LearningContextResponse[] contexts = []; readonly Dictionary<int, string> feedback = []; Guid? submitKey; SaveCourseworkSubmissionRequest? pendingSave; bool submitUncertain, saveUncertain, submissionUnavailable;
+ CreateCourseworkRequest? pending => Creation.Request; bool Pending => pending is not null || submitKey is not null || pendingSave is not null; bool Teacher => Session.Account?.Role == "Teacher"; bool Active => !lifetime.IsCancellationRequested && generation == Session.Generation && Session.Account?.Role is "Teacher" or "Student";
+ bool Dirty => editing && pending is null || detail is not null && (submission?.SubmittedAt is null && !Teacher && answer != (submission?.Text ?? "") || Teacher && submissions.Any(p => FeedbackText(p) != (p.Feedback ?? "")));
+ static string T(string key) => CourseworkMessages.Get(key);
+ static string Key(LearningContextResponse c) => $"{c.CourseId}:{c.ClassId}:{c.UnitId}";
+ string Label(CourseworkResponse t) { var c = contexts.FirstOrDefault(c => c.CourseId == t.CourseId && c.ClassId == t.ClassId && c.UnitId == t.UnitId); return c is null ? "" : $"{c.CourseName} · {c.ClassName} · {c.UnitName}"; }
+ string Local(DateTime utc) => utc.ToLocalTime().ToString("g");
+ protected override async Task OnInitializedAsync() { generation = Session.Generation; Session.Changed += SessionChanged; accountRegistration = AccountGuard.Register(() => (busy || Pending, Dirty)); zone = await JS.InvokeAsync<string>("courseworkTime.zone"); if (pending is { } p) { year = p.AcademicYear; title = p.Title; instructions = p.Instructions; contextKey = $"{p.CourseId}:{p.ClassId}:{p.UnitId}"; dueLocal = await JS.InvokeAsync<string>("courseworkTime.toLocal", p.DueAtUtc); editing = true; } await Load(); }
+ void SessionChanged() { if (generation == Session.Generation) return; lifetime.Cancel(); lifetime.Dispose(); lifetime = new(); generation = Session.Generation; rows = []; contexts = []; selected = detail = null; submission = null; submissions = []; feedback.Clear(); answer = ""; editing = busy = false; submitKey = null; pendingSave = null; submitUncertain = saveUncertain = submissionUnavailable = false; error = null; _ = InvokeAsync(StateHasChanged); }
+ async Task Load(int? targetPage = null) { if (!Active) return; var g = generation; var y = year; var p = targetPage ?? page; busy = true; error = null; try { var c = await ContextsApi.ListAsync(y, lifetime.Token); var result = await Api.ListAsync(y, unitId, p, 30, lifetime.Token); if (Active && g == generation) { contexts = c; rows = result.Items; total = result.Total; page = p; loadedYear = y; } } catch { if (Active && g == generation) error = T("Failure"); } finally { if (Active && g == generation) busy = false; } }
+ async Task Search() { unitId = null; await Load(1); } async Task Filter(int? id) { if (busy) return; unitId = id; await Load(1); } async Task Previous() => await Load(page - 1); async Task Next() => await Load(page + 1);
+ void New() { if (busy || Pending) return; selected = null; contextKey = title = instructions = dueLocal = ""; editing = true; }
+ async Task Edit(CourseworkResponse t) { if (busy || Pending) return; selected = t; contextKey = $"{t.CourseId}:{t.ClassId}:{t.UnitId}"; title = t.Title; instructions = t.Instructions; dueLocal = await JS.InvokeAsync<string>("courseworkTime.toLocal", t.DueAtUtc); editing = true; }
+ async Task<bool> ConfirmDiscard() => !Dirty || await JS.InvokeAsync<bool>("confirm", T("Discard"));
+ async Task CancelEdit() { if (await ConfirmDiscard()) { editing = false; selected = null; } }
+ async Task SaveTask() { if (!Active || busy) return; var c = contexts.FirstOrDefault(x => Key(x) == contextKey); if (c is null && pending is null) return; var utc = await JS.InvokeAsync<string?>("courseworkTime.toUtc", dueLocal); if (utc is null || !DateTime.TryParse(utc, null, System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out var due)) { error = T("InvalidTime"); return; } var g = generation; busy = true; try { if (selected is null) { var r = pending ?? Creation.Begin(new(Guid.NewGuid(), c!.CourseId, c.ClassId, c.UnitId, year, title, instructions, due)); await Api.CreateAsync(r, lifetime.Token); if (!Active || g != generation) return; Creation.Complete(r); } else await Api.UpdateAsync(selected.Id, new(selected.RowVersion, title, instructions, due), lifetime.Token); if (Active && g == generation) { editing = false; selected = null; await Load(); } } catch (IdentityApiException ex) { if (Active && g == generation) { Creation.Fail((int)ex.StatusCode.GetValueOrDefault()); error = T(ex.StatusCode == HttpStatusCode.Conflict ? "Conflict" : "Failure"); } } catch { if (Active && g == generation) { Creation.MarkUncertain(); error = T("Failure"); } } finally { if (Active && g == generation) busy = false; } }
+ async Task Publish(CourseworkResponse t) { await Action(async () => { await Api.PublishAsync(t.Id, t.RowVersion, lifetime.Token); await Load(); }); }
+ async Task Archive(CourseworkResponse t) { if (await JS.InvokeAsync<bool>("confirm", T("ConfirmArchive"))) await Action(async () => { await Api.ArchiveAsync(t.Id, t.RowVersion, lifetime.Token); await Load(); }); }
+ async Task Open(CourseworkResponse t) { if (busy) return; var g = generation; detail = t; submission = null; answer = ""; submissions = []; submissionPage = 1; feedback.Clear(); if (Teacher) await LoadSubmissions(); else await Action(async () => { try { var result = await Api.SubmissionAsync(t.Id, lifetime.Token); if (Active && g == generation) { submission = result; answer = result.Text; } } catch (IdentityApiException ex) when (ex.StatusCode == HttpStatusCode.NotFound) { if (Active && g == generation) submission = null; } }); }
+ async Task Back() { if (Pending || !await ConfirmDiscard()) return; detail = null; submission = null; feedback.Clear(); }
+ async Task SaveAnswer() {
+  if (detail is null || busy || !Active) return; var g = generation; var request = pendingSave ??= new(submission?.RowVersion, answer); busy = true; error = null;
+  try { var result = await Api.SaveSubmissionAsync(detail.Id, request, lifetime.Token); if (Active && g == generation) { submission = result; answer = result.Text; pendingSave = null; saveUncertain = false; } }
+  catch (IdentityApiException ex) when (ex.StatusCode == HttpStatusCode.Conflict && saveUncertain) {
+   try { var latest = await Api.SubmissionAsync(detail.Id, lifetime.Token); if (Active && g == generation) { if (latest.Text == request.Text && latest.SubmittedAt is null) { submission = latest; answer = latest.Text; } else error = T("Conflict"); pendingSave = null; saveUncertain = false; } }
+   catch { if (Active && g == generation) error = T("Failure"); }
+  }
+  catch (IdentityApiException ex) { if (Active && g == generation) { if ((int)ex.StatusCode.GetValueOrDefault() is >= 400 and < 500 && ex.StatusCode != HttpStatusCode.TooManyRequests && !saveUncertain) pendingSave = null; else saveUncertain = true; error = T(ex.StatusCode == HttpStatusCode.Conflict ? "Conflict" : "Failure"); } }
+  catch { if (Active && g == generation) { saveUncertain = true; error = T("Failure"); } }
+  finally { if (Active && g == generation) busy = false; }
+ }
+ async Task Submit() {
+  if (detail is null || submission is null || busy || pendingSave is not null || !Active) return;
+  if (submitKey is null && !await JS.InvokeAsync<bool>("confirm", T("ConfirmSubmit"))) return;
+  var g = generation; submitKey ??= Guid.NewGuid(); busy = true; error = null; submissionUnavailable = false;
+  try { var result = await Api.SubmitAsync(detail.Id, submission.RowVersion, submitKey.Value, lifetime.Token); if (Active && g == generation) { submission = result; answer = result.Text; submitKey = null; submitUncertain = false; } }
+  catch (IdentityApiException ex) when (ex.StatusCode is HttpStatusCode.Conflict or HttpStatusCode.NotFound or HttpStatusCode.Forbidden) {
+   await ReconcileSubmission(g);
+  }
+  catch (IdentityApiException ex) { if (Active && g == generation) { if ((int)ex.StatusCode.GetValueOrDefault() is >= 400 and < 500 && ex.StatusCode != HttpStatusCode.TooManyRequests && !submitUncertain) submitKey = null; else submitUncertain = true; error = T(ex.StatusCode == HttpStatusCode.Conflict ? "Conflict" : "Failure"); } }
+  catch { if (Active && g == generation) { submitUncertain = true; error = T("Failure"); } }
+  finally { if (Active && g == generation) busy = false; }
+ }
+ async Task ReconcileSubmission(long g) {
+  if (!Active || g != generation || detail is null) return;
+  try {
+   var latest = await Api.SubmissionAsync(detail.Id, lifetime.Token);
+   if (!Active || g != generation) return;
+   // A confirmed submitted answer is immutable, even when another tab used a
+   // different key. A current draft proves the attempted submit did not commit.
+   submission = latest; submitKey = null; submitUncertain = false;
+   if (latest.SubmittedAt is not null) answer = latest.Text;
+   else error = T("Conflict");
+  }
+  catch (IdentityApiException ex) when (ex.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Forbidden) {
+   if (Active && g == generation) { submitUncertain = true; submissionUnavailable = true; error = T("SubmissionUnavailable"); }
+  }
+  catch { if (Active && g == generation) { submitUncertain = true; error = T("Failure"); } }
+ }
+ async Task LeaveUnavailableSubmission() {
+  if (!Active || busy || !submissionUnavailable) return; var g = generation;
+  if (!await JS.InvokeAsync<bool>("confirm", T("ConfirmLeaveUnavailable")) || !Active || g != generation) return;
+  // This acknowledges that the result cannot be inspected; it never retries
+  // with a new key or changes/removes a possibly committed server submission.
+  var id = detail?.Id; submitKey = null; submitUncertain = submissionUnavailable = false;
+  detail = null; submission = null; answer = ""; rows = rows.Where(x => x.Id != id).ToArray(); error = null;
+ }
+ async Task LoadSubmissions() { if (detail is null) return; var g = generation; var id = detail.Id; await Action(async () => { var result = await Api.SubmissionsAsync(id, submissionPage, 30, lifetime.Token); if (!Active || g != generation) return; submissions = result.Items; submissionTotal = result.Total; feedback.Clear(); }); }
+ async Task PreviousSubmissions() { if (!await ConfirmDiscard()) return; submissionPage--; await LoadSubmissions(); } async Task NextSubmissions() { if (!await ConfirmDiscard()) return; submissionPage++; await LoadSubmissions(); }
+ string FeedbackText(CourseworkSubmissionResponse p) => feedback.TryGetValue(p.StudentId, out var value) ? value : p.Feedback ?? ""; void SetFeedback(int id, string value) => feedback[id] = value;
+ async Task SaveFeedback(CourseworkSubmissionResponse p) { if (detail is null) return; var g = generation; await Action(async () => { var result = await Api.FeedbackAsync(detail.Id, p.StudentId, p.RowVersion, FeedbackText(p), lifetime.Token); if (!Active || g != generation) return; submissions = submissions.Select(x => x.StudentId == p.StudentId ? result with { StudentName = x.StudentName } : x).ToArray(); feedback.Remove(p.StudentId); }); }
+ async Task Action(Func<Task> action) { if (!Active || busy) return; var g = generation; busy = true; error = null; try { await action(); } catch (IdentityApiException e) { if (Active && g == generation) error = T(e.StatusCode == HttpStatusCode.Conflict ? "Conflict" : "Failure"); } catch { if (Active && g == generation) error = T("Failure"); } finally { if (Active && g == generation) busy = false; } }
+ public async Task<bool> ConfirmLeaveAsync() { if (busy || Pending) { error = T("Pending"); return false; } return await ConfirmDiscard(); }
+ async Task BeforeNavigation(LocationChangingContext context) { if (!await ConfirmLeaveAsync()) context.PreventNavigation(); }
+ public void Dispose() { if (pending is not null) Creation.MarkUncertain(); accountRegistration?.Dispose(); Session.Changed -= SessionChanged; lifetime.Cancel(); lifetime.Dispose(); }
+}

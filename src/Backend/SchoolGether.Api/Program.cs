@@ -1,3 +1,5 @@
+using SchoolGether.Infrastructure.Coursework;
+using SchoolGether.Infrastructure.Conversations;
 using SchoolGether.Infrastructure.Learning;
 using SchoolGether.Infrastructure.Calendar;
 using SchoolGether.Api.Calendar;
@@ -57,6 +59,9 @@ builder.Services.AddAcademicModule();
 builder.Services.AddCalendarModule();
 builder.Services.AddLearningPlans();
 builder.Services.AddLearningMaterials();
+builder.Services.AddConversations();
+builder.Services.AddCoursework();
+builder.Services.AddExceptionHandler<SchoolGether.Api.Coursework.CourseworkExceptionHandler>();
 builder.Services.AddExceptionHandler<SchoolGether.Api.Learning.LearningMaterialExceptionHandler>();
 builder.Services.AddExceptionHandler<CalendarExceptionHandler>();
 builder.Services.AddScoped<AcademicRefusalAudit>();

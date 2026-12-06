@@ -25,6 +25,8 @@
     private bool internalNote, conflict, replacing;
     private int fileKey;
     private readonly List<SupportUpload> files = [];
+    protected override bool HasAccountDraft => !string.IsNullOrWhiteSpace(text) || files.Count > 0 || State.Draft is not null;
+    protected override bool HasPendingAccountWrite => State.IsSending || State.DeliveryUncertain;
     private Task DraftAsync(bool replace = false) => State.SetDraftAsync(text, internalNote, files, replace, Lifetime.Token);
     private async Task TextAsync(ChangeEventArgs e) { text = e.Value?.ToString() ?? ""; await RunAsync(() => DraftAsync()); }
     private async Task ModeAsync(bool value) { internalNote = value; await RunAsync(() => DraftAsync()); }

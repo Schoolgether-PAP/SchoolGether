@@ -75,3 +75,23 @@ internal sealed class FailingRefreshTokenStore : IRefreshTokenStore
     public Task WriteAsync(string? value, CancellationToken cancellationToken)
         => value is null ? inner.WriteAsync(null, cancellationToken) : throw new IOException("Storage unavailable");
 }
+
+internal sealed class TestAccountArchive : IAccountArchive
+{
+    public event Action<int>? AccountRemoved { add { } remove { } }
+    public bool CoordinationAvailable { get; set; } = true;
+    public Task<bool> CanCoordinateAsync(CancellationToken ct) => Task.FromResult(CoordinationAvailable);
+    private readonly Dictionary<int, (SchoolGether.Contracts.Identity.AccountResponse Account, string? Token)> accounts = new();
+    private int? active;
+    private readonly SemaphoreSlim gate = new(1, 1);
+    public Task<IReadOnlyList<SchoolGether.Contracts.Identity.AccountResponse>> ListAccountsAsync(CancellationToken ct)
+        => Task.FromResult<IReadOnlyList<SchoolGether.Contracts.Identity.AccountResponse>>(accounts.Values.Select(x => x.Account).ToArray());
+    public Task<string?> ReadAccountAsync(int id, CancellationToken ct) => Task.FromResult(accounts.TryGetValue(id, out var item) ? item.Token : null);
+    public Task SaveAccountAsync(SchoolGether.Contracts.Identity.AccountResponse account, string? token, CancellationToken ct) { accounts[account.Id] = (account, token); return Task.CompletedTask; }
+    public Task RemoveAccountAsync(int id, CancellationToken ct) { accounts.Remove(id); return Task.CompletedTask; }
+    public Task<int?> ReadActiveAccountAsync(CancellationToken ct) => Task.FromResult(active);
+    public Task SetActiveAccountAsync(int? id, CancellationToken ct) { active = id; return Task.CompletedTask; }
+    public Task<string?> ReadAsync(CancellationToken ct) => active is int id ? ReadAccountAsync(id, ct) : Task.FromResult<string?>(null);
+    public Task WriteAsync(string? token, CancellationToken ct) { if (active is int id && accounts.TryGetValue(id, out var item)) accounts[id] = (item.Account, token); return Task.CompletedTask; }
+    public async Task<T> WithAccountLockAsync<T>(int id, Func<Task<T>> action, CancellationToken ct) { await gate.WaitAsync(ct); try { return await action(); } finally { gate.Release(); } }
+}

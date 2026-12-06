@@ -23,6 +23,8 @@
     private readonly List<SupportUpload> files = [];
     private CreateSupportTicketRequest? pending;
     private bool uncertain, replacing;
+    protected override bool HasAccountDraft => !string.IsNullOrWhiteSpace(subject) || !string.IsNullOrWhiteSpace(description) || files.Count > 0 || category != "Access" || priority != "Normal";
+    protected override bool HasPendingAccountWrite => uncertain;
     private int fileKey;
     private ElementReference heading;
     protected override async Task OnAfterRenderAsync(bool firstRender) { if (firstRender) await heading.FocusAsync(); }

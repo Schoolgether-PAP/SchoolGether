@@ -9,11 +9,11 @@
 
 @if (Session.Account?.Role == "PlatformAdmin")
 {
-    <SchoolGether.Web.Platform.PlatformPanel @key="Session.Account.Id" SignOut="SignOutAsync" />
+    <SchoolGether.Web.Platform.PlatformPanel @key="(Session.Account.Id, Session.Generation)" SignOut="SignOutAsync" />
 }
 else if (Session.Account?.Role == "InstitutionAdmin")
 {
-    <SchoolGether.Web.Institutions.InstitutionPanel @key="Session.Account.Id" SignOut="SignOutAsync" />
+    <SchoolGether.Web.Institutions.InstitutionPanel @key="(Session.Account.Id, Session.Generation)" SignOut="SignOutAsync" />
 }
 else if (Session.Account is { } member)
 {
@@ -76,7 +76,18 @@ else
                     <button class="primary-action" type="submit">@T(busyAction == "logout" ? "SigningOut" : busyAction == "login" ? "SigningIn" : "SignIn")</button>
                 </fieldset>
             </form>
-            <p class="account-help">@T("AccountHelp")<br /><strong>@T("AccessHelp")</strong></p>
+            @if (savedAccounts.Count > 0)
+            {
+                <section aria-label="@T("AccountsTitle")">
+                    <h2>@T("AccountsTitle")</h2>
+                    @foreach (var saved in savedAccounts)
+                    {
+                        <div @key="saved.Account.Id"><strong>@saved.Account.Name</strong> <span>@saved.Account.Email · @AccountRole(saved.Account.Role)</span>
+                        @if (saved.NeedsSignIn) { <button type="button" @onclick="() => Reenter(saved.Account.Email)">@T("AccountReauthenticate")</button> }
+                        else { <button type="button" disabled="@busy" @onclick="() => SwitchAsync(saved.Account.Id)">@T("AccountSwitch")</button> }</div>
+                    }
+                </section>
+            }            <p class="account-help">@T("AccountHelp")<br /><strong>@T("AccessHelp")</strong></p>
             @if (!Configuration.IsConfigured)
             {
                 <p class="feedback error-message" role="alert">@T("ConfigurationError")</p>
@@ -92,6 +103,8 @@ else
 }
 @code {
     private readonly CancellationTokenSource lifetime = new();
+    private IReadOnlyList<SavedAccount> savedAccounts = [];
+    private long accountsLoadVersion;
     private string email = "";
     private string password = "";
     private string? emailError;
@@ -112,6 +125,12 @@ else
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (firstRender && Configuration.IsConfigured && Session.Account is null)
+        {
+            try { await Session.RestoreAsync(lifetime.Token); } catch (SessionExpiredException) { } catch { SetMessage("NetworkError", true); }
+            await LoadAccountsAsync();
+            await InvokeAsync(StateHasChanged);
+        }
         if (focusHeading && Session.Account is null)
         {
             focusHeading = false;
@@ -125,17 +144,39 @@ else
     }
 
     protected override void OnInitialized() => Session.Changed += SessionChanged;
-    private void SessionChanged() => _ = InvokeAsync(() =>
+    private void SessionChanged() => _ = InvokeAsync(async () =>
     {
         if (Session.Account is null && busyAction is not ("login" or "logout"))
         {
-            SetMessage("SessionExpired", true);
+            SetMessage(Session.RevocationUnconfirmed ? "LocalSignOut" : "SessionExpired", true);
             focusEmail = true;
         }
 
+        if (Session.Account is null) await LoadAccountsAsync();
         StateHasChanged();
     });
 
+    private static string AccountRole(string role) => UiMessages.Get(role switch { "Teacher" => "RoleTeacher", "Student" => "RoleStudent", "InstitutionAdmin" => "RoleInstitutionAdmin", _ => "RolePlatformAdmin" });
+    private async Task LoadAccountsAsync()
+    {
+        var version = ++accountsLoadVersion;
+        try
+        {
+            var loaded = await Session.ListAccountsAsync(lifetime.Token);
+            if (version == accountsLoadVersion && !lifetime.IsCancellationRequested) savedAccounts = loaded;
+        }
+        catch { if (version == accountsLoadVersion) savedAccounts = []; }
+    }
+    private void Reenter(string address) { email = address; password = ""; focusEmail = true; }
+    private async Task SwitchAsync(int id)
+    {
+        if (busy) return;
+        BeginAction("login");
+        try { await Session.SwitchAccountAsync(id, lifetime.Token); }
+        catch (SessionExpiredException) { SetMessage("SessionExpired", true); await LoadAccountsAsync(); }
+        catch (Exception exception) { SetRequestError(exception); }
+        finally { EndAction(); }
+    }
     private void TogglePassword() => showPassword = !showPassword;
 
     private async Task SignInAsync()
@@ -186,7 +227,7 @@ else
         }
         catch (SessionExpiredException)
         {
-            SetMessage("SessionExpired", true);
+            SetMessage(Session.RevocationUnconfirmed ? "LocalSignOut" : "SessionExpired", true);
             focusEmail = true;
         }
         catch (Exception exception)
@@ -221,6 +262,7 @@ else
             passwordError = null;
             showPassword = false;
             focusEmail = true;
+            await LoadAccountsAsync();
             EndAction();
         }
     }

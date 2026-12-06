@@ -5,6 +5,7 @@
 @using System.Net
 @inject CalendarApiClient Api
 @inject IdentitySession Session
+@inject SchoolGether.Web.Identity.AccountChangeGuard AccountGuard
 @implements IDisposable
 
 <section class="school-calendar" aria-labelledby="calendar-title">
@@ -55,6 +56,7 @@
 
 @code {
  CancellationTokenSource lifetime=new();
+ IDisposable? accountGuardRegistration;
  static readonly TimeZoneInfo Lisbon=TimeZoneInfo.FindSystemTimeZoneById("Europe/Lisbon");
  string identity="";
  long generation, lifecycle; bool busy,week,editing,conflict; string? error,notice; int page=1,total;
@@ -72,7 +74,7 @@
  static DateTime Local(DateTimeOffset value)=>TimeZoneInfo.ConvertTime(value,Lisbon).DateTime;
  static DateTimeOffset Utc(DateTime value){var local=DateTime.SpecifyKind(value,DateTimeKind.Unspecified);if(Lisbon.IsInvalidTime(local)||Lisbon.IsAmbiguousTime(local))throw new ArgumentException();return new(TimeZoneInfo.ConvertTimeToUtc(local,Lisbon));}
  bool CanEdit(EventResponse e)=>e.Status is "Pending" or "Published"&&(Role=="InstitutionAdmin"||Role=="Teacher"&&e.Status=="Pending"&&e.CreatedBy==Session.Account?.Id);
- protected override async Task OnInitializedAsync(){generation=Session.Generation;identity=Identity;Session.Changed+=SessionChanged;if(Allowed)await Reload();}
+ protected override async Task OnInitializedAsync(){accountGuardRegistration=AccountGuard.Register(()=>(busy || pendingCreate is not null,editing));generation=Session.Generation;identity=Identity;Session.Changed+=SessionChanged;if(Allowed)await Reload();}
  void SessionChanged()
  {
   if(generation==Session.Generation&&identity==Identity)return;
@@ -111,5 +113,5 @@
   catch(Exception ex){if(Current(cycle))Failure(ex);}
   finally{if(Current(cycle))busy=false;}
  }
- public void Dispose(){Session.Changed-=SessionChanged;lifetime.Cancel();lifetime.Dispose();}
+ public void Dispose(){accountGuardRegistration?.Dispose();Session.Changed-=SessionChanged;lifetime.Cancel();lifetime.Dispose();}
 }
