@@ -1,6 +1,6 @@
 # Chat, tarefas e várias contas — proposta de funcionamento
 
-Estado: proposta para aprovação; não implementada nem publicada.
+Estado: funcionamento aprovado pelo utilizador em 06/12/2026 ("pode prosseguir com o as implementações do site"); implementação em curso, sem publicação.
 
 ## Pedido confirmado
 
