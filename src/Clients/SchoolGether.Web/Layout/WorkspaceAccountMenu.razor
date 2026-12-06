@@ -1,0 +1,132 @@
+@inject IdentitySession Session
+@inject SchoolGether.Web.Identity.AccountChangeGuard AccountGuard
+<div class="account-actions" @onkeydown="HandleKeyAsync">
+    @if (profileOpen || settingsOpen)
+    {
+        <button class="account-menu-dismiss" type="button" tabindex="-1" aria-label="@WorkspaceMessages.Get("CloseMenu")" @onclick="Close" />
+    }
+    <div class="account-menu-anchor">
+        <button class="account-profile-toggle" type="button" aria-label="@WorkspaceMessages.Get("AccountMenu")" aria-expanded="@(profileOpen ? "true" : "false")" aria-controls="workspace-profile-menu" @ref="profileToggle" @onclick="ToggleProfileAsync">
+            <span class="account-avatar" aria-hidden="true">@Initial</span><span class="account-profile-label"><strong>@Name</strong><small>@Role</small></span><WorkspaceIcon Name="ChevronDown" />
+        </button>
+        @if (profileOpen)
+        {
+            <div class="account-popover" id="workspace-profile-menu">
+                <div class="account-menu-heading"><strong>@Name</strong><span>@Role</span></div>
+                <h2>@UiMessages.Get("AccountsTitle")</h2>
+                @foreach (var saved in accounts)
+                {
+                    <div class="account-menu-heading" @key="saved.Account.Id">
+                        <strong>@saved.Account.Name</strong><span>@saved.Account.Email · @AccountRole(saved.Account.Role)</span>
+                        @if (saved.Account.Id == Session.Account?.Id) { <span>@UiMessages.Get("AccountActive")</span> }
+                        else if (saved.NeedsSignIn) { <button type="button" disabled="@(Busy || accountBusy)" @onclick="() => Reauthenticate(saved.Account.Email)">@UiMessages.Get("AccountReauthenticate")</button> }
+                        else { <button type="button" disabled="@(Busy || accountBusy)" @onclick="() => SwitchAsync(saved.Account.Id)">@UiMessages.Get("AccountSwitch")</button> }
+                        <button type="button" disabled="@(Busy || accountBusy)" @onclick="() => RemoveAsync(saved.Account.Id)">@UiMessages.Get("AccountRemove")</button>
+                    </div>
+                }
+                <button type="button" class="account-menu-action" disabled="@(Busy || accountBusy)" @onclick="StartAdd">@UiMessages.Get("AccountAdd")</button>
+                @if (adding)
+                {
+                    <form @onsubmit="AddAsync" @onsubmit:preventDefault>
+                        <label>@UiMessages.Get("Email") <input type="email" autocomplete="username" required @bind="email" /></label>
+                        <label>@UiMessages.Get("Password") <input type="password" autocomplete="current-password" required @bind="password" /></label>
+                        <button type="submit" disabled="@accountBusy">@UiMessages.Get("SignIn")</button>
+                    </form>
+                }
+                <button type="button" class="account-menu-action" disabled="@(Busy || accountBusy)" @onclick="RemoveAllAsync">@UiMessages.Get("AccountSignOutAll")</button>
+                @if (accountMessage is not null) { <p role="alert">@accountMessage</p> }
+                <button type="button" class="account-menu-action" @onclick="OpenProfileAsync"><WorkspaceIcon Name="Profile" />@UiMessages.Get("ProfileTitle")</button>
+                <button type="button" class="account-menu-action" disabled="@Busy" @onclick="SignOutAsync"><WorkspaceIcon Name="Exit" />@UiMessages.Get("SignOut")</button>
+            </div>
+        }
+    </div>
+    <div class="account-menu-anchor">
+        <button class="account-settings-toggle" type="button" aria-label="@WorkspaceMessages.Get("SettingsMenu")" aria-expanded="@(settingsOpen ? "true" : "false")" aria-controls="workspace-settings-menu" @ref="settingsToggle" @onclick="ToggleSettings"><WorkspaceIcon Name="More" /></button>
+        @if (settingsOpen)
+        {
+            <div class="account-popover" id="workspace-settings-menu">
+                <h2>@WorkspaceMessages.Get("Settings")</h2>
+                <AppearanceControls Expanded />
+                <a class="account-menu-action" href="../"><WorkspaceIcon Name="External" />@UiMessages.Get("PublicBack")</a>
+            </div>
+        }
+    </div>
+</div>
+@code {
+    [Parameter] public string Name { get; set; } = "";
+    [Parameter] public string Role { get; set; } = "";
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback ProfileRequested { get; set; }
+    [Parameter] public EventCallback SignOut { get; set; }
+    private bool profileOpen, settingsOpen, accountBusy, adding;
+    private string email = "", password = "";
+    private string? accountMessage;
+    private IReadOnlyList<SavedAccount> accounts = [];
+    private ElementReference profileToggle, settingsToggle;
+    private string Initial => Name.Trim().FirstOrDefault().ToString().ToUpperInvariant();
+    private void Close() { profileOpen = false; settingsOpen = false; }
+    private void ToggleProfile() { profileOpen = !profileOpen; settingsOpen = false; }
+    private async Task ToggleProfileAsync() { ToggleProfile(); if (profileOpen) await LoadAccountsAsync(); }
+    private void ToggleSettings() { settingsOpen = !settingsOpen; profileOpen = false; }
+    private static string AccountRole(string role) => UiMessages.Get(role switch { "Teacher" => "RoleTeacher", "Student" => "RoleStudent", "InstitutionAdmin" => "RoleInstitutionAdmin", _ => "RolePlatformAdmin" });
+    private async Task LoadAccountsAsync() { try { accounts = await Session.ListAccountsAsync(); } catch { accountMessage = UiMessages.Get("AccountChangeError"); } }
+    private async Task<bool> AllowedAsync()
+    {
+        if (Busy || accountBusy) return false;
+        if (!Busy && await AccountGuard.CanChangeAsync()) return true;
+        accountMessage = UiMessages.Get("AccountChangeBlocked");
+        return false;
+    }
+    private async Task<bool> GuardActivationAsync()
+    {
+        if (!Busy && await AccountGuard.CanChangeAsync()) return true;
+        accountMessage = UiMessages.Get("AccountChangeBlocked");
+        return false;
+    }    private void StartAdd() { adding = true; email = ""; password = ""; accountMessage = null; }
+    private void Reauthenticate(string address) { adding = true; email = address; password = ""; accountMessage = null; }
+    private async Task AddAsync()
+    {
+        if (Busy || accountBusy) return;
+        accountBusy = true; accountMessage = null;
+        try { await Session.AddAccountAsync(new(email.Trim(), password), GuardActivationAsync); adding = false; Close(); }
+        catch (OperationCanceledException) { }
+        catch { accountMessage = UiMessages.Get("AccountChangeError"); }
+        finally { password = ""; accountBusy = false; }
+    }
+    private async Task SwitchAsync(int id)
+    {
+        if (Busy || accountBusy) return;
+        accountBusy = true; accountMessage = null;
+        try { await Session.SwitchAccountAsync(id, GuardActivationAsync); Close(); }
+        catch (OperationCanceledException) { }
+        catch { accountMessage = UiMessages.Get("AccountChangeError"); await LoadAccountsAsync(); }
+        finally { accountBusy = false; }
+    }
+    private async Task RemoveAsync(int id)
+    {
+        if (id == Session.Account?.Id && !await AllowedAsync()) return;
+        if (Busy || accountBusy) return;
+        accountBusy = true; accountMessage = null;
+        try { if (!await Session.RemoveAccountAsync(id)) accountMessage = UiMessages.Get("AccountRevocationUnconfirmed"); await LoadAccountsAsync(); }
+        catch { accountMessage = UiMessages.Get("AccountChangeError"); }
+        finally { accountBusy = false; }
+    }
+    private async Task RemoveAllAsync()
+    {
+        if (!await AllowedAsync()) return;
+        accountBusy = true; accountMessage = null;
+        try { if (!await Session.SignOutAllAsync()) accountMessage = UiMessages.Get("AccountRevocationUnconfirmed"); await LoadAccountsAsync(); }
+        catch { accountMessage = UiMessages.Get("AccountChangeError"); }
+        finally { accountBusy = false; }
+    }
+    private async Task OpenProfileAsync() { Close(); await ProfileRequested.InvokeAsync(); }
+    private async Task SignOutAsync() { if (!await AllowedAsync()) return; Close(); await SignOut.InvokeAsync(); }
+    private async Task HandleKeyAsync(KeyboardEventArgs args)
+    {
+        if (args.Key != "Escape") return;
+        var wasProfile = profileOpen; var wasSettings = settingsOpen;
+        Close();
+        if (wasProfile) await profileToggle.FocusAsync();
+        else if (wasSettings) await settingsToggle.FocusAsync();
+    }
+}

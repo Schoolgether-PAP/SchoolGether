@@ -1,0 +1,96 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Title">
+    <value>Chat</value>
+  </data>
+  <data name="Search">
+    <value>Pesquisar conversas</value>
+  </data>
+  <data name="Find">
+    <value>Pesquisar</value>
+  </data>
+  <data name="New">
+    <value>Nova conversa</value>
+  </data>
+  <data name="Recipients">
+    <value>Procurar destinatário</value>
+  </data>
+  <data name="Empty">
+    <value>Ainda não existem conversas.</value>
+  </data>
+  <data name="NoResults">
+    <value>Não foram encontrados resultados.</value>
+  </data>
+  <data name="Choose">
+    <value>Escolha uma conversa ou inicie uma nova.</value>
+  </data>
+  <data name="Back">
+    <value>Voltar</value>
+  </data>
+  <data name="Previous">
+    <value>Anterior</value>
+  </data>
+  <data name="Next">
+    <value>Seguinte</value>
+  </data>
+  <data name="Older">
+    <value>Mensagens anteriores</value>
+  </data>
+  <data name="Message">
+    <value>Mensagem</value>
+  </data>
+  <data name="Send">
+    <value>Enviar</value>
+  </data>
+  <data name="Sending">
+    <value>A enviar…</value>
+  </data>
+  <data name="Pending">
+    <value>Não foi possível confirmar o envio. Tente novamente para resolver o pedido.</value>
+  </data>
+  <data name="Failure">
+    <value>Não foi possível carregar os dados. Tente novamente.</value>
+  </data>
+  <data name="Loading">
+    <value>A carregar…</value>
+  </data>
+  <data name="Me">
+    <value>Eu</value>
+  </data>
+  <data name="Close">
+    <value>Fechar</value>
+  </data>
+  <data name="Discard">
+    <value>Descartar a mensagem não enviada?</value>
+  </data>
+  <data name="PendingOpen">
+    <value>Não foi possível confirmar a abertura. Tente novamente para resolver o pedido.</value>
+  </data>
+  <data name="Retry">
+    <value>Tentar novamente</value>
+  </data>
+  <data name="Unavailable">
+    <value>Esta conversa deixou de estar disponível.</value>
+  </data>
+  <data name="StorageFailure">
+    <value>Não foi possível guardar o pedido neste navegador. O pedido não foi enviado. Volte a abrir o Chat para tentar novamente.</value>
+  </data>
+  <data name="Rejected">
+    <value>O pedido foi recusado. Reveja a mensagem ou escolha um destinatário disponível.</value>
+  </data>
+  <data name="Confirmed">
+    <value>O pedido anterior foi confirmado. A conversa deixou de estar disponível.</value>
+  </data>
+</root>

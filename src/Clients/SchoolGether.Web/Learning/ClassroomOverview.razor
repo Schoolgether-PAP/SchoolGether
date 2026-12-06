@@ -7,7 +7,7 @@
 <section class="classroom-overview" aria-labelledby="classrooms-heading" aria-busy="@(busy ? "true" : "false")">
  <div class="classrooms-heading"><div><h1 id="classrooms-heading" tabindex="-1" @ref="heading">@(directory.Selected?.ClassName ?? T("Title"))</h1><p>@T(Session.Account?.Role == "Teacher" ? "TeacherIntro" : "StudentIntro")</p></div></div>
  <form class="classrooms-filter" @onsubmit="Load" @onsubmit:preventDefault>
-  <label for="classroom-year">@T("Year")<input id="classroom-year" maxlength="9" required @bind="year" @bind:event="oninput" disabled="@busy" /></label>
+  <label for="classroom-year">@T("Year")<AcademicYearSelect Id="classroom-year" @bind-Value="year" Disabled="@busy" /></label>
   <button type="submit" disabled="@busy">@T("Refresh")</button>
  </form>
  @if (error is not null) { <p class="feedback error-message" role="alert">@error</p> }

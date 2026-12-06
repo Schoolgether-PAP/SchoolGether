@@ -6,5 +6,5 @@ using SchoolGether.Web.Identity;
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
-builder.Services.AddMemoryIdentitySession(builder.Configuration["Api:BaseUrl"], builder.HostEnvironment.IsDevelopment());
+builder.Services.AddBrowserIdentitySession(builder.Configuration["Api:BaseUrl"], builder.HostEnvironment.IsDevelopment());
 await builder.Build().RunAsync();

@@ -30,13 +30,15 @@ public sealed class IdentityFactory : WebApplicationFactory<Program>
     private readonly bool supportEnabled;
     private readonly string? migrationTarget;
     private readonly IAuditWriter? auditWriter;
+    private readonly Microsoft.EntityFrameworkCore.Diagnostics.IInterceptor[] interceptors;
     private readonly string supportFilesRoot = Path.Combine(Path.GetTempPath(), "schoolgether-support-test-" + Guid.NewGuid().ToString("N"));
     public string PrivateKey { get; }
     public int InstitutionA { get; private set; }
     public int InstitutionB { get; private set; }
 
-    public IdentityFactory(IInstitutionDirectory? institutionDirectory = null, string? mySqlConnectionString = null, bool onboardingEnabled = false, IAuditWriter? auditWriter = null, string? migrationTarget = null, bool supportEnabled = false, bool concurrentSqlite = false)
+    public IdentityFactory(IInstitutionDirectory? institutionDirectory = null, string? mySqlConnectionString = null, bool onboardingEnabled = false, IAuditWriter? auditWriter = null, string? migrationTarget = null, bool supportEnabled = false, bool concurrentSqlite = false, Microsoft.EntityFrameworkCore.Diagnostics.IInterceptor[]? interceptors = null)
     {
+        this.interceptors = interceptors ?? [];
         this.concurrentSqlite = concurrentSqlite;
         if (concurrentSqlite) Directory.CreateDirectory(supportFilesRoot);
         connection = new SqliteConnection(concurrentSqlite ? $"Data Source={Path.Combine(supportFilesRoot, "database.sqlite")};Pooling=False;Default Timeout=10" : "Data Source=:memory:");
@@ -74,6 +76,7 @@ public sealed class IdentityFactory : WebApplicationFactory<Program>
             services.RemoveAll<IDbContextOptionsConfiguration<SchoolGetherDbContext>>();
             services.AddDbContext<SchoolGetherDbContext>(options =>
             {
+                options.AddInterceptors(interceptors);
                 if (mySqlConnectionString is null) { if (concurrentSqlite) options.UseSqlite(connection.ConnectionString); else options.UseSqlite(connection); }
                 else options.UseMySQL(mySqlConnectionString);
             });

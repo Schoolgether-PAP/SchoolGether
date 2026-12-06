@@ -7,10 +7,8 @@
         <header class="platform-topbar">
             <a class="workspace-brand" href="../"><img src="images/schoolgether-badge.png" alt="SchoolGether" /><strong>@T("Brand")</strong></a>
             <button type="button" class="mobile-menu" @onclick="() => menu = true">@T("Menu")</button>
-            <div class="workspace-breadcrumb"><span>@T("PlatformAdministration")</span><span aria-hidden="true">/</span><strong>@T(area)</strong></div>
             <div class="area-search"><label class="sr-only" for="area-search">@T("SearchAreas")</label><WorkspaceIcon Name="Search" /><input id="area-search" type="search" placeholder="@T("SearchAreas")" @bind="search" @bind:event="oninput" /></div>
-            <AppearanceControls Sidebar />
-            <button class="topbar-profile" type="button" aria-label="@T("ProfileTitle")" @onclick='() => NavigateAsync("PlatformProfile")'><span class="account-avatar" aria-hidden="true">@Initial</span></button>
+            <WorkspaceAccountMenu Name="@(Session.Account?.Name ?? "")" Role="@T(context?.IsMaster == true ? "Master" : "RolePlatformAdmin")" Busy="@Busy" ProfileRequested='() => NavigateAsync("PlatformProfile")' SignOut="SignOut" />
         </header>
     <aside class="platform-sidebar">
         <p class="workspace-context">@T("PlatformAdministration")</p>
@@ -28,8 +26,6 @@
             @if (recent.Count > 0) { <span>@T("RecentAreas")</span> }
             @foreach (var item in recent.Where(Areas.Contains)) { <button type="button" @onclick="() => NavigateAsync(item)">@T(item)</button> }
         </details>
-        <div class="workspace-account"><span class="account-avatar" aria-hidden="true">@Initial</span><div><strong>@Session.Account?.Name</strong><span>@T("PlatformAdministration")</span></div><button type="button" aria-label="@T("SignOut")" title="@T("SignOut")" @onclick="SignOut"><WorkspaceIcon Name="Exit" /></button></div>
-        <a class="workspace-return" href="../"><WorkspaceIcon Name="External" />@T("PublicBack")</a>
     </aside>
     <div class="platform-main">
         <section class="platform-workspace" aria-busy="@(Busy ? "true" : "false")">
@@ -71,14 +67,13 @@
     private PlatformContextResponse? context;
     private string area = "Overview", search = "";
     private bool menu;
-    private string Initial => Session.Account?.Name.Trim().FirstOrDefault().ToString().ToUpperInvariant() ?? "S";
     private bool? institutionFilter;
     private void SetContext(PlatformContextResponse value) { context = value; Context = value; }
     private async Task FilterInstitutionsAsync(bool? suspended) { institutionFilter = suspended; await NavigateAsync("Institutions", true); }
     private readonly HashSet<string> favorites = [];
     private readonly List<string> recent = [];
     private List<string> Areas => ["Overview", ..(context is not null && (Can(PlatformPermissions.InstitutionsRead) || Can(PlatformPermissions.InstitutionsWrite)) ? new[] { "Institutions" } : []), ..(context?.IsMaster == true ? new[] { "Administrators" } : []), ..(context is not null && Can(PlatformPermissions.AuditRead) ? new[] { "Audit" } : []), ..(context is not null && Can(PlatformPermissions.SupportRead) ? new[] { "Support" } : []), "PlatformProfile"];
-    private IEnumerable<string> FilteredAreas => Areas.Where(x => string.IsNullOrWhiteSpace(search) || T(x).Contains(search, StringComparison.CurrentCultureIgnoreCase));
+    private IEnumerable<string> FilteredAreas => Areas.Where(x => x != "PlatformProfile" && (string.IsNullOrWhiteSpace(search) || T(x).Contains(search, StringComparison.CurrentCultureIgnoreCase)));
     protected override Task OnInitializedAsync() => LoadContextAsync();
     private Task LoadContextAsync() => RunAsync(Api.GetContextAsync, value => { context = value; Context = value; });
     private async Task NavigateAsync(string target, bool preserveInstitutionFilter = false)

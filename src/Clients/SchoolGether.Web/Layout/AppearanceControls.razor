@@ -5,6 +5,17 @@
     {
         <button class="sidebar-collapse" type="button" aria-label="@Label(collapsed ? "ExpandMenu" : "CollapseMenu")" title="@Label(collapsed ? "ExpandMenu" : "CollapseMenu")" aria-expanded="@(!collapsed ? "true" : "false")" @onclick="ToggleSidebarAsync"><WorkspaceIcon Name="Menu" /></button>
     }
+    @if (Expanded)
+    {
+        <fieldset class="appearance-options"><legend>@Label("Appearance")</legend>
+            @foreach (var option in new[] { ("system", "System"), ("light", "Light"), ("dark", "Dark") })
+            {
+                <label><input type="radio" name="workspace-theme" value="@option.Item1" checked="@(theme == option.Item1)" @onchange="() => SetThemeAsync(option.Item1)" />@Label(option.Item2)</label>
+            }
+        </fieldset>
+    }
+    else
+    {
     <label class="appearance-control" data-preference="@theme" title="@Label("Appearance")">
         <span class="appearance-symbol" aria-hidden="true">
             <svg class="theme-light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
@@ -13,9 +24,11 @@
         </span>
         <select aria-label="@Label("Appearance")" value="@theme" @onchange="ChangeThemeAsync"><option value="system">@Label("System")</option><option value="light">@Label("Light")</option><option value="dark">@Label("Dark")</option></select>
     </label>
+    }
 </div>
 @code {
     [Parameter] public bool Sidebar { get; set; }
+    [Parameter] public bool Expanded { get; set; }
     private string theme = "system";
     private bool collapsed;
     private static string Label(string key) => PreferencesMessages.Get(key);
@@ -29,7 +42,11 @@
     private async Task ToggleSidebarAsync() => collapsed = await JS.InvokeAsync<bool>("saguiPreferences.toggleSidebar");
     private async Task ChangeThemeAsync(ChangeEventArgs args)
     {
-        theme = args.Value?.ToString() ?? "system";
+        await SetThemeAsync(args.Value?.ToString() ?? "system");
+    }
+    private async Task SetThemeAsync(string value)
+    {
+        theme = value;
         await JS.InvokeVoidAsync("saguiPreferences.setTheme", theme);
     }
     private sealed class PreferenceState { public string Theme { get; set; } = "system"; public bool Collapsed { get; set; } }

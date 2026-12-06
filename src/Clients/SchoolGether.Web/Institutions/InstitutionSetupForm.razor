@@ -28,6 +28,8 @@
     private static readonly string[] Types = ["School", "Faculty", "Polytechnic", "TrainingCenter", "Other"];
     private InstitutionSetupResponse? source;
     private string name = "", type = "Other", locality = "", year = "";
+    protected override bool HasAccountDraft => source is not null && (name != source.Name || type != source.InstitutionType
+        || locality != (source.Locality ?? "") || year != (source.AcademicYear ?? source.SuggestedAcademicYear));
     private long version;
     private string? invalid;
     private bool conflict, focusInvalid;

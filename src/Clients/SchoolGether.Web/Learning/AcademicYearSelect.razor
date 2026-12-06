@@ -1,0 +1,13 @@
+<select id="@Id" class="academic-year-select" aria-label="@ClassroomMessages.Get("Year")" value="@Value" disabled="@Disabled" @onchange="ChangedAsync">
+    @foreach (var year in AcademicYearOptions.List(Value, DateOnly.FromDateTime(DateTime.Today)))
+    {
+        <option value="@year">@year</option>
+    }
+</select>
+@code {
+    [Parameter] public string? Id { get; set; }
+    [Parameter] public string Value { get; set; } = AcademicYearOptions.Current(DateOnly.FromDateTime(DateTime.Today));
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    private Task ChangedAsync(ChangeEventArgs args) => Disabled ? Task.CompletedTask : ValueChanged.InvokeAsync(args.Value?.ToString() ?? Value);
+}
