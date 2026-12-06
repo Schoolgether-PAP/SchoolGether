@@ -59,8 +59,10 @@
 
 - [x] Rever cada diff de forma independente e corrigir problemas importantes; testes afetados após correções.
 - [x] Rever migração/modelo EF e executar API real local/base temporária; percursos docentes/alunos, filtro e pesquisa, troca de contas e ecrã móvel.
-- [ ] Atualizar colaboracao-ia/ESTADO.md e registos, indicar diferenças entre implementado/testado/publicado. Commit/push do ramo fonte com revisão, sem merge ou publicação automática.
+- [x] Atualizar colaboracao-ia/ESTADO.md e registos, indicar diferenças entre implementado/testado/publicado. Commit/push do ramo fonte com revisão, sem merge ou publicação automática.
 
 ## Coordenação e execução
 
 O utilizador autorizou prosseguir; detalhes de implementação delegados. Executar por subagentes conforme skill, sem nova aprovação do mesmo âmbito. Task 1 não edita MemberWorkspace diretamente; coordena alterações com Task 2. Task 2 e Task 3 coordenam Program/DbContext/MemberWorkspace: adicionar apenas o respetivo módulo, sem substituir ficheiros inteiros; Task 3 gera a migração após modelo Chat concluído. Não executar builds .NET concorrentes no mesmo obj/bin. Cada agente regista RED/GREEN e reporta ficheiros/testes/limitações; commits exclusivamente dos seus ficheiros, index coordenado pelo controlador.
+
+Entrega fonte: commit `707cdc4`, PR https://github.com/Schoolgether-PAP/SchoolGether/pull/28 para `feature/workspace-header-approved`, sem merge ou publicação automática. CI consultável nas verificações da PR. Demonstração local e resultados no registo de colaboração.

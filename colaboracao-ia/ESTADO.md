@@ -5,6 +5,7 @@
 - Implementados no ramo `feature/workspace-filters-accounts`: arquivo de contas, Chat privado com pesquisa, tarefas por disciplina e entregas/feedback em texto. Revisões/correções concluídas, sem publicação ou migração de produção.
 - Verificação final: 105 testes ApiClient, 69 Web, 7 Node; testes focados de domínio/HTTP e os dois cenários MySQL temporários aprovados. Migração `20261206143509_ChatAndCoursework` gera cinco tabelas novas; modelo EF sem diferenças pendentes.
 - Demonstração com contas fictícias verificou contas simultâneas, troca/restauro/saída individual, pesquisa e troca de mensagens com atualização automática, tarefa publicada, entrega fixa e feedback. Vista móvel a 390 px sem overflow; computador a 1280 px. Lista após saída e validação do prazo corrigidas e repetidas no navegador.
+- Fonte `707cdc4` enviada; PR [#28](https://github.com/Schoolgether-PAP/SchoolGether/pull/28) para `feature/workspace-header-approved`, sem merge. CI nas verificações da PR.
 - Funcionamento: `docs/chat-coursework-accounts.md`; plano: `docs/superpowers/plans/2026-12-06-chat-tasks-accounts.md`; evidência/limites: `registos/2026-12-06-chat-tarefas-contas-codex.md`. Ecrãs nativos MAUI fora desta etapa Web; contratos/API partilhados.
 
 ## Anos letivos e próximo âmbito — 04/12

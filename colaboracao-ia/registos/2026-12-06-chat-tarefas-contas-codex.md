@@ -39,4 +39,4 @@ A suite standalone de navegador não arrancou por falta de Playwright: não cont
 
 ## Entrega
 
-Fonte verificada e revista, a preparar commit/push e PR. Sem integração, migração ou publicação de produção. Demonstração: `http://127.0.0.1:63447/app/?view=area`, dependente dos processos locais em execução. Host, configuração e dados fictícios ficam fora do repositório, em `C:\PAP\artifacts\collaboration-qa-20261206`. As contas locais não são contas de produção.
+Fonte verificada e revista no commit `707cdc4`, enviado para o ramo `feature/workspace-filters-accounts`. PR [#28](https://github.com/Schoolgether-PAP/SchoolGether/pull/28) aberta para `feature/workspace-header-approved`, sem conflitos detetados no GitHub. As verificações CI ficam associadas à PR; os resultados locais estão documentados acima. Sem integração, migração ou publicação de produção. Demonstração: `http://127.0.0.1:63447/app/?view=area`, dependente dos processos locais em execução. Host, configuração e dados fictícios ficam fora do repositório, em `C:\PAP\artifacts\collaboration-qa-20261206`. As contas locais não são contas de produção.
