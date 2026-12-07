@@ -15,11 +15,16 @@ namespace schoolgether.Pages
         private readonly TimePicker _fim = new() { Time = new TimeSpan(11, 30, 0) };
         private readonly VerticalStackLayout _minhas = new() { Spacing = 0 };
 
+        // a direção (conta da instituição) publica logo; o docente propõe e fica à espera
+        private readonly bool _direcao = SessionService.Current?.Role == "instituicao";
+
         public ProporEventoPage()
         {
-            Ui.Pagina("Propor evento", _raiz, this);
-            _raiz.Add(Ui.Titulo("Propor evento"));
-            _raiz.Add(Ui.Discreto("A direção da escola recebe a proposta e decide. Quando for aprovada, aparece no calendário de todos."));
+            Ui.Pagina(_direcao ? "Criar evento" : "Propor evento", _raiz, this);
+            _raiz.Add(Ui.Titulo(_direcao ? "Criar evento" : "Propor evento"));
+            _raiz.Add(Ui.Discreto(_direcao
+                ? "Como direção, o evento fica logo publicado no calendário de todos."
+                : "A direção da escola recebe a proposta e decide. Quando for aprovada, aparece no calendário de todos."));
             _raiz.Add(Ui.Rotulo("Título"));
             _raiz.Add(Ui.Campo(_titulo));
             _raiz.Add(Ui.Rotulo("Dia"));
@@ -30,10 +35,12 @@ namespace schoolgether.Pages
             _raiz.Add(Ui.Campo(_local));
             _raiz.Add(Ui.Rotulo("Descrição"));
             _raiz.Add(Ui.Campo(_descricao));
-            _raiz.Add(Ui.Botao("📨 Enviar à direção", EnviarAsync));
-            _raiz.Add(Ui.Subtitulo("As minhas propostas"));
+            _raiz.Add(Ui.Botao(_direcao ? "📅 Publicar no calendário" : "📨 Enviar à direção", EnviarAsync));
+            _raiz.Add(Ui.Subtitulo(_direcao ? "Eventos criados pela direção" : "As minhas propostas"));
             _raiz.Add(Ui.Cartao(_minhas));
         }
+
+        private string Autor => _direcao ? EscolaService.Instituicao : EscolaService.NomeDocenteAtual;
 
         protected override void OnAppearing()
         {
@@ -51,8 +58,8 @@ namespace schoolgether.Pages
         private void MostrarMinhas()
         {
             _minhas.Clear();
-            var minhas = ProfessorService.Propostas.Where(p => p.Autor == EscolaService.NomeDocenteAtual).OrderByDescending(p => p.Criada).ToList();
-            if (minhas.Count == 0) _minhas.Add(Ui.Discreto("Ainda não propuseste eventos."));
+            var minhas = ProfessorService.Propostas.Where(p => p.Autor == Autor).OrderByDescending(p => p.Criada).ToList();
+            if (minhas.Count == 0) _minhas.Add(Ui.Discreto(_direcao ? "Ainda não criaram eventos aqui." : "Ainda não propuseste eventos."));
             foreach (var p in minhas)
             {
                 var texto = new VerticalStackLayout { Spacing = 0, Children = { Ui.Texto(p.Titulo), Ui.Discreto($"{p.Inicio:dd/MM} · {p.Inicio:HH:mm}–{p.Fim:HH:mm} · {p.Local}") } };
@@ -86,17 +93,20 @@ namespace schoolgether.Pages
                 : fim <= inicio ? "A hora de fim tem de ser depois da hora de início."
                 : null;
             if (erro is not null) { await DisplayAlertAsync("Falta informação", erro, "OK"); return; }
-            if (!await DisplayAlertAsync("Enviar proposta", $"«{_titulo.Text!.Trim()}»\n{inicio:dd/MM} · {inicio:HH:mm}–{fim:HH:mm} · {_local.Text!.Trim()}\n\nA direção vai decidir.", "Enviar", "Rever"))
+            if (!await DisplayAlertAsync(_direcao ? "Publicar evento" : "Enviar proposta",
+                    $"«{_titulo.Text!.Trim()}»\n{inicio:dd/MM} · {inicio:HH:mm}–{fim:HH:mm} · {_local.Text!.Trim()}\n\n" + (_direcao ? "Fica logo visível para todos." : "A direção vai decidir."),
+                    _direcao ? "Publicar" : "Enviar", "Rever"))
                 return;
 
             ProfessorService.Propor(new PropostaEvento
             {
                 Titulo = _titulo.Text.Trim(), Local = _local.Text.Trim(), Inicio = inicio, Fim = fim,
                 Descricao = string.IsNullOrWhiteSpace(_descricao.Text) ? "Sem descrição." : _descricao.Text.Trim(),
-                Autor = EscolaService.NomeDocenteAtual
+                Autor = Autor
             });
+            if (_direcao && ProfessorService.Propostas.LastOrDefault() is { } criado) ProfessorService.Decidir(criado.Id, true);
             _titulo.Text = _local.Text = _descricao.Text = string.Empty;
-            await DisplayAlertAsync("Enviado", "A proposta foi enviada à direção. Vês aqui quando for decidida.", "OK");
+            await DisplayAlertAsync(_direcao ? "Publicado" : "Enviado", _direcao ? "O evento já está no calendário de todos." : "A proposta foi enviada à direção. Vês aqui quando for decidida.", "OK");
             MostrarMinhas();
         }
     }

@@ -1,0 +1,26 @@
+name: Testes da aplicação
+
+on:
+  push:
+    paths:
+      - "aplicacao/**"
+      - ".github/workflows/testes-aplicacao.yml"
+  pull_request:
+    paths:
+      - "aplicacao/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      # Só o projeto de testes: as regras (Regras.cs) não dependem do MAUI, por isso não é preciso instalar workloads
+      - name: Testes das regras
+        run: dotnet test aplicacao/schoolgether.Tests --logger "console;verbosity=normal"

@@ -47,18 +47,16 @@ namespace schoolgether.Services
         /// <summary>Chave de armazenamento própria de cada conta real; a de demonstração fica igual.</summary>
         public static string Chave(string baseChave)
         {
-            if (!ContaReal) return baseChave;
-            var hash = SHA256.HashData(Encoding.UTF8.GetBytes(SessionService.Current!.Email.ToLowerInvariant()));
-            return $"{baseChave}_{Convert.ToHexString(hash)[..12]}";
+            return ContaReal ? Regras.ChaveConta(baseChave, SessionService.Current!.Email) : baseChave;
         }
 
         private static T Ler<T>(string chave, T vazio)
         {
-            try { return JsonSerializer.Deserialize<T>(Preferences.Default.Get(chave, string.Empty)) ?? vazio; }
+            try { return Cofre.Ler(chave) is { Length: > 0 } t ? JsonSerializer.Deserialize<T>(t) ?? vazio : vazio; }
             catch (JsonException) { return vazio; }
         }
 
-        private static void Gravar<T>(string chave, T valor) => Preferences.Default.Set(chave, JsonSerializer.Serialize(valor));
+        private static void Gravar<T>(string chave, T valor) => Cofre.Gravar(chave, JsonSerializer.Serialize(valor));
 
         // ---------- notas (uma só fonte para todas as páginas) ----------
 
@@ -185,6 +183,32 @@ namespace schoolgether.Services
             foreach (var d in lista.Where(d => d.Aluno == Nome && d.Resposta is not null)) d.RespostaVista = true;
             Gravar(DuvidasKey, lista);
         }
+
+        // ---------- direito ao apagamento (RGPD) ----------
+
+        /// <summary>Apaga deste dispositivo o trabalho do aluno com sessão iniciada: respostas, entregas (e ficheiros),
+        /// rascunhos, objetivos, avisos lidos e as suas dúvidas.</summary>
+        public static void ApagarDadosDaConta()
+        {
+            foreach (var e in Entregas.Where(e => e.Ficheiro is not null && File.Exists(e.Ficheiro)))
+                File.Delete(e.Ficheiro!);
+            foreach (var t in EscolaService.Trabalhos) Preferences.Default.Remove(ChaveRascunho(t.Id));
+            foreach (var k in new[] { EntregasKey, ObjetivosKey, AvisosVistosKey, "submissoes", "trabalhos_entregues" })
+                Preferences.Default.Remove(Chave(k));
+            var nome = Nome;
+            Gravar(DuvidasKey, TodasDuvidas.Where(d => d.Aluno != nome).ToList());
+        }
+
+        /// <summary>Tudo o que a app guarda sobre o aluno com sessão iniciada, para exportar (portabilidade).</summary>
+        public static object DadosDaConta() => new
+        {
+            Notas = Notas(),
+            Entregues = EscolaService.Entregues,
+            Respostas = TarefasService.Submissoes,
+            EntregasForaDaApp = Entregas.Select(e => new { e.TrabalhoId, e.Texto, e.NomeFicheiro, e.Quando }),
+            Objetivos,
+            Duvidas = MinhasDuvidas.Select(d => new { d.Disciplina, d.TrabalhoId, d.Texto, d.Quando, d.Resposta, d.Professor, d.RespondidaEm })
+        };
 
         /// <summary>Dúvidas das disciplinas que o docente ensina (as por responder primeiro).</summary>
         public static List<Duvida> DuvidasDoDocente()

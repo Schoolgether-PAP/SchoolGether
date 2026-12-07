@@ -36,7 +36,8 @@ namespace schoolgether.Pages
             await Conteudo.FadeToAsync(0, 450, Easing.CubicIn);
 
             var conta = SessionService.Current;
-            await Shell.Current.GoToAsync(conta is null ? "//Login" : AppShell.RotaInicial(conta.Role), false);
+            if (conta is null) await Shell.Current.GoToAsync("//Login", false);
+            else await AppShell.EntrarAsync(conta.Role, false);
         }
     }
 }

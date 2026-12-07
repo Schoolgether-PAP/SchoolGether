@@ -15,6 +15,11 @@ namespace schoolgether
             TaskScheduler.UnobservedTaskException += (_, e) => { LogService.Erro("Tarefa", $"{e.Exception.InnerException?.GetType().Name}: {e.Exception.InnerException?.Message}"); e.SetObserved(); };
             LogService.Info("App", $"Arranque · {LogService.Dispositivo}");
             ConquistasService.RegistarDiaAtivo();
+            _ = Task.Run(() =>
+            {
+                try { Cofre.MigrarDadosAntigos(); }
+                catch (Exception e) { LogService.Aviso("Cofre", $"Migração falhou: {e.GetType().Name}"); }
+            });
             if (ApiService.Ligado) _ = ApiService.AtualizarContaAsync();
         }
 

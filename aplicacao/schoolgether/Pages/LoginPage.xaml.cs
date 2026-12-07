@@ -112,7 +112,7 @@ namespace schoolgether.Pages
 
                 LogService.Info("Sessão", $"Entrada com a conta de {conta.Rotulo.ToLowerInvariant()}");
                 SessionService.Set(conta);
-                await Shell.Current.GoToAsync(AppShell.RotaInicial(conta.Role));
+                await AppShell.EntrarAsync(conta.Role);
             }
             finally
             {

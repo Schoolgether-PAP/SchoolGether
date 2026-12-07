@@ -31,11 +31,11 @@ namespace schoolgether.Services
 
         private static T Ler<T>(string chave, T vazio)
         {
-            try { return JsonSerializer.Deserialize<T>(Preferences.Default.Get(chave, string.Empty)) ?? vazio; }
+            try { return Cofre.Ler(chave) is { Length: > 0 } t ? JsonSerializer.Deserialize<T>(t) ?? vazio : vazio; }
             catch (JsonException) { return vazio; }
         }
 
-        private static void Gravar<T>(string chave, T valor) => Preferences.Default.Set(chave, JsonSerializer.Serialize(valor));
+        private static void Gravar<T>(string chave, T valor) => Cofre.Gravar(chave, JsonSerializer.Serialize(valor));
 
         // ---- trabalhos criados ----
         public static List<TrabalhoCriado> Criados => Ler(CriadosKey, new List<TrabalhoCriado>());
@@ -206,8 +206,10 @@ namespace schoolgether.Services
             TrabalhosDoDocente().Where(t => t.TurmaId == turmaId).ToList();
 
         /// <summary>Todas as entregas da turma: um par (trabalho, entregas dos alunos) por trabalho.</summary>
-        public static List<(EscolaService.Trabalho Trabalho, List<EntregaAluno> Entregas)> EntregasDaTurma(string turmaId) =>
-            TrabalhosDaTurma(turmaId).Select(t => (t, Entregas(t))).ToList();
+        /// <param name="todasDisciplinas">true = todos os trabalhos da turma (visão da direção), não só os do docente.</param>
+        public static List<(EscolaService.Trabalho Trabalho, List<EntregaAluno> Entregas)> EntregasDaTurma(string turmaId, bool todasDisciplinas = false) =>
+            (todasDisciplinas ? EscolaService.Trabalhos.Where(t => t.TurmaId == turmaId).ToList() : TrabalhosDaTurma(turmaId))
+                .Select(t => (t, Entregas(t))).ToList();
 
         public static string EmailDe(string nome) =>
             nome == AuthService.Aluno.Nome ? AuthService.Aluno.Email
@@ -217,9 +219,9 @@ namespace schoolgether.Services
             e is not { Entregou: true } && t.Entrega is { } d && d < DateTime.Now;
 
         /// <summary>Resumo de cada aluno da turma, do que precisa de mais ajuda para o que precisa de menos.</summary>
-        public static List<AlunoResumo> ResumoDaTurma(string turmaId)
+        public static List<AlunoResumo> ResumoDaTurma(string turmaId, bool todasDisciplinas = false)
         {
-            var dados = EntregasDaTurma(turmaId);
+            var dados = EntregasDaTurma(turmaId, todasDisciplinas);
             var nomes = InstituicaoService.Alunos.Where(a => a.TurmaId == turmaId).Select(a => a.Nome).ToList();
             if (turmaId == "A" && !nomes.Contains(AuthService.Aluno.Nome)) nomes.Insert(0, AuthService.Aluno.Nome);
 
@@ -280,7 +282,7 @@ namespace schoolgether.Services
     public record AlunoResumo(string Nome, string TurmaId, string Email, double? Media, int Entregues, int Total, int EmFalta, bool EstaConta)
     {
         /// <summary>Precisa de atenção: média negativa ou dois ou mais trabalhos em falta.</summary>
-        public bool EmRisco => Media is < 9.5 || EmFalta >= 2;
+        public bool EmRisco => Regras.EmRisco(Media, EmFalta);
     }
 
     public enum EstadoProposta { Pendente, Aprovada, Recusada }

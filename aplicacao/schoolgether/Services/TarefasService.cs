@@ -98,7 +98,7 @@ namespace schoolgether.Services
         {
             get
             {
-                try { return JsonSerializer.Deserialize<List<Submissao>>(Preferences.Default.Get(AlunoService.Chave(SubmissoesKey), "[]")) ?? new(); }
+                try { return JsonSerializer.Deserialize<List<Submissao>>(Cofre.Ler(AlunoService.Chave(SubmissoesKey), "[]")) ?? new(); }
                 catch (JsonException) { return new(); }
             }
         }
@@ -109,7 +109,7 @@ namespace schoolgether.Services
         {
             var lista = Submissoes.Where(s => s.TrabalhoId != trabalhoId).ToList();
             lista.Add(new Submissao { TrabalhoId = trabalhoId, Respostas = respostas, Enviado = DateTime.Now });
-            Preferences.Default.Set(AlunoService.Chave(SubmissoesKey), JsonSerializer.Serialize(lista));
+            Cofre.Gravar(AlunoService.Chave(SubmissoesKey), JsonSerializer.Serialize(lista));
             if (!EscolaService.Entregues.Contains(trabalhoId))
                 EscolaService.AlternarEntregue(trabalhoId);
         }

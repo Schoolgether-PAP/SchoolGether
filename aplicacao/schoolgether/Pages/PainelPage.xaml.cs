@@ -8,9 +8,41 @@ namespace schoolgether.Pages
         private string _filtro = Todas;
         private bool _tudo;
 
+        private readonly Label _desempenhoTexto = new() { FontSize = 14 };
+        private readonly Label _pendentesTexto = new() { Style = Controls.Ui.Estilo("Muted") };
+
         public PainelPage()
         {
             InitializeComponent();
+
+            // cartão «Desempenho da escola», logo a seguir aos números
+            var cartao = new Border
+            {
+                Padding = 20,
+                Content = new VerticalStackLayout
+                {
+                    Spacing = 6,
+                    Children =
+                    {
+                        Controls.Ui.Linha(Controls.Ui.Subtitulo("📈 Desempenho da escola"), new Label { Text = "›", FontSize = 22, VerticalOptions = LayoutOptions.Center }),
+                        _desempenhoTexto,
+                        _pendentesTexto
+                    }
+                }
+            };
+            SemanticProperties.SetDescription(cartao, "Desempenho da escola. Toca para ver por turma, disciplina e professor.");
+            cartao.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(async () => { await Animacoes.ToqueAsync(cartao); await Shell.Current.GoToAsync("DesempenhoEscola"); }) });
+            Raiz.Children.Insert(4, cartao);
+        }
+
+        private void ResumoDesempenho()
+        {
+            var resumos = EscolaService.Turmas.SelectMany(t => ProfessorService.ResumoDaTurma(t.Id, todasDisciplinas: true)).ToList();
+            var risco = resumos.Count(a => a.EmRisco);
+            var entregas = Regras.Percentagem(resumos.Sum(a => a.Entregues), resumos.Sum(a => a.Total));
+            _desempenhoTexto.Text = $"{entregas}% dos trabalhos entregues · {risco} {(risco == 1 ? "aluno precisa" : "alunos precisam")} de atenção";
+            var propostas = ProfessorService.PropostasPendentes.Count;
+            _pendentesTexto.Text = propostas > 0 ? $"📅 {propostas} {(propostas == 1 ? "evento proposto à espera" : "eventos propostos à espera")} de decisão" : "Toca para ver por turma, disciplina e professor.";
         }
 
         protected override void OnAppearing()
@@ -24,6 +56,7 @@ namespace schoolgether.Pages
         {
             Header.Atualizar();
             SubtituloLabel.Text = $"{EscolaService.Instituicao} · ano letivo {EscolaService.AnoLetivoAtual}";
+            ResumoDesempenho();
 
             Animacoes.Contar(ProfessoresNum, InstituicaoService.Professores.Count);
             Animacoes.Contar(AlunosNum, InstituicaoService.TotalAlunos);

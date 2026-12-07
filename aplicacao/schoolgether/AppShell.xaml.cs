@@ -48,6 +48,10 @@ namespace schoolgether
             Routing.RegisterRoute("Plano", typeof(Pages.PlanoPage));
             Routing.RegisterRoute("Sancoes", typeof(Pages.SancoesPage));
             Routing.RegisterRoute("SuporteOpiniao", typeof(Pages.SuporteOpiniaoPage));
+            Routing.RegisterRoute("Ajuda", typeof(Pages.PedidosAjudaPage));
+            Routing.RegisterRoute("DesempenhoEscola", typeof(Pages.DesempenhoEscolaPage));
+            Routing.RegisterRoute("Privacidade", typeof(Pages.PrivacidadePage));
+            Routing.RegisterRoute("CalendarioEscola", typeof(Pages.CalendarioPage));
 
             // registos técnicos: cada mudança de página fica no log (só o caminho, sem dados pessoais)
             Navigated += (_, e) =>
@@ -64,6 +68,14 @@ namespace schoolgether
         }
 
         public static string RotaInicial(string role) => role switch { "instituicao" => "//Painel", "suporte" => "//Suporte", _ => "//Turmas" };
+
+        /// <summary>Vai para a área da conta e, se o aviso de privacidade ainda não foi aceite, mostra-o por cima.</summary>
+        public static async Task EntrarAsync(string role, bool animar = true)
+        {
+            await Current.GoToAsync(RotaInicial(role), animar);
+            if (PrivacidadeService.PorAceitar)
+                await Current.GoToAsync("Privacidade?modo=aceitar");
+        }
 
         public static string RotaPerfil => SessionService.Current?.Role switch { "instituicao" => "//PerfilEscola", "suporte" => "PerfilConta", _ => "//Perfil" };
     }

@@ -21,3 +21,4 @@ Esta pasta guarda os registos de todas as alterações feitas à aplicação And
 | 2026-12-03 | [onde-melhorar](2026-12-03-onde-melhorar.md) | Tocar no resumo para ver onde o aluno pode melhorar |
 | 2026-12-03 | [area-docente](2026-12-03-area-docente.md) | Área do docente: turma, ficha do aluno, pauta, avisos por turma, propostas de eventos e manuais |
 | 2026-12-03 | [area-aluno](2026-12-03-area-aluno.md) | Área do aluno: entregas com ficheiro, rascunhos, dúvidas ao professor, avisos, objetivos, prazos no calendário e lembretes |
+| 2026-12-07 | [instituicao-qualidade-privacidade](2026-12-07-instituicao-qualidade-privacidade.md) | Pedidos de ajuda, desempenho da escola, dados cifrados, privacidade (aceitar, exportar, apagar) e testes automáticos |

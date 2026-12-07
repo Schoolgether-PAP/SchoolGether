@@ -133,6 +133,8 @@
     </Style>
 
     <Style TargetType="DatePicker">
+        <!-- data à portuguesa (dia/mês/ano), mesmo com o telemóvel noutra língua -->
+        <Setter Property="Format" Value="dd/MM/yyyy" />
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="FontFamily" Value="OpenSansRegular"/>

@@ -13,6 +13,35 @@ namespace schoolgether.Pages
         public AlunosPage()
         {
             InitializeComponent();
+            var exportar = new Button { Text = "📤 Exportar lista (CSV)", StyleClass = new[] { "Contorno" } };
+            exportar.Clicked += async (_, _) => await ExportarAsync();
+            // logo a seguir a «Inscrever aluno», antes da pesquisa e da lista
+            var inscrever = Raiz.Children.OfType<Button>().FirstOrDefault();
+            Raiz.Children.Insert(inscrever is null ? 0 : Raiz.Children.IndexOf(inscrever) + 1, exportar);
+        }
+
+        /// <summary>Exporta os alunos que estão a ser mostrados (filtro e pesquisa), para o Excel.</summary>
+        private async Task ExportarAsync()
+        {
+            var texto = PesquisaEntry.Text?.Trim() ?? string.Empty;
+            var alunos = InstituicaoService.Alunos
+                .Where(a => _filtro == Todas || a.TurmaId == _filtro)
+                .Where(a => texto.Length == 0 || a.Nome.Contains(texto, StringComparison.OrdinalIgnoreCase) || a.Email.Contains(texto, StringComparison.OrdinalIgnoreCase))
+                .OrderBy(a => a.TurmaId).ThenBy(a => a.Nome);
+            var linhas = new List<IEnumerable<string?>> { new[] { "Nome", "Email", "Turma", "Ano", "Inscrito desde" } };
+            linhas.AddRange(alunos.Select(a => new[] { a.Nome, a.Email, EscolaService.Turma(a.TurmaId)?.Nome, EscolaService.Turma(a.TurmaId)?.Ano, a.Desde.ToString("dd/MM/yyyy") }));
+            try
+            {
+                var caminho = System.IO.Path.Combine(FileSystem.CacheDirectory, $"alunos-{(_filtro == Todas ? "todos" : _filtro)}-{DateTime.Now:yyyyMMdd}.csv");
+                await File.WriteAllTextAsync(caminho, Regras.Csv(linhas), new System.Text.UTF8Encoding(true));
+                await Share.Default.RequestAsync(new ShareFileRequest { Title = "Lista de alunos", File = new ShareFile(caminho) });
+                InstituicaoService.Registar("Alunos", $"Exportou a lista de alunos ({linhas.Count - 1})");
+            }
+            catch (Exception ex)
+            {
+                LogService.Aviso("Alunos", $"Não foi possível exportar: {ex.GetType().Name}");
+                await DisplayAlertAsync("Ups", "Não foi possível exportar a lista.", "OK");
+            }
         }
 
         public string TurmaFiltro

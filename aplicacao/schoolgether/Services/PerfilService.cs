@@ -55,6 +55,16 @@ namespace schoolgether.Services
             Mudou?.Invoke();
         }
 
+        /// <summary>Apaga a foto, o estado e a mensagem desta conta neste dispositivo.</summary>
+        public static void ApagarTudo()
+        {
+            if (Email is not { } e) return;
+            if (File.Exists(CaminhoFoto(e))) File.Delete(CaminhoFoto(e));
+            Preferences.Default.Remove($"perfil_estado_{Chave(e)}");
+            Preferences.Default.Remove($"perfil_msg_{Chave(e)}");
+            Mudou?.Invoke();
+        }
+
         public static void RemoverFoto()
         {
             if (Email is not { } e) return;

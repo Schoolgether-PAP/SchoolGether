@@ -106,17 +106,7 @@ namespace schoolgether.Services
 
         // "em 2 dias", "amanhã", "hoje", "atrasado há 1 dia"; urgente se faltar menos de 48 h ou estiver atrasado
         public static (string Texto, bool Urgente) Prazo(DateTime? entrega)
-        {
-            if (entrega is not { } data) return ("Sem data", false);
-            var falta = data - DateTime.Now;
-            var dias = (data.Date - DateTime.Today).Days;
-            if (falta < TimeSpan.Zero)
-            {
-                var atraso = Math.Max(1, -dias);
-                return (dias == 0 ? "atrasado hoje" : $"atrasado há {atraso} {(atraso == 1 ? "dia" : "dias")}", true);
-            }
-            return dias switch { 0 => ("hoje", true), 1 => ("amanhã", true), _ => ($"em {dias} dias", falta < TimeSpan.FromHours(48)) };
-        }
+            => Regras.Prazo(entrega, DateTime.Now);
 
         private static List<MaterialEscolar>? _materiais;
 
@@ -164,13 +154,9 @@ namespace schoolgether.Services
 
         public static Evento? ProximoEvento() => Eventos.Where(e => e.Fim >= DateTime.Now).OrderBy(e => e.Inicio).FirstOrDefault();
 
-        public static string Formatar(double valor) => valor.ToString("0.#", Pt);
+        public static string Formatar(double valor) => Regras.Formatar(valor);
 
-        public static double? Media(IEnumerable<double> valores)
-        {
-            var lista = valores.ToList();
-            return lista.Count == 0 ? null : Math.Round(lista.Average() * 10, MidpointRounding.AwayFromZero) / 10;
-        }
+        public static double? Media(IEnumerable<double> valores) => Regras.Media(valores);
 
         public static string Horas(Evento e) => $"{e.Inicio:HH:mm} – {e.Fim:HH:mm}";
 

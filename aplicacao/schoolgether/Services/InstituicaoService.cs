@@ -169,21 +169,16 @@ namespace schoolgether.Services
 
         public static string QuandoTexto(DateTime quando)
         {
-            var diferenca = DateTime.Now - quando;
-            if (diferenca < TimeSpan.FromMinutes(1)) return "agora mesmo";
-            if (diferenca < TimeSpan.FromHours(1)) return $"há {(int)diferenca.TotalMinutes} min";
-            if (diferenca < TimeSpan.FromHours(24)) return $"há {(int)diferenca.TotalHours} h";
-            var dias = (DateTime.Today - quando.Date).Days;
-            return dias <= 1 ? "ontem" : dias < 30 ? $"há {dias} dias" : quando.ToString("dd/MM/yyyy");
+            return Regras.QuandoTexto(quando, DateTime.Now);
         }
 
-        private static void Gravar() => File.WriteAllText(Ficheiro, JsonSerializer.Serialize(Dados));
+        private static void Gravar() => Cofre.GravarFicheiro(Ficheiro, JsonSerializer.Serialize(Dados));
 
         private static Estado Carregar()
         {
             try
             {
-                if (File.Exists(Ficheiro) && JsonSerializer.Deserialize<Estado>(File.ReadAllText(Ficheiro)) is { } e)
+                if (Cofre.LerFicheiro(Ficheiro) is { Length: > 0 } texto && JsonSerializer.Deserialize<Estado>(texto) is { } e)
                 {
                     if (e.Alunos.Count == 0) e.Alunos = AlunosDeExemplo();
                     return e;

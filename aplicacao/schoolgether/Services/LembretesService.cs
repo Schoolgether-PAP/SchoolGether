@@ -36,13 +36,7 @@ namespace schoolgether.Services
 
         /// <summary>Quando o lembrete de um trabalho deve tocar, ou null se já não faz sentido.</summary>
         public static DateTime? Quando(EscolaService.Trabalho t)
-        {
-            if (t.Entrega is not { } entrega || entrega <= DateTime.Now) return null;
-            var umDia = entrega.AddHours(-24);
-            if (umDia > DateTime.Now) return umDia;
-            var duasHoras = entrega.AddHours(-2);
-            return duasHoras > DateTime.Now ? duasHoras : null;
-        }
+            => Regras.Lembrete(t.Entrega, DateTime.Now);
 
         /// <summary>Volta a marcar os lembretes de todos os trabalhos por entregar (e desmarca os outros).</summary>
         public static void Agendar()

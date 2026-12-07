@@ -74,7 +74,7 @@ namespace schoolgether.Controls
 
             _itens.Add(Seccao("Atalhos"));
             if (role == "suporte")
-                _itens.Add(Item("🛟", "Painel de suporte", "#00BCD4", "//Suporte"));
+                _itens.Add(Item("🛟", "Painel de suporte", "#00BCD4", "//Suporte", AjudaService.PorResponder is > 0 and var pr ? pr.ToString() : null));
             else
                 _itens.Add(Item("👤", "O meu perfil", "#4CAF50", AppShell.RotaPerfil));
 
@@ -85,6 +85,8 @@ namespace schoolgether.Controls
             else if (role == "instituicao")
             {
                 _itens.Add(Item("📊", "Painel", "#2196F3", "//Painel"));
+                _itens.Add(Item("📈", "Desempenho da escola", "#63903B", "DesempenhoEscola"));
+                _itens.Add(Item("📅", "Calendário", "#2196F3", "CalendarioEscola"));
                 _itens.Add(Item("🧑‍🏫", "Professores", "#FF9800", "//Professores"));
                 _itens.Add(Item("🎒", "Alunos", "#9C27B0", "//Alunos"));
                 _itens.Add(Item("📢", "Avisos", "#E91E63", "Avisos"));
@@ -132,7 +134,12 @@ namespace schoolgether.Controls
             _itens.Add(LinhaTema());
 
             _itens.Add(Seccao("Mais"));
-            _itens.Add(Item("💡", "Ajuda", "#FFC107", null, acao: MostrarAjudaAsync));
+            if (role != "suporte")
+            {
+                _itens.Add(Item("🙋", "Pedir ajuda", "#00BCD4", "Ajuda", AjudaService.RespostasPorVer is > 0 and var ra ? ra.ToString() : null));
+                _itens.Add(Item("🔒", "Privacidade e dados", "#607D8B", "Privacidade"));
+            }
+            _itens.Add(Item("💡", "Dicas", "#FFC107", null, acao: MostrarAjudaAsync));
             _itens.Add(Item("🚪", "Terminar sessão", "#F44336", null, acao: SairAsync, perigo: true));
 
             _painel = new Border
@@ -296,7 +303,7 @@ namespace schoolgether.Controls
         }
 
         private async Task MostrarAjudaAsync() =>
-            await DisplayAlertAsync("Ajuda",
+            await DisplayAlertAsync("Dicas",
                 "• Toca na tua inicial para abrir o perfil.\n• Puxa a lista para baixo para atualizar.\n• Desliza os cartões do topo para os lados.\n• No calendário, escolhe um dia para ver os eventos.",
                 "Percebi");
 

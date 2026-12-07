@@ -47,11 +47,11 @@ namespace schoolgether.Services
 
         private static T Ler<T>(string chave, T vazio)
         {
-            try { return JsonSerializer.Deserialize<T>(Preferences.Default.Get(chave, string.Empty)) ?? vazio; }
+            try { return Cofre.Ler(chave) is { Length: > 0 } t ? JsonSerializer.Deserialize<T>(t) ?? vazio : vazio; }
             catch (JsonException) { return vazio; }
         }
 
-        private static void Gravar<T>(string chave, T valor) => Preferences.Default.Set(chave, JsonSerializer.Serialize(valor));
+        private static void Gravar<T>(string chave, T valor) => Cofre.Gravar(chave, JsonSerializer.Serialize(valor));
 
         // ---- planos ----
         public static readonly Plano[] Planos =

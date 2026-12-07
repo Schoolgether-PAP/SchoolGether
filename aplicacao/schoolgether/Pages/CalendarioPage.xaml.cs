@@ -26,9 +26,12 @@ namespace schoolgether.Pages
         {
             base.OnAppearing();
             Header.Atualizar();
-            _propor.IsVisible = SessionService.Current?.Role == "docente";
+
+            var papel = SessionService.Current?.Role;
+            _propor.IsVisible = papel is "docente" or "instituicao";
             var minhas = ProfessorService.Propostas.Count(p => p.Autor == EscolaService.NomeDocenteAtual && p.Estado == EstadoProposta.Pendente);
-            _propor.Text = minhas > 0 ? $"🗓️ Propor evento · {minhas} à espera" : "🗓️ Propor evento à direção";
+            _propor.Text = papel == "instituicao" ? "📅 Criar evento"
+                : minhas > 0 ? $"🗓️ Propor evento · {minhas} à espera" : "🗓️ Propor evento à direção";
             Desenhar();
             _ = Animacoes.EntrarAsync(Raiz);
         }

@@ -8,9 +8,9 @@ namespace schoolgether.Pages
     {
         private readonly AppHeader _header = new();
         private readonly VerticalStackLayout _raiz = new() { Padding = new Thickness(20, 20), Spacing = 14 };
-        private string _separador = "Clientes";
+        private string _separador = "Pedidos";
         private string _nivelLog = "Todos";
-        private static readonly string[] Separadores = { "Clientes", "Finanças", "Promoções", "Opiniões", "Logs" };
+        private static readonly string[] Separadores = { "Pedidos", "Clientes", "Finanças", "Promoções", "Opiniões", "Logs" };
 
         public SuportePage()
         {
@@ -38,7 +38,8 @@ namespace schoolgether.Pages
             var seg = new HorizontalStackLayout { Spacing = 8 };
             foreach (var s in Separadores)
             {
-                var b = new Button { Text = s, FontSize = 13, Padding = new Thickness(14, 6), StyleClass = new[] { s == _separador ? "SegmentoAtivo" : "SegmentoInativo" } };
+                var abertos = s == "Pedidos" ? AjudaService.PorResponder : 0;
+                var b = new Button { Text = abertos > 0 ? $"{s} ({abertos})" : s, FontSize = 13, Padding = new Thickness(14, 6), StyleClass = new[] { s == _separador ? "SegmentoAtivo" : "SegmentoInativo" } };
                 b.Clicked += (_, _) => { _separador = s; Construir(); };
                 seg.Add(b);
             }
@@ -47,6 +48,7 @@ namespace schoolgether.Pages
             var corpo = new VerticalStackLayout { Spacing = 14 };
             switch (_separador)
             {
+                case "Pedidos": Pedidos(corpo); break;
                 case "Clientes": Clientes(corpo); break;
                 case "Finanças": Financas(corpo); break;
                 case "Promoções": Promocoes(corpo); break;
@@ -55,6 +57,52 @@ namespace schoolgether.Pages
             }
             _raiz.Add(corpo);
             _ = Animacoes.EntrarAsync(corpo);
+        }
+
+        private string _filtroPedidos = "Por responder";
+
+        private void Pedidos(VerticalStackLayout c)
+        {
+            var todos = AjudaService.Todos;
+            var numeros = new Grid { ColumnDefinitions = { new(GridLength.Star), new(GridLength.Star), new(GridLength.Star) }, ColumnSpacing = 8 };
+            numeros.Add(Ui.Numero(todos.Count(p => p.Estado == EstadoPedido.Aberto).ToString(), "por responder"), 0);
+            numeros.Add(Ui.Numero(todos.Count(p => p.Estado == EstadoPedido.Respondido).ToString(), "respondidos"), 1);
+            numeros.Add(Ui.Numero(todos.Count(p => p.Estado == EstadoPedido.Fechado).ToString(), "resolvidos"), 2);
+            c.Add(numeros);
+
+            var filtros = new HorizontalStackLayout { Spacing = 8 };
+            foreach (var f in new[] { "Por responder", "Todos" })
+            {
+                var b = new Button { Text = f, FontSize = 12, Padding = new Thickness(12, 4), StyleClass = new[] { f == _filtroPedidos ? "SegmentoAtivo" : "SegmentoInativo" } };
+                b.Clicked += (_, _) => { _filtroPedidos = f; Construir(); };
+                filtros.Add(b);
+            }
+            c.Add(filtros);
+
+            var lista = todos.Where(p => _filtroPedidos == "Todos" || p.Estado == EstadoPedido.Aberto).ToList();
+            if (lista.Count == 0) c.Add(Ui.Cartao(Ui.Discreto(_filtroPedidos == "Todos" ? "Ainda não há pedidos de ajuda." : "Nenhum pedido à espera. ✅")));
+            foreach (var p in lista)
+            {
+                var caixa = new VerticalStackLayout { Spacing = 8 };
+                caixa.Add(Ui.Linha(Ui.Texto($"#{p.Id} · {p.Categoria}", 16), Ui.Chip(AjudaService.Estado(p), p.Estado == EstadoPedido.Aberto ? Ui.Vermelho.WithAlpha(0.25f) : null)));
+                caixa.Add(Ui.Discreto($"{p.Autor} · {p.Papel} · {p.Escola} · {p.Criado:dd/MM HH:mm}"));
+                foreach (var m in p.Mensagens) caixa.Add(Pages.PedidosAjudaPage.Mensagem(m));
+                if (p.InfoTecnica is { } info)
+                    caixa.Add(new Label { Text = info, FontSize = 11, FontFamily = "monospace", Style = Ui.Estilo("Muted") });
+                var id = p.Id;
+                if (p.Estado != EstadoPedido.Fechado)
+                    caixa.Add(Pages.Docente.DuasColunas(
+                        Ui.Botao("Responder", async () =>
+                        {
+                            var r = await DisplayPromptAsync($"Pedido n.º {id}", "Resposta para a pessoa", "Enviar", "Cancelar", maxLength: 600);
+                            if (string.IsNullOrWhiteSpace(r)) return;
+                            AjudaService.Escrever(id, r, doSuporte: true);
+                            LogService.Info("Suporte", $"Respondeu ao pedido #{id}");
+                            Construir();
+                        }),
+                        Ui.Botao("Fechar", () => { AjudaService.Fechar(id); Construir(); return Task.CompletedTask; }, contorno: true)));
+                c.Add(Ui.Cartao(caixa));
+            }
         }
 
         private void Clientes(VerticalStackLayout c)

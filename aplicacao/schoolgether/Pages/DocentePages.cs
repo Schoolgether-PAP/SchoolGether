@@ -29,7 +29,7 @@ namespace schoolgether.Pages
         }
 
         /// <summary>Linha de um aluno: nome, detalhe e nota colorida; abre a ficha ao tocar.</summary>
-        public static View LinhaAluno(AlunoResumo a)
+        public static View LinhaAluno(AlunoResumo a, bool abrirFicha = true)
         {
             var detalhe = $"{a.Entregues}/{a.Total} entregues" + (a.EmFalta > 0 ? $" · {a.EmFalta} em falta" : "");
             var nome = new VerticalStackLayout
@@ -40,7 +40,7 @@ namespace schoolgether.Pages
             var linha = Ui.Linha(nome, Ui.Chip(Nota(a.Media), CorNota(a.Media).WithAlpha(0.3f)));
             linha.Padding = new Thickness(0, 9);
             var caixa = new ContentView { Content = linha };
-            caixa.GestureRecognizers.Add(new TapGestureRecognizer
+            if (abrirFicha) caixa.GestureRecognizers.Add(new TapGestureRecognizer
             {
                 Command = new Command(async () => await Shell.Current.GoToAsync($"AlunoDocente?turma={a.TurmaId}&nome={Uri.EscapeDataString(a.Nome)}"))
             });
@@ -344,18 +344,17 @@ namespace schoolgether.Pages
         private async Task ExportarAsync(Models.Turma turma, List<EscolaService.Trabalho> trabalhos, List<AlunoResumo> alunos,
             Dictionary<string, List<(EscolaService.Trabalho Trabalho, EntregaAluno? Entrega, bool EmFalta)>> fichas)
         {
-            static string Campo(string s) => s.Contains(';') || s.Contains('"') ? $"\"{s.Replace("\"", "\"\"")}\"" : s;
-            var linhas = new List<string> { string.Join(';', new[] { "Aluno" }.Concat(trabalhos.Select(t => Campo(t.Titulo))).Append("Média")) };
+            var linhas = new List<IEnumerable<string?>> { new[] { "Aluno" }.Concat(trabalhos.Select(t => t.Titulo)).Append("Média") };
             foreach (var a in alunos)
-                linhas.Add(string.Join(';', new[] { Campo(a.Nome) }
+                linhas.Add(new[] { a.Nome }
                     .Concat(fichas[a.Nome].Select(f => f.Entrega?.Nota is { } n ? EscolaService.Formatar(n) : f.EmFalta ? "F" : ""))
-                    .Append(a.Media is { } m ? EscolaService.Formatar(m) : "")));
+                    .Append(a.Media is { } m ? EscolaService.Formatar(m) : ""));
 
             try
             {
                 var caminho = System.IO.Path.Combine(FileSystem.CacheDirectory, $"pauta-{turma.Id}-{DateTime.Now:yyyyMMdd}.csv");
                 // BOM UTF-8 para o Excel abrir os acentos bem
-                await File.WriteAllTextAsync(caminho, string.Join("\r\n", linhas), new System.Text.UTF8Encoding(true));
+                await File.WriteAllTextAsync(caminho, Regras.Csv(linhas), new System.Text.UTF8Encoding(true));
                 await Share.Default.RequestAsync(new ShareFileRequest { Title = $"Pauta da {turma.Nome}", File = new ShareFile(caminho) });
             }
             catch (Exception ex)
