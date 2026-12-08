@@ -2,7 +2,7 @@ namespace SchoolGether.Domain.Coursework;
 
 public sealed class CourseworkException(string code) : Exception(code) { public string Code { get; } = code; }
 
-public sealed class CourseworkTask
+public sealed partial class CourseworkTask
 {
     public int Id { get; private set; }
     public Guid ClientId { get; private set; }
@@ -40,7 +40,7 @@ public sealed class CourseworkTask
     }
 }
 
-public sealed class CourseworkSubmission
+public sealed partial class CourseworkSubmission
 {
     public int Id { get; private set; }
     public int InstitutionId { get; private set; }
@@ -65,7 +65,7 @@ public sealed class CourseworkSubmission
     {
         if (clientId == Guid.Empty) throw new CourseworkException("InvalidInput");
         if (SubmittedAt is not null && SubmitClientId == clientId) return;
-        Check(version); if (SubmittedAt is not null || string.IsNullOrWhiteSpace(Text)) throw new CourseworkException("StateConflict");
+        Check(version); if (SubmittedAt is not null || string.IsNullOrWhiteSpace(Text) && FileKey is null) throw new CourseworkException("StateConflict");
         SubmittedAt = now; SubmitClientId = clientId; IsLate = now > due; Touch(now);
     }
     public void SetFeedback(long version, string text, DateTime now)

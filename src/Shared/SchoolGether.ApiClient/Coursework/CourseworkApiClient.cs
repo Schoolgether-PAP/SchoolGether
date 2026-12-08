@@ -3,7 +3,7 @@ using System.Net.Http.Json;
 using SchoolGether.ApiClient.Identity;
 using SchoolGether.Contracts.Coursework;
 namespace SchoolGether.ApiClient.Coursework;
-public sealed class CourseworkApiClient(HttpClient http, IdentitySession session)
+public sealed partial class CourseworkApiClient(HttpClient http, IdentitySession session)
 {
     const string Path = "api/v1/coursework";
     public Task<CourseworkPageResponse> ListAsync(string year, int? unitId = null, int page = 1, int size = 30, CancellationToken ct = default) => Send<CourseworkPageResponse>(HttpMethod.Get, $"{Path}?academicYear={Uri.EscapeDataString(year)}&page={page}&pageSize={size}" + (unitId is int id ? $"&unitId={id}" : ""), null, ct);

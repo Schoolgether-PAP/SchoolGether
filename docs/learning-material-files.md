@@ -9,7 +9,7 @@ O professor guarda um material, escolhe um ficheiro e envia o anexo. Os alunos c
 Primeira entrega: um anexo imutável por material. Para disponibilizar uma versão diferente do ficheiro, criar outro material e arquivar o anterior. O arquivo conserva os metadados e o ficheiro e continua a contar para a quota.
 
 - PDF, DOCX, XLSX, PPTX, PNG, JPEG e WebP; não inclui os formatos antigos DOC/XLS/PPT, SVG, HTML, executáveis ou documentos com macros.
-- Até 10 MiB por ficheiro (10 485 760 bytes) e 100 MiB por instituição (104 857 600 bytes), no módulo de materiais.
+- Até 10 MiB por ficheiro (10 485 760 bytes) e 100 MiB por instituição (104 857 600 bytes), partilhados entre materiais e tarefas.
 - Extensão, assinatura e, nos documentos Office, estrutura ZIP/XML são validadas no servidor. Há limites reais de expansão e leitura, DTD proibido e recusa de tipos VBA/macros/ActiveX/OLE. Esta validação não substitui um antivírus nem demonstra que um documento é isento de conteúdo malicioso.
 - Os nomes de armazenamento são aleatórios; não existem ligações públicas nem tokens na URL. A descarga autenticada força anexo e usa `no-store` e `nosniff`.
 
@@ -41,4 +41,4 @@ Não há eliminação de anexos na interface nem política automática de reten�
 - Testes de armazenamento: nomes inseguros, formatos recusados, assinatura falsa, limite físico, documentos Office, XML com macro codificada e metadados ZIP falsos.
 - MySQL temporário real: migração sobre material anterior, preservação de conteúdo, envio/descarga, limpeza de órfãos, quota de 100 MiB com dois docentes em simultâneo e arquivo sem libertação artificial de quota.
 - Cliente/UI: renovação de sessão reabre o fluxo com o mesmo identificador, confirmação após resposta perdida, bloqueio de troca de conta e paginação.
-- A aplicação ao TiDB e os limites/persistência no IIS continuam por verificar na publicação. Não foram implementados ecrãs MAUI nem anexos nas tarefas/entregas nesta fase.
+- A aplicação ao TiDB e os limites/persistência no IIS continuam por verificar na publicação. Ecrãs MAUI continuam por implementar. Os anexos nas tarefas/entregas foram acrescentados na etapa descrita em [coursework-files.md](coursework-files.md).

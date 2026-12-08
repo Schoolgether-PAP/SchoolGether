@@ -27,7 +27,7 @@ public interface ICourseworkStore
     Task<T> ExecuteAsync<T>(CourseworkScope scope, Func<CancellationToken, Task<T>> action, CancellationToken ct);
 }
 public sealed record CourseworkStudentSubmission(CourseworkSubmission Submission, string StudentName);
-public sealed class CourseworkService(ICurrentAccount current, IIdentityStore identities, ILearningContextDirectory contexts, ICourseworkContextDirectory students, ICourseworkStore store, IAuditWriter audit, TimeProvider clock)
+public sealed partial class CourseworkService(ICurrentAccount current, IIdentityStore identities, ILearningContextDirectory contexts, ICourseworkContextDirectory students, ICourseworkStore store, IAuditWriter audit, TimeProvider clock, ICourseworkFileStore? files = null, SchoolGether.Application.Learning.ILearningFileStorage? storage = null)
 {
     async Task<CourseworkScope> Scope(string operation, int? id, CancellationToken ct)
     {

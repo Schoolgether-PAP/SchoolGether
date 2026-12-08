@@ -1,5 +1,12 @@
 # Estado de colaboração — 08/12/2026
 
+## Anexos nas tarefas e entregas — 08/12, verificados localmente
+
+- O utilizador aprovou um ficheiro no enunciado e um na resposta; o aluno substitui em rascunho e a entrega fixa o conteúdo. Implementados API/site, entrega só com ficheiro e downloads privados. Materiais, enunciados e respostas partilham a quota de 100 MiB por instituição, com projeções de uso entre módulos e reconciliação de referências.
+- 108 testes ApiClient, 74 Web, 4 de domínio focados e 19 HTTP/armazenamento/regressão aprovados. API e Web Release sem erros/avisos; modelo EF sem alterações pendentes. MySQL temporário confirmou preservação de tarefas/respostas/feedback anteriores e quota concorrente entre um material docente e uma resposta de aluno. Revisão independente sem bloqueadores após corrigir edição de texto durante envio.
+- Migração local 20261208201107_CourseworkFiles. Sem publicação nem alteração da base online, sem novos ecrãs MAUI; demonstração visual e verificações de alojamento continuam pendentes.
+- Funcionamento: docs/coursework-files.md; registo: registos/2026-12-08-anexos-tarefas-codex.md. Próximo: demonstração visual/publicação das funcionalidades prontas; depois avaliação configurável.
+
 ## Anexos privados nos materiais — 08/12, verificados localmente
 
 - Implementados anexos nos materiais: PDF/DOCX/XLSX/PPTX/PNG/JPEG/WebP, 10 MiB por ficheiro e 100 MiB por instituição; um anexo imutável por material. Download autenticado por contexto académico e publicação, quota concorrente, validação ZIP/XML, recuperação de envio e reconciliação de órfãos.

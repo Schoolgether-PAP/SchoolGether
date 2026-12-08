@@ -7,5 +7,5 @@
   <data name="InvalidFile"><value>Escolha um PDF, DOCX, XLSX, PPTX, PNG, JPEG ou WebP válido, sem macros.</value></data>
   <data name="FileTooLarge"><value>O ficheiro excede o limite de 10 MB.</value></data>
   <data name="FileAlreadyAttached"><value>Este material já tem um anexo. Crie outro material para publicar uma nova versão.</value></data>
-  <data name="FileQuotaExceeded"><value>A instituição atingiu o limite de 100 MB para materiais.</value></data>
+  <data name="FileQuotaExceeded"><value>A instituição atingiu o limite de 100 MB para materiais e tarefas.</value></data>
 </root>

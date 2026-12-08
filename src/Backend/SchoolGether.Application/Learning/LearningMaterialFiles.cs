@@ -32,10 +32,10 @@ public sealed partial class LearningMaterialService
         {
             var result = await store.ExecuteAsync(s, async token =>
             {
-                // Lock the academic context first, matching existing revocation/write order.
+                // All pedagogical file uploads reserve the tenant before taking entity locks.
+                await fileStore.LockQuotaAsync(s, token);
                 if (!await contexts.LockForWriteAsync(material.CourseId, material.ClassId, material.UnitId, material.AcademicYear, token)) throw new LearningMaterialException("NotFound");
                 await RequireContext(material, token);
-                await fileStore.LockQuotaAsync(s, token);
                 // The row may have changed while awaiting the tenant lock; the store refreshes it.
                 var p = await store.FindAsync(s, id, token) ?? throw new LearningMaterialException("NotFound");
                 if (p.IsArchived) throw new LearningMaterialException("StateConflict");

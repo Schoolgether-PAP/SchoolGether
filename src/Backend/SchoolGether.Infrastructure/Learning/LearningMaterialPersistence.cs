@@ -5,13 +5,14 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.Extensions.DependencyInjection;
 using SchoolGether.Application.Academic;
 using SchoolGether.Application.Learning;
+using SchoolGether.Application.Coursework;
 using SchoolGether.Domain.Audit;
 using SchoolGether.Domain.Institutions;
 using SchoolGether.Domain.Learning;
 using SchoolGether.Infrastructure.Persistence;
 namespace SchoolGether.Infrastructure.Learning;
 public static class LearningMaterialDependencyInjection
-{ public static IServiceCollection AddLearningMaterials(this IServiceCollection services) => services.AddScoped<LearningMaterialService>().AddScoped<LearningMaterialStore>().AddScoped<ILearningMaterialStore>(s => s.GetRequiredService<LearningMaterialStore>()).AddScoped<ILearningMaterialFileStore>(s => s.GetRequiredService<LearningMaterialStore>()).AddSingleton<LearningFileStorage>().AddSingleton<ILearningFileStorage>(s => s.GetRequiredService<LearningFileStorage>()).AddScoped<LearningFileCleanup>(); }
+{ public static IServiceCollection AddLearningMaterials(this IServiceCollection services) => services.AddScoped<ILearningFileUsageDirectory, LearningFileUsageDirectory>().AddScoped<LearningMaterialService>().AddScoped<LearningMaterialStore>().AddScoped<ILearningMaterialStore>(s => s.GetRequiredService<LearningMaterialStore>()).AddScoped<ILearningMaterialFileStore>(s => s.GetRequiredService<LearningMaterialStore>()).AddSingleton<LearningFileStorage>().AddSingleton<ILearningFileStorage>(s => s.GetRequiredService<LearningFileStorage>()).AddScoped<LearningFileCleanup>(); }
 internal sealed class LearningMaterialConfiguration : IEntityTypeConfiguration<LearningMaterial>
 {
     public void Configure(EntityTypeBuilder<LearningMaterial> b)
@@ -39,7 +40,7 @@ internal sealed class LearningMaterialWriteScope(SchoolGetherDbContext db, Learn
         return entry.Properties.Where(x => x.IsModified).All(x => allowed.Contains(x.Metadata.Name));
     }
 }
-internal sealed class LearningMaterialStore(SchoolGetherDbContext db) : ILearningMaterialStore, ILearningMaterialFileStore
+internal sealed class LearningMaterialStore(SchoolGetherDbContext db, ILearningFileUsageDirectory learningUsage, ICourseworkFileUsageDirectory courseworkUsage) : ILearningMaterialStore, ILearningMaterialFileStore
 {
     public bool WriteOutcomeUncertain { get; private set; }
     IQueryable<LearningMaterial> Own(LearningMaterialScope s) => db.LearningMaterials.Where(x => x.InstitutionId == s.InstitutionId && x.TeacherId == s.ActorId);
@@ -75,9 +76,7 @@ internal sealed class LearningMaterialStore(SchoolGetherDbContext db) : ILearnin
     }
     public async Task<long> UsageAsync(LearningMaterialScope s, CancellationToken ct)
     {
-        if (db.Database.ProviderName == "Microsoft.EntityFrameworkCore.Sqlite") return await db.LearningMaterials.IgnoreQueryFilters().Where(x => x.InstitutionId == s.InstitutionId).SumAsync(x => x.FileSize ?? 0, ct);
-        // A locking current read avoids a pre-lock repeatable-read snapshot under concurrent uploads.
-        return (await db.Database.SqlQuery<long>($"SELECT COALESCE(file_size,0) AS Value FROM learning_material WHERE institution_id={s.InstitutionId} FOR UPDATE").ToArrayAsync(ct)).Sum();
+        return await learningUsage.UsageAsync(s.InstitutionId, ct) + await courseworkUsage.UsageAsync(s.InstitutionId, ct);
     }
     public Task<LearningMaterial?> FindByKeyAsync(LearningMaterialScope s, Guid key, CancellationToken ct) => Own(s).SingleOrDefaultAsync(x => x.ClientId == key, ct);
     public void Bind(LearningMaterialScope s, LearningMaterial p) => (db.LearningMaterialScope ?? throw new InvalidOperationException("LearningMaterialWriteDenied")).Bind(s, p);
@@ -89,6 +88,7 @@ internal sealed class LearningMaterialStore(SchoolGetherDbContext db) : ILearnin
         await using var tx = await db.Database.BeginTransactionAsync(ct); db.LearningMaterialScope = new(db, s);
         try { var result = await action(ct); await db.SaveChangesAsync(ct); WriteOutcomeUncertain = true; await tx.CommitAsync(ct); WriteOutcomeUncertain = false; return result; }
         catch (DbUpdateConcurrencyException) { await tx.RollbackAsync(CancellationToken.None); db.ChangeTracker.Clear(); throw new LearningMaterialException("VersionConflict"); }
+        catch (MySql.Data.MySqlClient.MySqlException e) when (e.Number is 1213 or 1205) { await tx.RollbackAsync(CancellationToken.None); db.ChangeTracker.Clear(); throw new LearningMaterialException("VersionConflict"); }
         catch (DbUpdateException e) when (e.InnerException is MySql.Data.MySqlClient.MySqlException { Number: 1062 or 1213 or 1205 } || e.InnerException?.GetType().FullName == "Microsoft.Data.Sqlite.SqliteException") { await tx.RollbackAsync(CancellationToken.None); db.ChangeTracker.Clear(); throw new LearningMaterialException("VersionConflict"); }
         catch { await tx.RollbackAsync(CancellationToken.None); db.ChangeTracker.Clear(); throw; }
         finally { db.LearningMaterialScope = null; }

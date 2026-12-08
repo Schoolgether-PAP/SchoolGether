@@ -15,6 +15,39 @@ namespace SchoolGether.Web.Tests;
 
 public sealed class CourseworkWorkspaceTests
 {
+    [Fact]
+    public async Task Lost_file_response_can_be_confirmed_with_same_selection_and_operation()
+    {
+        using var f = new Fixture("Student"); using var parent = await f.Open();
+        await Call(parent, "Open", f.Task);
+        using var file = f.OpenFile();
+        typeof(CourseworkFile).GetProperty("BlockingChanged")!.SetValue(file, EventCallback.Factory.Create<bool>(new object(), async value => { await Call(parent, "FileBlock", "submission", value); }));
+        await Call(file, "Choose", new Microsoft.AspNetCore.Components.Forms.InputFileChangeEventArgs([new TestFile()]));
+        f.LoseFileResponse = true; await Call(file, "Upload");
+        Assert.True(Get<bool>(file, "uncertain")); Assert.False(await parent.ConfirmLeaveAsync());
+        f.LoseFileResponse = false; await Call(file, "Upload");
+        Assert.False(Get<bool>(file, "uncertain")); Assert.True(await parent.ConfirmLeaveAsync());
+        Assert.Equal(2, f.FileOperations.Count);
+        var key = Get<Guid>(file, "key").ToString(); Assert.All(f.FileOperations, body => Assert.Contains(key, body));
+    }
+    sealed class TestFile : Microsoft.AspNetCore.Components.Forms.IBrowserFile
+    {
+        public string Name => "resposta.pdf"; public long Size => 8; public string ContentType => "application/pdf";
+        public DateTimeOffset LastModified => DateTimeOffset.UtcNow;
+        public Stream OpenReadStream(long maxAllowedSize = 512000, CancellationToken cancellationToken = default) => new MemoryStream("%PDF-one"u8.ToArray());
+    }
+    [Fact]
+    public async Task Pending_file_blocks_submit_and_leaving_the_task_until_confirmation()
+    {
+        using var f = new Fixture("Student"); using var component = await f.Open();
+        await Call(component, "Open", f.Task);
+        await Call(component, "FileBlock", "submission", true);
+        Assert.True(Property<bool>(component, "Pending"));
+        Assert.False(await component.ConfirmLeaveAsync());
+        await Call(component, "Submit"); Assert.Empty(f.SubmitKeys);
+        await Call(component, "FileBlock", "submission", false);
+        Assert.True(await component.ConfirmLeaveAsync());
+    }
     [Theory]
     [InlineData("Open")]
     [InlineData("SaveAnswer")]
@@ -96,7 +129,8 @@ public sealed class CourseworkWorkspaceTests
     {
         readonly ServiceProvider services; readonly string role;
         public readonly JsRuntime Js = new();
-        public bool LoseSubmit, Unavailable, Pause;
+        public bool LoseSubmit, Unavailable, Pause, LoseFileResponse;
+        public List<string> FileOperations { get; } = [];
         public TaskCompletionSource Entered = new(TaskCreationOptions.RunContinuationsAsynchronously), Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public List<Guid> SubmitKeys { get; } = [];
         public CourseworkResponse Task { get; } = new(1, Guid.NewGuid(), 1, 2, 3, "2026/2027", "Tarefa", "Instruções", DateTime.UtcNow, true, false, 2);
@@ -118,6 +152,15 @@ public sealed class CourseworkWorkspaceTests
                 if (p.GetCustomAttribute<InjectAttribute>() is not null) p.SetValue(component, services.GetRequiredService(p.PropertyType));
             await Call(component, "OnInitializedAsync"); return component;
         }
+        public CourseworkFile OpenFile()
+        {
+            var file = new CourseworkFile();
+            foreach (var p in typeof(CourseworkFile).GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
+                if (p.GetCustomAttribute<InjectAttribute>() is not null) p.SetValue(file, services.GetRequiredService(p.PropertyType));
+            foreach (var pair in new Dictionary<string, object> { ["TaskId"] = Task.Id, ["Submission"] = true, ["Version"] = Submission.RowVersion, ["Enabled"] = true, ["CanUpload"] = true }) typeof(CourseworkFile).GetProperty(pair.Key)!.SetValue(file, pair.Value);
+            typeof(CourseworkFile).GetMethod("OnInitialized", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(file, null);
+            return file;
+        }
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             var path = request.RequestUri!.AbsolutePath;
@@ -125,6 +168,12 @@ public sealed class CourseworkWorkspaceTests
             var account = new AccountResponse(10, "user@example.test", "Pessoa", role, 2);
             if (path.EndsWith("/login")) return Json(new TokenResponse("token", DateTime.UtcNow.AddHours(1), new string('a',64), DateTime.UtcNow.AddDays(1), account));
             if (path.EndsWith("/me")) return Json(account);
+            if (path.EndsWith("/submission/file"))
+            {
+                FileOperations.Add(await request.Content!.ReadAsStringAsync(ct));
+                if (LoseFileResponse) throw new HttpRequestException("Lost file acknowledgement");
+                return Json(Submission with { RowVersion = Submission.RowVersion + 1, File = new("resposta.pdf", "application/pdf", 8) });
+            }
             if (path.EndsWith("/contexts")) return Json(Array.Empty<LearningContextResponse>());
             if (path.EndsWith("/coursework")) return Json(new CourseworkPageResponse([Task], 1, 1, 30));
             if (path.EndsWith("/submissions")) return Json(new CourseworkSubmissionPageResponse(Submissions, 2, 1, 30));
