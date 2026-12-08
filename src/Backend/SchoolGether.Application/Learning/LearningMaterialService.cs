@@ -20,7 +20,7 @@ public interface ILearningMaterialStore
     void Add(LearningMaterialScope s, LearningMaterial p); void Bind(LearningMaterialScope s, LearningMaterial p);
     Task<T> ExecuteAsync<T>(LearningMaterialScope s, Func<CancellationToken, Task<T>> action, CancellationToken ct);
 }
-public sealed class LearningMaterialService(ICurrentAccount current, IIdentityStore identities, ILearningContextDirectory contexts, ILearningMaterialStore store, IAuditWriter audit, TimeProvider clock)
+public sealed partial class LearningMaterialService(ICurrentAccount current, IIdentityStore identities, ILearningContextDirectory contexts, ILearningMaterialStore store, IAuditWriter audit, TimeProvider clock, ILearningMaterialFileStore? fileStore = null, ILearningFileStorage? fileStorage = null)
 {
     async Task<LearningMaterialScope> Scope(string operation, int? id, CancellationToken ct)
     {

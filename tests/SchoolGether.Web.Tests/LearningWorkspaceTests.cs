@@ -16,6 +16,65 @@ namespace SchoolGether.Web.Tests;
 // No production database, credentials or new UI-test dependency is required.
 public sealed class LearningWorkspaceTests
 {
+    [Fact]
+    public async Task Disabled_file_capability_does_not_start_upload_or_block_navigation()
+    {
+        using var fixture = new WorkspaceFixture(typeof(TeachingMaterials));
+        await fixture.SignIn(); using var component = fixture.OpenFile();
+        typeof(MaterialFile).GetProperty("Enabled")!.SetValue(component, false);
+        var choose = typeof(MaterialFile).GetMethod("Choose", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        await (Task)choose.Invoke(component, [new Microsoft.AspNetCore.Components.Forms.InputFileChangeEventArgs([new BrowserFile()])])!;
+        await Call(component, "Upload");
+        Assert.Empty(fixture.FileCreates); Assert.True(await fixture.Guard.CanChangeAsync());
+    }
+    [Fact]
+    public async Task Uncertain_file_upload_blocks_account_switch_and_retry_reuses_operation_key()
+    {
+        using var fixture = new WorkspaceFixture(typeof(TeachingMaterials));
+        await fixture.SignIn();
+        using var component = fixture.OpenFile();
+        bool blocked = false;
+        typeof(MaterialFile).GetProperty("BlockingChanged")!.SetValue(component, EventCallback.Factory.Create<bool>(new object(), value => blocked = value));
+        var choose = typeof(MaterialFile).GetMethod("Choose", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        await (Task)choose.Invoke(component, [new Microsoft.AspNetCore.Components.Forms.InputFileChangeEventArgs([new BrowserFile()])])!;
+        Assert.True(blocked);
+        fixture.LoseFileResponse = true;
+        await Call(component, "Upload");
+        Assert.True(Get<bool>(component, "uncertain"));
+        Assert.False(await fixture.Guard.CanChangeAsync());
+        fixture.LoseFileResponse = false;
+        await Call(component, "Upload");
+        Assert.False(Get<bool>(component, "uncertain")); Assert.False(blocked);
+        Assert.True(await fixture.Guard.CanChangeAsync());
+        Assert.Equal(2, fixture.FileCreates.Count);
+        var key = Get<Guid>(component, "clientId").ToString();
+        Assert.All(fixture.FileCreates, body => Assert.Contains(key, body));
+    }
+
+    private sealed class BrowserFile : Microsoft.AspNetCore.Components.Forms.IBrowserFile
+    {
+        public string Name => "ficha.pdf";
+        public DateTimeOffset LastModified => DateTimeOffset.UtcNow;
+        public long Size => 8;
+        public string ContentType => "application/pdf";
+        public Stream OpenReadStream(long maxAllowedSize = 512000, CancellationToken cancellationToken = default) => new MemoryStream("%PDF-one"u8.ToArray());
+    }
+    [Fact]
+    public async Task Pending_material_file_blocks_reload_pagination_and_new_editor()
+    {
+        using var fixture = new WorkspaceFixture(typeof(TeachingMaterials));
+        await fixture.SignIn();
+        var component = await fixture.Open();
+        Get<HashSet<int>>(component, "fileBlocks").Add(17);
+        var lastRequest = fixture.LastListPath;
+        await Call(component, "Next"); await Call(component, "Search"); await Call(component, "New");
+        Assert.Equal(lastRequest, fixture.LastListPath);
+        Assert.Equal(1, Get<int>(component, "page")); Assert.False(Get<bool>(component, "editing"));
+        Get<HashSet<int>>(component, "fileBlocks").Clear();
+        await Call(component, "Next");
+        Assert.Contains("page=2", fixture.LastListPath);
+        ((IDisposable)component).Dispose();
+    }
     [Theory]
     [InlineData(typeof(TeachingMaterials))]
     [InlineData(typeof(LessonPlans))]
@@ -161,9 +220,21 @@ public sealed class LearningWorkspaceTests
     {
         private readonly Type componentType;
         private readonly ServiceProvider services;
-        public bool FailList, LoseCreateResponse;
+        public bool FailList, LoseCreateResponse, LoseFileResponse;
         public string LastListPath = "";
         public List<string> Creates { get; } = [];
+        public List<string> FileCreates { get; } = [];
+        public AccountChangeGuard Guard => services.GetRequiredService<AccountChangeGuard>();
+        public MaterialFile OpenFile()
+        {
+            var component = new MaterialFile();
+            typeof(MaterialFile).GetProperty("Material")!.SetValue(component, new LearningMaterialResponse(1, Guid.NewGuid(), 1, 2, 3, "2026/2027", "Ficha", null, null, false, false, 1));
+            typeof(MaterialFile).GetProperty("Enabled")!.SetValue(component, true);
+            foreach (var property in typeof(MaterialFile).GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
+                if (property.GetCustomAttribute<InjectAttribute>() is not null) property.SetValue(component, services.GetRequiredService(property.PropertyType));
+            typeof(MaterialFile).GetMethod("OnInitialized", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(component, null);
+            return component;
+        }
         public WorkspaceFixture(Type type)
         {
             componentType = type;
@@ -199,6 +270,12 @@ public sealed class LearningWorkspaceTests
             if (path.EndsWith("/logout")) return new(HttpStatusCode.NoContent);
             if (path.EndsWith("/me")) return Json(account);
             if (path.Contains("/contexts")) return Json(new[] { new { courseId = 1, classId = 2, unitId = 3, className = "12 A", unitName = "Programação", academicYear = "2026/2027" } });
+            if (path.EndsWith("/file") && request.Method == HttpMethod.Post)
+            {
+                FileCreates.Add(await request.Content!.ReadAsStringAsync(cancellationToken));
+                if (LoseFileResponse) throw new HttpRequestException("Lost file acknowledgement");
+                return Json(new LearningMaterialResponse(1, Guid.NewGuid(), 1, 2, 3, "2026/2027", "Ficha", null, null, false, false, 2, new("ficha.pdf", "application/pdf", 8)));
+            }
             if (request.Method == HttpMethod.Post)
             {
                 Creates.Add(await request.Content!.ReadAsStringAsync(cancellationToken));

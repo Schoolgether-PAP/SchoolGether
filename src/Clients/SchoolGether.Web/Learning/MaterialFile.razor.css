@@ -1,0 +1,4 @@
+.material-file { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-top: 1rem; }
+.material-file label, .material-file small, .material-file p { flex-basis: 100%; }
+.material-file input { display: block; max-width: 100%; margin-top: .4rem; }
+.material-file button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: start; }

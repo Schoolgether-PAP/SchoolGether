@@ -6,6 +6,29 @@ using SchoolGether.Contracts.Learning;
 namespace SchoolGether.ApiClient.Tests;
 public sealed class LearningMaterialsApiClientTests
 {
+    [Fact]
+    public async Task File_upload_reopens_stream_after_refresh_and_preserves_operation_key()
+    {
+        using var f = new SessionTestFixture(); await f.Session.SignInAsync(SessionTestFixture.Credentials);
+        var key = Guid.NewGuid(); var attempts = 0; var opened = 0;
+        f.Respond = (request, _) => Task.FromResult(request.Path.EndsWith("/refresh") ? SessionTestFixture.Json(f.Tokens("new-access")) : ++attempts == 1 ? new HttpResponseMessage(HttpStatusCode.Unauthorized) : SessionTestFixture.Json(new LearningMaterialResponse(4, Guid.NewGuid(), 1, 2, 3, "2026/2027", "Ficha", null, null, false, false, 2, new("ficha.pdf", "application/pdf", 12))));
+        var api = new LearningMaterialsApiClient(f.Http, f.Session);
+        var result = await api.UploadAsync(4, 1, key, "ficha.pdf", _ => { opened++; return Task.FromResult<Stream>(new MemoryStream("%PDF-fixture"u8.ToArray())); });
+        Assert.NotNull(result.File); Assert.Equal(2, opened);
+        var uploads = f.Requests.Where(x => x.Path.EndsWith("/4/file")).ToArray(); Assert.Equal(2, uploads.Length);
+        Assert.All(uploads, x => { Assert.Equal("Bearer", x.Scheme); Assert.Contains(key.ToString(), x.Body); Assert.Contains("rowVersion", x.Body); Assert.DoesNotContain("access", x.Path); });
+    }
+
+    [Fact]
+    public async Task Download_returns_bytes_through_authorized_endpoint()
+    {
+        using var f = new SessionTestFixture(); await f.Session.SignInAsync(SessionTestFixture.Credentials);
+        var bytes = "%PDF-fixture"u8.ToArray();
+        f.Respond = (_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(bytes) });
+        var result = await new LearningMaterialsApiClient(f.Http, f.Session).DownloadAsync(4);
+        Assert.Equal(bytes, result.Content);
+        Assert.Equal("Bearer", f.Requests.Last().Scheme); Assert.Equal("/api/v1/learning/materials/4/file", f.Requests.Last().Path);
+    }
     [Fact] public async Task Create_and_update_preserve_key_version_and_publish_state()
     {
         using var f = new SessionTestFixture(); await f.Session.SignInAsync(SessionTestFixture.Credentials);

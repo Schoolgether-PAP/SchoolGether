@@ -11,12 +11,13 @@ using SchoolGether.Domain.Learning;
 using SchoolGether.Infrastructure.Persistence;
 namespace SchoolGether.Infrastructure.Learning;
 public static class LearningMaterialDependencyInjection
-{ public static IServiceCollection AddLearningMaterials(this IServiceCollection services) => services.AddScoped<LearningMaterialService>().AddScoped<ILearningMaterialStore, LearningMaterialStore>(); }
+{ public static IServiceCollection AddLearningMaterials(this IServiceCollection services) => services.AddScoped<LearningMaterialService>().AddScoped<LearningMaterialStore>().AddScoped<ILearningMaterialStore>(s => s.GetRequiredService<LearningMaterialStore>()).AddScoped<ILearningMaterialFileStore>(s => s.GetRequiredService<LearningMaterialStore>()).AddSingleton<LearningFileStorage>().AddSingleton<ILearningFileStorage>(s => s.GetRequiredService<LearningFileStorage>()).AddScoped<LearningFileCleanup>(); }
 internal sealed class LearningMaterialConfiguration : IEntityTypeConfiguration<LearningMaterial>
 {
     public void Configure(EntityTypeBuilder<LearningMaterial> b)
     {
         b.ToTable("learning_material"); b.HasKey(x => x.Id); b.Property(x => x.Title).HasMaxLength(200); b.Property(x => x.AcademicYear).HasMaxLength(9); b.Property(x => x.Content).HasMaxLength(8000).HasColumnType("text"); b.Property(x => x.Url).HasMaxLength(2048); b.Property(x => x.CreateHash).HasMaxLength(64); b.Property(x => x.RowVersion).IsConcurrencyToken(); b.HasIndex(x => new { x.InstitutionId, x.TeacherId, x.ClientId }).IsUnique(); b.HasIndex(x => new { x.InstitutionId, x.AcademicYear, x.CourseId, x.ClassId, x.UnitId }).HasDatabaseName("IX_learning_material_context"); b.HasOne<Institution>().WithMany().HasForeignKey(x => x.InstitutionId).OnDelete(DeleteBehavior.Restrict);
+        b.Property(x => x.FileKey).HasMaxLength(32); b.Property(x => x.FileName).HasMaxLength(180); b.Property(x => x.FileContentType).HasMaxLength(120); b.Property(x => x.FileHash).HasMaxLength(64);
         foreach (var p in b.Metadata.GetProperties()) p.SetColumnName(string.Concat(p.Name.Select((ch, i) => char.IsUpper(ch) && i > 0 ? "_" + char.ToLowerInvariant(ch) : char.ToLowerInvariant(ch).ToString())));
     }
 }
@@ -32,13 +33,15 @@ internal sealed class LearningMaterialWriteScope(SchoolGetherDbContext db, Learn
         if (!ReferenceEquals(entry.Entity, bound) || bound.InstitutionId != scope.InstitutionId || bound.TeacherId != scope.ActorId) return false;
         if (entry.State == EntityState.Added) return scope.Operation == "create" && bound.Id == 0 && bound.RowVersion == 1 && !bound.IsArchived;
         if (entry.State != EntityState.Modified || (int)entry.Property("InstitutionId").OriginalValue! != scope.InstitutionId || (int)entry.Property("TeacherId").OriginalValue! != scope.ActorId || (long)entry.Property("RowVersion").OriginalValue! + 1 != bound.RowVersion || (bool)entry.Property("IsArchived").OriginalValue!) return false;
-        if (scope.Operation == "update" && bound.IsArchived || scope.Operation == "archive" && !bound.IsArchived || scope.Operation is not ("update" or "archive")) return false;
-        var allowed = scope.Operation == "update" ? new[] { "Title", "Content", "Url", "IsPublished", "RowVersion", "UpdatedAt" } : new[] { "IsArchived", "RowVersion", "UpdatedAt" };
+        if (scope.Operation is "update" or "attach" && bound.IsArchived || scope.Operation == "archive" && !bound.IsArchived || scope.Operation is not ("update" or "archive" or "attach")) return false;
+        if (scope.Operation == "attach" && (entry.Property("FileKey").OriginalValue is not null || bound.FileKey is null)) return false;
+        var allowed = scope.Operation switch { "update" => new[] { "Title", "Content", "Url", "IsPublished", "RowVersion", "UpdatedAt" }, "attach" => new[] { "FileKey", "FileName", "FileContentType", "FileHash", "FileSize", "FileClientId", "RowVersion", "UpdatedAt" }, _ => new[] { "IsArchived", "RowVersion", "UpdatedAt" } };
         return entry.Properties.Where(x => x.IsModified).All(x => allowed.Contains(x.Metadata.Name));
     }
 }
-internal sealed class LearningMaterialStore(SchoolGetherDbContext db) : ILearningMaterialStore
+internal sealed class LearningMaterialStore(SchoolGetherDbContext db) : ILearningMaterialStore, ILearningMaterialFileStore
 {
+    public bool WriteOutcomeUncertain { get; private set; }
     IQueryable<LearningMaterial> Own(LearningMaterialScope s) => db.LearningMaterials.Where(x => x.InstitutionId == s.InstitutionId && x.TeacherId == s.ActorId);
     public async Task<(IReadOnlyList<LearningMaterial> Items, int Total)> ListAsync(LearningMaterialScope s, string year, IReadOnlyList<LearningContext> contexts, int page, int size, CancellationToken ct)
     {
@@ -48,15 +51,43 @@ internal sealed class LearningMaterialStore(SchoolGetherDbContext db) : ILearnin
         query = s.Role == "Teacher" ? query.Where(x => x.TeacherId == s.ActorId) : query.Where(x => x.IsPublished);
         var total = await query.CountAsync(ct); var items = await query.OrderBy(x => x.Id).Skip((page - 1) * size).Take(size).ToArrayAsync(ct); return (items, total);
     }
-    public Task<LearningMaterial?> FindAsync(LearningMaterialScope s, int id, CancellationToken ct) => Own(s).SingleOrDefaultAsync(x => x.Id == id, ct);
+    public async Task<LearningMaterial?> FindAsync(LearningMaterialScope s, int id, CancellationToken ct)
+    {
+        var p = await Own(s).SingleOrDefaultAsync(x => x.Id == id, ct);
+        if (p is not null && s.Operation == "attach" && db.Database.CurrentTransaction is not null)
+        {
+            if (db.Database.ProviderName == "Microsoft.EntityFrameworkCore.Sqlite") await db.Entry(p).ReloadAsync(ct);
+            else
+            {
+                var fresh = (await db.LearningMaterials.FromSqlInterpolated($"SELECT * FROM learning_material WHERE institution_id={s.InstitutionId} AND teacher_id={s.ActorId} AND id={id} FOR UPDATE").IgnoreQueryFilters().AsNoTracking().ToArrayAsync(ct)).SingleOrDefault();
+                if (fresh is null) return null;
+                db.Entry(p).CurrentValues.SetValues(fresh); db.Entry(p).OriginalValues.SetValues(fresh);
+            }
+        }
+        return p;
+    }
+    public Task<LearningMaterial?> FindReadableAsync(LearningMaterialScope s, int id, CancellationToken ct) => db.LearningMaterials.AsNoTracking().SingleOrDefaultAsync(x => x.InstitutionId == s.InstitutionId && x.Id == id && (s.Role == "Teacher" ? x.TeacherId == s.ActorId : x.IsPublished), ct);
+    public async Task LockQuotaAsync(LearningMaterialScope s, CancellationToken ct)
+    {
+        if (db.Database.CurrentTransaction is null) throw new InvalidOperationException("LearningMaterialTransactionRequired");
+        if (db.Database.ProviderName == "Microsoft.EntityFrameworkCore.Sqlite") return;
+        await db.Database.SqlQuery<int>($"SELECT id AS Value FROM institution WHERE id={s.InstitutionId} FOR UPDATE").ToArrayAsync(ct);
+    }
+    public async Task<long> UsageAsync(LearningMaterialScope s, CancellationToken ct)
+    {
+        if (db.Database.ProviderName == "Microsoft.EntityFrameworkCore.Sqlite") return await db.LearningMaterials.IgnoreQueryFilters().Where(x => x.InstitutionId == s.InstitutionId).SumAsync(x => x.FileSize ?? 0, ct);
+        // A locking current read avoids a pre-lock repeatable-read snapshot under concurrent uploads.
+        return (await db.Database.SqlQuery<long>($"SELECT COALESCE(file_size,0) AS Value FROM learning_material WHERE institution_id={s.InstitutionId} FOR UPDATE").ToArrayAsync(ct)).Sum();
+    }
     public Task<LearningMaterial?> FindByKeyAsync(LearningMaterialScope s, Guid key, CancellationToken ct) => Own(s).SingleOrDefaultAsync(x => x.ClientId == key, ct);
     public void Bind(LearningMaterialScope s, LearningMaterial p) => (db.LearningMaterialScope ?? throw new InvalidOperationException("LearningMaterialWriteDenied")).Bind(s, p);
     public void Add(LearningMaterialScope s, LearningMaterial p) { Bind(s, p); db.LearningMaterials.Add(p); }
     public async Task<T> ExecuteAsync<T>(LearningMaterialScope s, Func<CancellationToken, Task<T>> action, CancellationToken ct)
     {
         if (db.LearningMaterialScope is not null || db.LessonPlanScope is not null || db.AssignmentScope is not null || db.EnrolmentScope is not null || db.CalendarScope is not null || db.AcademicScope is not null || db.ClassScope is not null || db.CourseUnitScope is not null || db.SupportScope is not null || db.OnboardingScope is not null) throw new InvalidOperationException("LearningMaterialWriteDenied");
+        WriteOutcomeUncertain = false;
         await using var tx = await db.Database.BeginTransactionAsync(ct); db.LearningMaterialScope = new(db, s);
-        try { var result = await action(ct); await db.SaveChangesAsync(ct); await tx.CommitAsync(ct); return result; }
+        try { var result = await action(ct); await db.SaveChangesAsync(ct); WriteOutcomeUncertain = true; await tx.CommitAsync(ct); WriteOutcomeUncertain = false; return result; }
         catch (DbUpdateConcurrencyException) { await tx.RollbackAsync(CancellationToken.None); db.ChangeTracker.Clear(); throw new LearningMaterialException("VersionConflict"); }
         catch (DbUpdateException e) when (e.InnerException is MySql.Data.MySqlClient.MySqlException { Number: 1062 or 1213 or 1205 } || e.InnerException?.GetType().FullName == "Microsoft.Data.Sqlite.SqliteException") { await tx.RollbackAsync(CancellationToken.None); db.ChangeTracker.Clear(); throw new LearningMaterialException("VersionConflict"); }
         catch { await tx.RollbackAsync(CancellationToken.None); db.ChangeTracker.Clear(); throw; }

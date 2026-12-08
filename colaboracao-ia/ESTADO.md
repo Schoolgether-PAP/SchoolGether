@@ -1,4 +1,11 @@
-# Estado de colaboração — 06/12/2026
+# Estado de colaboração — 08/12/2026
+
+## Anexos privados nos materiais — 08/12, verificados localmente
+
+- Implementados anexos nos materiais: PDF/DOCX/XLSX/PPTX/PNG/JPEG/WebP, 10 MiB por ficheiro e 100 MiB por instituição; um anexo imutável por material. Download autenticado por contexto académico e publicação, quota concorrente, validação ZIP/XML, recuperação de envio e reconciliação de órfãos.
+- 107 testes ApiClient, 72 Web, 2 de domínio focados e 17 HTTP/armazenamento aprovados; API/Web Release sem erros. MySQL temporário confirmou migração preservando material anterior, quota entre dois docentes, arquivo e acesso privado. Modelo EF sem diferenças pendentes. Revisão independente sem bloqueadores após correções.
+- Feature desativada por omissão. Sem publicação, alteração da base online, ecrãs MAUI ou anexos nas tarefas nesta entrega. Demonstração visual no navegador e validações de alojamento ainda pendentes.
+- Funcionamento/instalação: docs/learning-material-files.md; registo: registos/2026-12-08-ficheiros-materiais-codex.md. Próximo: validar publicação e avançar anexos nas tarefas/entregas.
 
 ## Chat, tarefas e contas simultâneas — 06/12, verificados localmente
 

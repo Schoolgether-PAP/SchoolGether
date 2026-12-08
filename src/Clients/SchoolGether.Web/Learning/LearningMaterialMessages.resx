@@ -13,4 +13,13 @@
   <data name="Previous"><value>Página anterior</value></data><data name="Next"><value>Página seguinte</value></data>
   <data name="Url"><value>Ligação HTTPS (opcional)</value></data><data name="Published"><value>Publicado para os alunos</value></data><data name="OpenLink"><value>Abrir ligação</value></data>
   <data name="Draft"><value>Rascunho</value></data>
+  <data name="DownloadFile"><value>Descarregar anexo</value></data>
+  <data name="ChooseFile"><value>Anexar ficheiro</value></data>
+  <data name="FileLimits"><value>Um anexo por material. PDF, DOCX, XLSX, PPTX, PNG, JPEG ou WebP, até 10 MB. Limite de 100 MB por instituição, incluindo materiais arquivados.</value></data>
+  <data name="UploadFile"><value>Enviar anexo</value></data>
+  <data name="RetryFile"><value>Confirmar envio</value></data>
+  <data name="FilePending"><value>O envio ainda não foi confirmado. Tente confirmar com o mesmo ficheiro. Antes de sair, confirme o resultado para evitar perder o estado do pedido.</value></data>
+  <data name="FileTooLarge"><value>Escolha um ficheiro não vazio, com um máximo de 10 MB.</value></data>
+  <data name="InvalidFile"><value>Escolha um ficheiro com um nome válido e um dos formatos indicados.</value></data>
+  <data name="FilesDisabled"><value>Os anexos estão temporariamente indisponíveis nesta instalação.</value></data>
 </root>
