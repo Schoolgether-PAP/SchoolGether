@@ -1,5 +1,6 @@
 <p align="center">
-  <img src="docs/images/logo-schoolgether-transparente.png" alt="Logo do SchoolGether: alunos em frente a uma escola" width="300">
+<img width="864" height="864" alt="Logo App" src="https://github.com/user-attachments/assets/43d6c131-4d45-4e53-bf42-05d6b355e7f9" />
+
 </p>
 
 <h1 align="center">SchoolGether</h1>
