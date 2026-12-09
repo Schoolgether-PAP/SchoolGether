@@ -1,6 +1,7 @@
 
+
 <p align="center">
-<img width="679" height="679" alt="Apresentação PAP Desenvolvimento (1)" src="https://github.com/user-attachments/assets/4e6cd72b-1f82-4285-8848-d00a14cc4cbf" />
+<img width="679" height="679" alt="Apresentação PAP Desenvolvimento (2)" src="https://github.com/user-attachments/assets/5a71c9e6-0574-4dec-b3dc-d5189836f7f0" />
 </p>
 
 <h1 align="center">SchoolGether</h1>
