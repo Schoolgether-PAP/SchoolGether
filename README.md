@@ -1,6 +1,6 @@
-<p align="center">
-<img width="864" height="864" alt="Logo App" src="https://github.com/user-attachments/assets/43d6c131-4d45-4e53-bf42-05d6b355e7f9" />
 
+<p align="center">
+<img width="679" height="679" alt="Apresentação PAP Desenvolvimento (1)" src="https://github.com/user-attachments/assets/4e6cd72b-1f82-4285-8848-d00a14cc4cbf" />
 </p>
 
 <h1 align="center">SchoolGether</h1>
