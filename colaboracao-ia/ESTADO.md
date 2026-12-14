@@ -1,3 +1,9 @@
+## 14/12/2026 — API e site publicados online
+
+Publicados os fontes09f9d56 do PR29/CI aprovado. API win-x86/inprocess com runtime10.0.13, cinco migrações EF aplicadas (17→22),2 instituições/7 contas preservadas. Backups privados cifrados/verificados e cópias temporárias em claro removidas após autorização explícita. Pages2740ef8, job49256786462 aprovado. Manifesto/health/ready, leituras autenticadas dos novos endpoints, CORS, logout/revogação e igualdade SHA-256 de cinco recursos aprovados. Sem dados fictícios da fixture local na base online. Ver docs/deployment.md e registos/2026-12-14-publicacao-online-codex.md.
+
+Anexos LearningFiles e Support mantêm-se desativados até validar armazenamento/limites/persistência no alojamento. Visual interativo continua pendente por bloqueio CUA. Próximo: validar armazenamento privado para anexos e inspeção visual quando disponível; autosave/agendamento/rubricas permanecem por desenvolver.
+
 ## 13/12/2026 — Pesquisa comum e scroll nas conversas
 
 Pesquisa aplicada às listagens de tarefas, materiais, planificações, académico/seletores, calendário, suporte, plataforma e Chat, usando apenas os filtros e consultas reais de cada módulo. Tarefas procuram título/disciplina/turma, sugerem filtros com contagens reais e pesquisam todos os anos autorizados. Teclado, destaque seguro, chips e vazio com ações. Chat sem paginação manual de conversas, preservando rascunhos e recuperação. Revisões corrigiram concorrência e N+1 de roster.
