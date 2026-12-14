@@ -8,6 +8,33 @@ namespace SchoolGether.ApiClient.Tests;
 public sealed class CalendarApiClientTests
 {
     [Fact]
+    public async Task Complete_range_reads_every_page_before_returning()
+    {
+        using var f = new SessionTestFixture(); await f.Session.SignInAsync(SessionTestFixture.Credentials);
+        var from = DateTimeOffset.Parse("2027-06-01T00:00:00Z");
+        f.Respond = (r, _) => Task.FromResult(SessionTestFixture.Json(r.Path.Contains("page=2&")
+            ? new CalendarPageResponse([new(31, "Último", null, null, from, from.AddHours(1), "Published", 1, 7)], 31, 2, 30)
+            : new CalendarPageResponse(Enumerable.Range(1, 30).Select(id => new EventResponse(id, "Evento", null, null, from, from.AddHours(1), "Published", 1, 7)).ToArray(), 31, 1, 30)));
+        var result = await new CalendarApiClient(f.Http, f.Session).ListRangeAsync(from, from.AddDays(42));
+        Assert.Equal(31, result.Count);
+        Assert.Equal(31, result[^1].Id);
+        Assert.Equal(2, f.Requests.Count(r => r.Path.Contains("calendar")));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Incomplete_or_changing_pages_never_return_a_partial_calendar(bool fail)
+    {
+        using var f = new SessionTestFixture(); await f.Session.SignInAsync(SessionTestFixture.Credentials);
+        var from = DateTimeOffset.Parse("2027-06-01T00:00:00Z");
+        f.Respond = (r, _) => Task.FromResult(r.Path.Contains("page=2&")
+            ? fail ? new HttpResponseMessage(HttpStatusCode.ServiceUnavailable) : SessionTestFixture.Json(new CalendarPageResponse([], 30, 2, 30))
+            : SessionTestFixture.Json(new CalendarPageResponse(Enumerable.Range(1, 30).Select(id => new EventResponse(id, "Evento", null, null, from, from.AddHours(1), "Published", 1, 7)).ToArray(), 31, 1, 30)));
+        await Assert.ThrowsAnyAsync<Exception>(() => new CalendarApiClient(f.Http, f.Session).ListRangeAsync(from, from.AddDays(42)));
+    }
+
+    [Fact]
     public async Task Dates_and_versions_are_serialized_and_authorized_without_status_or_tenant()
     {
         using var f = new SessionTestFixture(); await f.Session.SignInAsync(SessionTestFixture.Credentials);

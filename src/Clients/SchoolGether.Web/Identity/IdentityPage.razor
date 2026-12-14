@@ -28,7 +28,6 @@ else
                 <img class="brand-logo" src="images/schoolgether-badge.png" alt="@T("LogoAlternative")" />
                 <span>@T("Brand")</span>
             </div>
-            <p class="login-eyebrow">@T("LoginEyebrow")</p>
             <h2>@T("LoginStoryTitle")</h2>
             <p class="login-description">@T("LoginStoryDescription")</p>
             <ul class="login-benefits">
@@ -78,16 +77,21 @@ else
             </form>
             @if (savedAccounts.Count > 0)
             {
-                <section aria-label="@T("AccountsTitle")">
-                    <h2>@T("AccountsTitle")</h2>
-                    @foreach (var saved in savedAccounts)
-                    {
-                        <div @key="saved.Account.Id"><strong>@saved.Account.Name</strong> <span>@saved.Account.Email · @AccountRole(saved.Account.Role)</span>
-                        @if (saved.NeedsSignIn) { <button type="button" @onclick="() => Reenter(saved.Account.Email)">@T("AccountReauthenticate")</button> }
-                        else { <button type="button" disabled="@busy" @onclick="() => SwitchAsync(saved.Account.Id)">@T("AccountSwitch")</button> }</div>
-                    }
+                <section class="saved-accounts" aria-labelledby="saved-accounts-title" aria-busy="@(busy ? "true" : "false")">
+                    <h2 id="saved-accounts-title">@T("AccountsTitle")</h2>
+                    <ul>
+                        @foreach (var saved in savedAccounts)
+                        {
+                            <li @key="saved.Account.Id"><div class="saved-account-details"><strong>@saved.Account.Name</strong>
+                            @if (!string.Equals(saved.Account.Name, saved.Account.Email, StringComparison.OrdinalIgnoreCase)) { <span>@saved.Account.Email</span> }
+                            <span>@AccountRole(saved.Account.Role)</span></div>
+                            @if (saved.NeedsSignIn) { <button class="saved-account-action" type="button" disabled="@busy" @onclick="() => Reenter(saved.Account.Email)">@T("AccountReauthenticate")</button> }
+                            else { <button class="saved-account-action" type="button" disabled="@busy" @onclick="() => SwitchAsync(saved.Account.Id)">@T("AccountSwitch")</button> }</li>
+                        }
+                    </ul>
                 </section>
-            }            <p class="account-help">@T("AccountHelp")<br /><strong>@T("AccessHelp")</strong></p>
+            }
+            <p class="account-help">@T("AccountHelp")<br /><strong>@T("AccessHelp")</strong></p>
             @if (!Configuration.IsConfigured)
             {
                 <p class="feedback error-message" role="alert">@T("ConfigurationError")</p>
@@ -167,7 +171,7 @@ else
         }
         catch { if (version == accountsLoadVersion) savedAccounts = []; }
     }
-    private void Reenter(string address) { email = address; password = ""; focusEmail = true; }
+    private void Reenter(string address) { if (busy) return; email = address; password = ""; focusEmail = true; }
     private async Task SwitchAsync(int id)
     {
         if (busy) return;

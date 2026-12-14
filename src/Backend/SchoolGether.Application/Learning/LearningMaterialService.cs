@@ -13,9 +13,11 @@ public sealed class LearningMaterialScope
     internal LearningMaterialScope(int actor, string name, int tenant, string role, string operation, int? id) { ActorId = actor; ActorName = name; InstitutionId = tenant; Role = role; Operation = operation; MaterialId = id; }
     public int ActorId { get; } public string ActorName { get; } public int InstitutionId { get; } public string Role { get; } public string Operation { get; } public int? MaterialId { get; }
 }
+public sealed record LearningMaterialFilter(string? Search = null, int? ClassId = null, int? UnitId = null, bool? Published = null);
 public interface ILearningMaterialStore
 {
-    Task<(IReadOnlyList<LearningMaterial> Items, int Total)> ListAsync(LearningMaterialScope s, string year, IReadOnlyList<LearningContext> contexts, int page, int size, CancellationToken ct);
+    Task<LearningMaterial?> FindReadableAsync(LearningMaterialScope scope, int id, CancellationToken ct);
+    Task<(IReadOnlyList<LearningMaterial> Items, int Total)> ListAsync(LearningMaterialScope s, string year, IReadOnlyList<LearningContext> contexts, int page, int size, CancellationToken ct, LearningMaterialFilter? filter = null);
     Task<LearningMaterial?> FindAsync(LearningMaterialScope s, int id, CancellationToken ct); Task<LearningMaterial?> FindByKeyAsync(LearningMaterialScope s, Guid key, CancellationToken ct);
     void Add(LearningMaterialScope s, LearningMaterial p); void Bind(LearningMaterialScope s, LearningMaterial p);
     Task<T> ExecuteAsync<T>(LearningMaterialScope s, Func<CancellationToken, Task<T>> action, CancellationToken ct);
@@ -30,8 +32,16 @@ public sealed partial class LearningMaterialService(ICurrentAccount current, IId
         return new(account.Id, account.Name, tenant, current.Role!, operation, id);
     }
     static bool HasContext(IEnumerable<LearningContext> rows, int course, int group, int unit) => rows.Any(x => x.CourseId == course && x.ClassId == group && x.UnitId == unit);
-    public async Task<(IReadOnlyList<LearningMaterial> Items, int Total)> ListAsync(string year, int page, int pageSize, CancellationToken ct)
-    { var s = await Scope("read", null, ct); if (page < 1 || pageSize is < 1 or > 100 || (long)(page - 1) * pageSize > int.MaxValue) throw new LearningMaterialException("InvalidInput"); var allowed = await contexts.ListAsync(year, ct); return await store.ListAsync(s, year, allowed, page, pageSize, ct); }
+    public async Task<LearningMaterial> GetAsync(int id, CancellationToken ct)
+    {
+        var scope = await Scope("read", id, ct);
+        var material = await store.FindReadableAsync(scope, id, ct) ?? throw new LearningMaterialException("NotFound");
+        if (material.IsArchived || scope.Role == "Student" && !material.IsPublished) throw new LearningMaterialException("NotFound");
+        await RequireContext(material, ct);
+        return material;
+    }
+    public async Task<(IReadOnlyList<LearningMaterial> Items, int Total)> ListAsync(string year, int page, int pageSize, CancellationToken ct, LearningMaterialFilter? filter = null, bool allYears = false)
+    { var s = await Scope("read", null, ct); if (page < 1 || pageSize is < 1 or > 100 || (long)(page - 1) * pageSize > int.MaxValue) throw new LearningMaterialException("InvalidInput"); if (filter?.Search?.Length > 200 || filter?.ClassId is <= 0 || filter?.UnitId is <= 0) throw new LearningMaterialException("InvalidInput"); var allowed = allYears ? await contexts.ListAllAsync(ct) : await contexts.ListAsync(year, ct); return await store.ListAsync(s, year, allowed, page, pageSize, ct, filter); }
     public async Task<LearningMaterial> CreateAsync(LearningMaterialInput input, CancellationToken ct)
     {
         var s = await Scope("create", null, ct); var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(input))));

@@ -32,12 +32,22 @@ public sealed class LearningMaterialsHttpTests
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync("/api/v1/learning/materials", new { ClientId = Guid.NewGuid(), body.CourseId, body.ClassId, body.UnitId, body.AcademicYear, body.Title, body.Content, Url = "javascript:alert(1)", body.IsPublished })).StatusCode);
         var created = await AcademicCourseTests.Read(await client.PostAsJsonAsync("/api/v1/learning/materials", body), HttpStatusCode.Created);
         var id = created.GetProperty("id").GetInt32();
+        Assert.Equal(id, (await AcademicCourseTests.Read(await client.GetAsync($"/api/v1/learning/materials/{id}"))).GetProperty("id").GetInt32());
+        var manual = await AcademicCourseTests.Read(await client.PostAsJsonAsync("/api/v1/learning/materials", new { ClientId = Guid.NewGuid(), body.CourseId, body.ClassId, body.UnitId, body.AcademicYear, Title = "Manual de estudo", Content = "Preparação da aula", body.Url, IsPublished = false }), HttpStatusCode.Created);
+        var filtered = await AcademicCourseTests.Read(await client.GetAsync($"/api/v1/learning/materials?academicYear=2026%2F2027&pageSize=1&search=manual&classId={ids.Class}&unitId={unit}&published=false"));
+        Assert.Equal(1, filtered.GetProperty("total").GetInt32());
+        Assert.Equal("Manual de estudo", filtered.GetProperty("items")[0].GetProperty("title").GetString());
+        Assert.Empty((await AcademicCourseTests.Read(await client.GetAsync("/api/v1/learning/materials?academicYear=2026%2F2027&classId=2147483647"))).GetProperty("items").EnumerateArray());
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("/api/v1/learning/materials?academicYear=2026%2F2027&search=" + new string('a', 201))).StatusCode);
+        await AcademicCourseTests.Read(await client.PostAsJsonAsync($"/api/v1/learning/materials/{manual.GetProperty("id").GetInt32()}/archive", new { RowVersion = 1 }));
         Assert.Equal(id, (await AcademicCourseTests.Read(await client.PostAsJsonAsync("/api/v1/learning/materials", body), HttpStatusCode.Created)).GetProperty("id").GetInt32());
         Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsJsonAsync("/api/v1/learning/materials", new { body.ClientId, body.CourseId, body.ClassId, body.UnitId, body.AcademicYear, Title = "Outra", body.Content, body.Url, body.IsPublished })).StatusCode);
         await AcademicCourseTests.Login(client, "materials-other@example.test");
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/v1/learning/materials/{id}")).StatusCode);
         Assert.Empty((await AcademicCourseTests.Read(await client.GetAsync("/api/v1/learning/materials?academicYear=2026%2F2027"))).GetProperty("items").EnumerateArray());
         Assert.Equal(HttpStatusCode.NotFound, (await client.PostAsJsonAsync($"/api/v1/learning/materials/{id}/archive", new { RowVersion = 1 })).StatusCode);
         await AcademicCourseTests.Login(client, "student-a@example.test");
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/v1/learning/materials/{id}")).StatusCode);
         Assert.Empty((await AcademicCourseTests.Read(await client.GetAsync("/api/v1/learning/materials?academicYear=2026%2F2027"))).GetProperty("items").EnumerateArray());
         await AcademicCourseTests.Login(client, "teacher-a@example.test");
         var update = new { RowVersion = 1, body.Title, body.Content, body.Url, IsPublished = true };
@@ -45,6 +55,7 @@ public sealed class LearningMaterialsHttpTests
         Assert.Equal(HttpStatusCode.Conflict, (await client.PutAsJsonAsync($"/api/v1/learning/materials/{id}", update)).StatusCode);
         await AcademicCourseTests.Login(client, "student-a@example.test");
         Assert.Single((await AcademicCourseTests.Read(await client.GetAsync("/api/v1/learning/materials?academicYear=2026%2F2027"))).GetProperty("items").EnumerateArray());
+        Assert.Equal(id, (await AcademicCourseTests.Read(await client.GetAsync($"/api/v1/learning/materials/{id}"))).GetProperty("id").GetInt32());
         // O login está limitado a 10 pedidos por minuto: reutiliza os tokens já obtidos.
         var student = client.DefaultRequestHeaders.Authorization;
         await AcademicCourseTests.Login(client, "admin-a@example.test");

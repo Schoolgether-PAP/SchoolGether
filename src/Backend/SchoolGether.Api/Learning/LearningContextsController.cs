@@ -9,9 +9,9 @@ namespace SchoolGether.Api.Learning;
 public sealed class LearningContextsController(ILearningContextDirectory directory) : ControllerBase
 {
     [HttpGet]
-    public async Task<IReadOnlyList<LearningContextResponse>> List([FromQuery] string academicYear, CancellationToken ct)
+    public async Task<IReadOnlyList<LearningContextResponse>> List([FromQuery] string academicYear, CancellationToken ct, [FromQuery] bool allYears = false)
     {
-        var contexts = await directory.ListAsync(academicYear, ct);
+        var contexts = allYears ? await directory.ListAllAsync(ct) : await directory.ListAsync(academicYear, ct);
         return contexts.Select(x => new LearningContextResponse(x.CourseId, x.CourseName, x.ClassId,
             x.ClassName, x.UnitId, x.UnitName, x.StudyYear, x.AcademicYear)).ToArray();
     }

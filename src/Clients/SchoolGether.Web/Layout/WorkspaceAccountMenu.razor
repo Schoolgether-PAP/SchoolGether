@@ -28,9 +28,9 @@
                 @if (adding)
                 {
                     <form @onsubmit="AddAsync" @onsubmit:preventDefault>
-                        <label>@UiMessages.Get("Email") <input type="email" autocomplete="username" required @bind="email" /></label>
-                        <label>@UiMessages.Get("Password") <input type="password" autocomplete="current-password" required @bind="password" /></label>
-                        <button type="submit" disabled="@accountBusy">@UiMessages.Get("SignIn")</button>
+                        <label>@UiMessages.Get("Email") <input type="email" autocomplete="username" maxlength="256" required disabled="@(Busy || accountBusy)" @bind="email" @bind:event="oninput" /></label>
+                        <label>@UiMessages.Get("Password") <input type="password" autocomplete="current-password" maxlength="128" required disabled="@(Busy || accountBusy)" @bind="password" @bind:event="oninput" /></label>
+                        <button type="submit" disabled="@(Busy || accountBusy)">@UiMessages.Get("SignIn")</button>
                     </form>
                 }
                 <button type="button" class="account-menu-action" disabled="@(Busy || accountBusy)" @onclick="RemoveAllAsync">@UiMessages.Get("AccountSignOutAll")</button>

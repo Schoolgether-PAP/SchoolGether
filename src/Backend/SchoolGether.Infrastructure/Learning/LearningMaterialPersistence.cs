@@ -44,12 +44,15 @@ internal sealed class LearningMaterialStore(SchoolGetherDbContext db, ILearningF
 {
     public bool WriteOutcomeUncertain { get; private set; }
     IQueryable<LearningMaterial> Own(LearningMaterialScope s) => db.LearningMaterials.Where(x => x.InstitutionId == s.InstitutionId && x.TeacherId == s.ActorId);
-    public async Task<(IReadOnlyList<LearningMaterial> Items, int Total)> ListAsync(LearningMaterialScope s, string year, IReadOnlyList<LearningContext> contexts, int page, int size, CancellationToken ct)
+    public async Task<(IReadOnlyList<LearningMaterial> Items, int Total)> ListAsync(LearningMaterialScope s, string year, IReadOnlyList<LearningContext> contexts, int page, int size, CancellationToken ct, LearningMaterialFilter? selection = null)
     {
-        var parameter = Expression.Parameter(typeof(LearningMaterial), "p"); Expression filter = Expression.Constant(false);
-        foreach (var c in contexts) { Expression term = Expression.AndAlso(Expression.AndAlso(Expression.Equal(Expression.Property(parameter, nameof(LearningMaterial.CourseId)), Expression.Constant(c.CourseId)), Expression.Equal(Expression.Property(parameter, nameof(LearningMaterial.ClassId)), Expression.Constant(c.ClassId))), Expression.Equal(Expression.Property(parameter, nameof(LearningMaterial.UnitId)), Expression.Constant(c.UnitId))); filter = Expression.OrElse(filter, term); }
-        var query = db.LearningMaterials.AsNoTracking().Where(x => x.InstitutionId == s.InstitutionId && x.AcademicYear == year && !x.IsArchived).Where(Expression.Lambda<Func<LearningMaterial, bool>>(filter, parameter));
+        var query = db.LearningMaterials.AsNoTracking().Where(x => x.InstitutionId == s.InstitutionId && !x.IsArchived)
+            .Where(SchoolGether.Infrastructure.Academic.AuthorizedContextQuery.Match<LearningMaterial>(contexts));
         query = s.Role == "Teacher" ? query.Where(x => x.TeacherId == s.ActorId) : query.Where(x => x.IsPublished);
+        if (selection?.ClassId is int group) query = query.Where(x => x.ClassId == group);
+        if (selection?.UnitId is int unit) query = query.Where(x => x.UnitId == unit);
+        if (selection?.Published is bool published) query = query.Where(x => x.IsPublished == published);
+        if (!string.IsNullOrWhiteSpace(selection?.Search)) { var search = selection.Search.Trim().ToLowerInvariant(); query = query.Where(SchoolGether.Infrastructure.Academic.AuthorizedContextQuery.Search<LearningMaterial>(contexts, selection.Search.Trim(), x => x.Title.ToLower().Contains(search) || x.Content != null && x.Content.ToLower().Contains(search))); }
         var total = await query.CountAsync(ct); var items = await query.OrderBy(x => x.Id).Skip((page - 1) * size).Take(size).ToArrayAsync(ct); return (items, total);
     }
     public async Task<LearningMaterial?> FindAsync(LearningMaterialScope s, int id, CancellationToken ct)

@@ -14,41 +14,122 @@
 @implements IDisposable
 <NavigationLock ConfirmExternalNavigation="@(Dirty || Pending)" OnBeforeInternalNavigation="BeforeNavigation" />
 <section class="coursework" aria-labelledby="coursework-title">
- <h1 id="coursework-title">@T("Title")</h1>
+ @if (!editing) {
+ <div class="coursework-heading"><div><h1 id="coursework-title">@(detail?.Title ?? T("Title"))</h1><p>@T("Year") @(appliedAllYears ? T("SearchAllYears") : loadedYear)</p>@if (PreferredClass is { } classroom) { <p>@classroom.ClassName · @classroom.CourseName</p><button type="button" @onclick="ReturnToClass" disabled="@(busy || Pending)">@T("BackToClass")</button> }</div>
+ @if (Teacher && detail is null && !editing && (PreferredClass is null || contexts.Length != 0)) { <button class="task-primary" @onclick="New" disabled="@(busy || year != loadedYear)">@T("New")</button> }</div>
+ }
  @if (error is not null) { <p role="alert">@error</p> }
  @if (Pending) { <p role="status">@T("Pending")</p> }
  @if (submissionUnavailable) { <p role="alert">@T("SubmissionUnavailable")</p><button @onclick="LeaveUnavailableSubmission" disabled="@(busy || fileActivity.Count != 0)">@T("LeaveUnavailable")</button> }
  @if (detail is null && !editing) {
-  <div class="toolbar"><label>@T("Year") <AcademicYearSelect @bind-Value="year" Disabled="@busy" /></label><button @onclick="Search" disabled="@(busy || fileActivity.Count != 0)">@T("Load")</button></div>
-  <nav class="subjects" aria-label="@T("Context")"><button @onclick="() => Filter(null)" disabled="@(busy || fileActivity.Count != 0)" aria-pressed="@(unitId is null ? "true" : "false")">@T("All")</button>@foreach (var unit in contexts.GroupBy(c => c.UnitId).Select(g => g.First())) { <button @key="unit.UnitId" @onclick="() => Filter(unit.UnitId)" disabled="@(busy || fileActivity.Count != 0)" aria-pressed="@(unitId == unit.UnitId ? "true" : "false")">@unit.UnitName · @unit.CourseName</button> }</nav>
-  @if (rows.Count == 0) { <p>@T("Empty")</p> }
-  <ul class="cards">@foreach (var task in rows) { <li @key="task.Id"><strong>@task.Title</strong><p>@Label(task)</p><p>@T("Due"): @Local(task.DueAtUtc)</p><span>@T(task.IsPublished ? "Published" : "Draft")</span> <button @onclick="() => Open(task)" disabled="@(busy || fileActivity.Count != 0)">@T("Open")</button>@if (Teacher) { <button @onclick="() => Edit(task)" disabled="@(busy || fileActivity.Count != 0)">@T("Edit")</button> @if (!task.IsPublished) { <button @onclick="() => Publish(task)" disabled="@(busy || fileActivity.Count != 0)">@T("Publish")</button> } <button @onclick="() => Archive(task)" disabled="@(busy || fileActivity.Count != 0)">@T("Archive")</button> }</li> }</ul>
+  @if (Teacher && searchMetadata?.Summary is { } summary) { <div class="task-search-summary"><article><span>@T("ReviewsPending")</span><strong>@summary.PendingReviewCount</strong><small>@string.Format(T("ReviewsInTasks"),summary.PendingReviewTaskCount)</small></article><article><span>@T("ThisWeek")</span><strong>@summary.DueThisWeekCount</strong></article><article><span>@T("ActiveTasks")</span><strong>@summary.ActiveCount</strong></article><article><span>@T("Drafts")</span><strong>@summary.DraftCount</strong></article></div> }
+  <WorkspaceSearch Value="@search" ValueChanged="@(value => search=value)" SearchRequested="SearchTyped" Suggestions="TaskSuggestions" SuggestionSelected="ChooseTaskSuggestion" Busy="@listLoading" Placeholder="@T("UnifiedSearchHint")" Label="@T("SearchTitle")" Chips="TaskFilterChips" RemoveFilter="RemoveTaskFilter" ClearFilters="ClearTaskFilters" TotalResults="@(listLoading ? null : total)">
+   <Filters>
+    <WorkspaceFilter Label="@T("Year")" Value="@(allYears ? "*" : year)" Options="TaskYearOptions" ValueChanged='value => SelectTaskFilter("year",value)' Disabled="SearchControlsDisabled" />
+    <WorkspaceFilter Label="@T("Class")" Value="@(classFilterId?.ToString() ?? "")" Options="TaskClassOptions" ValueChanged='value => SelectTaskFilter("class",value)' Disabled="SearchControlsDisabled" />
+    <WorkspaceFilter Label="@T("Subject")" Value="@(unitId?.ToString() ?? "")" Options="TaskSubjectOptions" ValueChanged='value => SelectTaskFilter("unit",value)' Disabled="SearchControlsDisabled" />
+    <WorkspaceFilter Label="@T("Status")" Value="@status" Options="TaskStatusOptions" ValueChanged='value => SelectTaskFilter("status",value)' Disabled="SearchControlsDisabled" />
+    <WorkspaceFilter Label="@T("Due")" Value="@deadlineFilter" Options="TaskDeadlineOptions" ValueChanged='value => SelectTaskFilter("deadline",value)' Disabled="SearchControlsDisabled" />
+   </Filters>
+  </WorkspaceSearch>
+  @if (rows.Count == 0 && !busy && error is null) { <WorkspaceSearchEmpty Query="@appliedSearch" Detail="@T("TaskEmptyHelp")" ClearFilters="ClearTaskFilters" AllYears="@(allYears ? default(EventCallback) : EventCallback.Factory.Create(this,SearchAllYears))" Create="@(Teacher && contexts.Length>0 ? EventCallback.Factory.Create(this,CreateFromTaskSearch) : default(EventCallback))" CreateLabel="@(string.IsNullOrWhiteSpace(appliedSearch) ? T("New") : string.Format(T("CreateQueryTask"),appliedSearch))" /> }
+  <ul class="cards">@foreach (var task in rows) {
+   <li @key="task.Id">
+    <WorkspaceRow OnOpen="() => Open(task)" Disabled="@(busy || fileActivity.Count != 0)">
+    <ChildContent>
+    <span class="subject-mark" aria-hidden="true">@SubjectMark(task)</span>
+    <span class="task-summary"><strong><SearchHighlight Text="@task.Title" Query="@appliedSearch" /></strong><span>@Label(task) · @task.AcademicYear · @T("Due"): @Local(task.DueAtUtc)</span></span>
+    <span class="task-state @(task.IsPublished ? "published" : "draft")">@T(task.IsPublished ? "Published" : "Draft")</span>
+    </ChildContent>
+    <Actions>@if (Teacher) { <details class="task-menu"><summary aria-label="@(T("Actions") + ": " + task.Title)"><WorkspaceIcon Name="More" /></summary><div class="task-menu-items">
+     <button @onclick="() => Edit(task)" disabled="@(busy || fileActivity.Count != 0)">@T("Edit")</button>
+     @if (!task.IsPublished) { <button @onclick="() => Publish(task)" disabled="@(busy || fileActivity.Count != 0)">@T("Publish")</button> }
+     <button @onclick="() => Archive(task)" disabled="@(busy || fileActivity.Count != 0)">@T("Archive")</button>
+    </div></details> }</Actions>
+    </WorkspaceRow>
+   </li>
+  }</ul>
   <div class="toolbar"><button @onclick="Previous" disabled="@(busy || page == 1)">@T("Previous")</button><span>@(page)</span><button @onclick="Next" disabled="@(busy || page * 30 >= total)">@T("Next")</button></div>
-  @if (Teacher) { <button @onclick="New" disabled="@(busy || year != loadedYear)">@T("New")</button> }
+
  }
  @if (editing) {
-  <form @onsubmit="SaveTask" @onsubmit:preventDefault>
-   <label>@T("Context") <select @bind="contextKey" disabled="@(busy || selected is not null || Pending)"><option value="">@T("Choose")</option>@foreach (var c in contexts) { <option value="@Key(c)">@c.CourseName · @c.ClassName · @c.UnitName</option> }</select></label>
-   <label>@T("Name") <input @bind="title" @bind:event="oninput" maxlength="200" required disabled="@(busy || Pending)" /></label>
-   <label>@T("Instructions") <textarea @bind="instructions" @bind:event="oninput" maxlength="8000" required disabled="@(busy || Pending)"></textarea></label>
-   <label>@T("Due") <input type="datetime-local" value="@dueLocal" @onchange="e => dueLocal = e.Value?.ToString() ?? string.Empty" required disabled="@(busy || Pending)" /></label><p>@T("Zone"): @zone</p>
-   <button type="submit" disabled="@(busy || fileActivity.Count != 0)">@T("Save")</button><button type="button" @onclick="CancelEdit" disabled="@(busy || Pending)">@T("Cancel")</button>
-  </form>
+  <div class="task-editor">
+   <header class="task-editor-header">
+    <div class="task-editor-title"><button type="button" class="task-editor-back" @onclick="CancelEdit" disabled="@(busy || Pending)" aria-label="@T("Back")"><WorkspaceIcon Name="Back" /></button><div><h1 id="coursework-title">@T(selected is null ? "New" : "EditTask")</h1><p role="status">@T(selected is null ? "EditorUnsaved" : EditorDetailsDirty ? "EditorUnsavedChanges" : selected.IsPublished ? "EditorPublished" : "EditorSaved")</p></div></div>
+    <div class="task-editor-actions"><button type="button" @onclick="CancelEdit" disabled="@(busy || Pending)">@T(selected is null ? "Cancel" : "EditorClose")</button><button type="submit" form="task-editor-details" disabled="@(busy || fileActivity.Count != 0 || assessmentDirty.Count != 0 || editorPublishUncertain || editorConflict)">@T(selected?.IsPublished == true ? "EditorSaveChanges" : pending is not null ? "EditorRetrySave" : "EditorSaveDraft")</button>
+     @if (selected?.IsPublished != true) { <button type="button" class="task-primary" @onclick="PublishEditor" disabled="@(!CanPublishEditor)">@T(editorPublishUncertain ? "EditorRetryPublish" : "EditorPublish")</button> }
+    </div>
+   </header>
+   @if (editorConflict) { <div class="task-editor-conflict" role="alert"><p>@T("EditorConflict")</p><button type="button" @onclick="ReloadEditor" disabled="@(busy || Pending)">@T("ReloadAssessment")</button></div> }
+   <div class="task-editor-grid">
+    <div class="task-editor-main">
+     <section class="task-editor-panel" aria-labelledby="task-details-title"><h2 id="task-details-title">@T("EditorDetails")</h2>
+      <form id="task-editor-details" class="task-editor-form" @onsubmit="SaveTask" @onsubmit:preventDefault>
+       <label>@T("Context") <select @bind="contextKey" required disabled="@(busy || selected is not null || Pending)"><option value="">@T("Choose")</option>@foreach (var c in contexts) { <option value="@Key(c)">@c.CourseName · @c.ClassName · @c.UnitName · @c.AcademicYear</option> }</select></label>
+       <label>@T("Name") <input @bind="title" @bind:event="oninput" maxlength="200" required disabled="@(busy || Pending)" /></label><small class="task-field-count">@title.Length / 200</small>
+       <label>@T("Instructions") <textarea @bind="instructions" @bind:event="oninput" maxlength="8000" required disabled="@(busy || Pending)"></textarea></label><small class="task-field-count">@instructions.Length / 8000</small>
+      </form>
+     </section>
+     <section class="task-editor-panel" aria-labelledby="task-attachments-title"><h2 id="task-attachments-title">@T("EditorAttachment")</h2>
+      @if (selected is { } savedTask) {
+       <CourseworkFile @key="(savedTask.Id, editorRevision)" TaskId="savedTask.Id" Version="savedTask.RowVersion" File="savedTask.File" Enabled="filesEnabled" CanUpload="@(!savedTask.IsPublished)" Disabled="@(busy || EditorDetailsDirty || FileBusyExcept("editor-file") || editorPublishUncertain)" BlockingChanged="@(value => FileBlock("editor-file", value))" Updated="RefreshEditorFile" />
+       @if (!filesEnabled && savedTask.File is null) { <p>@T("FilesDisabled")</p> }
+      } else { <div class="task-editor-save-first"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 17v4h16v-4" /></svg><p>@T("EditorSaveBeforeAttachment")</p><small>@T("FileLimits")</small></div> }
+     </section>
+     <section class="task-editor-panel" aria-labelledby="task-scale-title"><h2 id="task-scale-title">@T("AssessmentScale")</h2>
+      @if (selected is { IsPublished: false } draftTask) { <CourseworkAssessmentScale @key="(draftTask.Id, editorRevision)" Task="draftTask" Disabled="@(busy || editorConflict || FileBusyExcept("editor-scale") || editorPublishUncertain)" BlockingChanged="@(value => FileBlock("editor-scale", value))" DirtyChanged="@(value => AssessmentDirty("editor-scale", value))" Updated="EditorUpdated" /> }
+      else if (selected is { } publishedTask) { <CourseworkScaleView Scale="publishedTask.Scale" /><p>@T("ScaleLocksOnPublish")</p> }
+      else { <p>@T("EditorSaveBeforeScale")</p> }
+     </section>
+    </div>
+    <aside class="task-editor-sidebar">
+     <section class="task-editor-panel"><h2>@T("EditorDeadline")</h2><label>@T("Due") <input form="task-editor-details" type="datetime-local" value="@dueLocal" @onchange="e => dueLocal = e.Value?.ToString() ?? string.Empty" required disabled="@(busy || Pending)" /></label><p class="task-editor-note">@T("Zone"): @zone</p><p class="task-editor-note">@T("EditorLatePolicy")</p></section>
+     <section class="task-editor-panel"><h2>@T("EditorPublication")</h2><div class="task-editor-publication"><span class="task-state @(selected?.IsPublished == true ? "published" : "draft")">@T(selected?.IsPublished == true ? "Published" : "Draft")</span><p>@T(selected?.IsPublished == true ? "EditorVisible" : "EditorDraftPrivate")</p></div>
+      @if (selected is null || EditorDetailsDirty) { <p class="task-editor-note">@T("EditorSaveBeforePublish")</p> }
+      else if (assessmentDirty.Count != 0) { <p class="task-editor-note">@T("EditorSaveScaleFirst")</p> }
+      else if (selected.IsPublished == false) { <p class="task-editor-note">@T("ScaleLocksOnPublish")</p> }
+     </section>
+     <section class="task-editor-panel task-editor-preview"><h2>@T("EditorPreview")</h2><div class="task-preview-row"><span class="subject-mark" aria-hidden="true">@EditorSubjectMark</span><div><strong>@(string.IsNullOrWhiteSpace(title) ? T("EditorPreviewTitle") : title)</strong><p>@EditorContextLabel</p>@if (!string.IsNullOrWhiteSpace(dueLocal)) { <p>@T("Due"): @EditorDueLabel</p> }</div></div><CourseworkScaleView Scale="selected?.Scale" /><p class="task-editor-note">@T("EditorPreviewNote")</p></section>
+    </aside>
+   </div>
+  </div>
  }
+
  @if (detail is not null) {
-  <button @onclick="Back" disabled="@(busy || Pending)">@T("Back")</button><h2>@detail.Title</h2><p>@Label(detail)</p><p>@T("Due"): @Local(detail.DueAtUtc)</p><p class="plain">@detail.Instructions</p><CourseworkFile @key="(detail.Id, false)" TaskId="detail.Id" Version="detail.RowVersion" File="detail.File" Enabled="filesEnabled" CanUpload="@(Teacher && !detail.IsPublished)" Disabled="@(busy || FileBusyExcept("task"))" BlockingChanged="@(value => FileBlock("task", value))" Updated="@(() => RefreshFile(false))" />
+  <div class="task-detail-heading"><button @onclick="Back" disabled="@(busy || Pending)">@T("Back")</button><p>@Label(detail)</p><p>@T("Due"): @Local(detail.DueAtUtc)</p></div><div class="task-detail-grid"><section class="task-brief"><h2>@T("Instructions")</h2><p class="plain">@detail.Instructions</p><CourseworkFile @key="(detail.Id, false)" TaskId="detail.Id" Version="detail.RowVersion" File="detail.File" Enabled="filesEnabled" CanUpload="@(Teacher && !detail.IsPublished)" Disabled="@(busy || FileBusyExcept("task"))" BlockingChanged="@(value => FileBlock("task", value))" Updated="@(() => RefreshFile(false))" />
+  <CourseworkScaleView Scale="detail.Scale" />
+  @if (Teacher && !detail.IsPublished) { <CourseworkAssessmentScale @key="detail.Id" Task="detail" Disabled="@(busy || FileBusyExcept("scale"))" BlockingChanged="@(value => FileBlock("scale", value))" DirtyChanged="@(value => AssessmentDirty("scale", value))" Updated="ScaleUpdated" /><button @onclick="() => Publish(detail)" disabled="@(busy || Pending || Dirty)">@T("Publish")</button> }
+  </section><section class="task-work"><h2>@T(Teacher ? "Submissions" : "MyWork")</h2>
   @if (!Teacher) {
    @if (submission is not null) { <CourseworkFile @key="(detail.Id, true)" TaskId="detail.Id" Submission="true" Version="submission.RowVersion" File="submission.File" Enabled="filesEnabled" CanUpload="@(submission.SubmittedAt is null)" Disabled="@(busy || pendingSave is not null || submitKey is not null || Dirty || FileBusyExcept("submission"))" BlockingChanged="@(value => FileBlock("submission", value))" Updated="@(() => RefreshFile(true))" /> } else if (filesEnabled) { <p>@T("SaveBeforeFile")</p> }
-   @if (submission?.SubmittedAt is not null) { <p>@T("Submitted") @if (submission.IsLate) { <strong>@T("Late")</strong> }</p><p class="plain">@submission.Text</p>@if (!string.IsNullOrEmpty(submission.Feedback)) { <h3>@T("Feedback")</h3><p class="plain">@submission.Feedback</p> } }
+   @if (submission?.SubmittedAt is not null) { <p>@T("Submitted") @if (submission.IsLate) { <strong>@T("Late")</strong> }</p><p class="plain">@submission.Text</p>@if (submission.AssessmentNumber is not null || submission.AssessmentLabel is not null) { <h3>@T("Assessment")</h3><p>@(submission.AssessmentLabel ?? AssessmentValues.Number(submission.AssessmentNumber))</p> }@if (!string.IsNullOrEmpty(submission.Feedback)) { <h3>@T("Feedback")</h3><p class="plain">@submission.Feedback</p> } }
    else { <label>@T("Answer") <textarea @bind="answer" @bind:event="oninput" maxlength="8000" disabled="@(busy || fileActivity.Count != 0 || submitKey is not null || pendingSave is not null)"></textarea></label><button @onclick="SaveAnswer" disabled="@(busy || fileActivity.Count != 0 || submitKey is not null)">@T("Save")</button><button @onclick="Submit" disabled="@(busy || fileActivity.Count != 0 || submission is null || answer != submission.Text)">@T("Submit")</button> }
   } else {
-   <h3>@T("Submissions")</h3>
-   @foreach (var p in submissions) { <article @key="p.StudentId"><strong>@p.StudentName</strong> @if (p.IsLate) { <span>@T("Late")</span> }<p class="plain">@p.Text</p><CourseworkFile @key="(detail.Id, p.StudentId)" TaskId="detail.Id" Submission="true" StudentId="p.StudentId" Version="p.RowVersion" File="p.File" Enabled="filesEnabled" Disabled="@(busy || FileBusyExcept(p.StudentId.ToString()))" BlockingChanged="@(value => FileBlock(p.StudentId.ToString(), value))" /><label>@T("Feedback") <textarea value="@FeedbackText(p)" @oninput="e => SetFeedback(p.StudentId, e.Value?.ToString() ?? string.Empty)" maxlength="8000" disabled="@(busy || fileActivity.Count != 0)"></textarea></label><button @onclick="() => SaveFeedback(p)" disabled="@(busy || fileActivity.Count != 0)">@T("Save")</button></article> }
+
+   @foreach (var p in submissions) { <article @key="p.StudentId"><strong>@p.StudentName</strong> @if (p.IsLate) { <span>@T("Late")</span> }<p class="plain">@p.Text</p><CourseworkFile @key="(detail.Id, p.StudentId)" TaskId="detail.Id" Submission="true" StudentId="p.StudentId" Version="p.RowVersion" File="p.File" Enabled="filesEnabled" Disabled="@(busy || FileBusyExcept(p.StudentId.ToString()))" BlockingChanged="@(value => FileBlock(p.StudentId.ToString(), value))" /><CourseworkAssessmentEditor @key="(detail.Id, p.StudentId, true)" TaskId="detail.Id" Scale="detail.Scale" Submission="p" Disabled="@(busy || FileBusyExcept("assessment:" + p.StudentId))" BlockingChanged="@(value => FileBlock("assessment:" + p.StudentId, value))" DirtyChanged="@(value => AssessmentDirty("assessment:" + p.StudentId, value))" Updated="AssessmentUpdated" /></article> }
    <div class="toolbar"><button @onclick="PreviousSubmissions" disabled="@(busy || submissionPage == 1)">@T("Previous")</button><span>@submissionPage</span><button @onclick="NextSubmissions" disabled="@(busy || submissionPage * 30 >= submissionTotal)">@T("Next")</button></div>
   }
+  </section></div>
  }
 </section>
 @code {
+ string search = "", status = "all", appliedSearch = "", appliedStatus = "all";
+
+ [Parameter] public ClassroomGroup? PreferredClass { get; set; }
+ [Parameter] public EventCallback BackToClass { get; set; }
+ async Task ReturnToClass() { if (PreferredClass is null || !Active)return;var g=generation;if(await ConfirmLeaveAsync() && Active && g==generation)await BackToClass.InvokeAsync(); }
+ [Parameter] public int? InitialTaskId { get; set; }
+ [Parameter] public string? InitialAcademicYear { get; set; }
+ async Task OpenInitialTask() {
+  if(InitialTaskId is not > 0 || !Active)return;
+  var g=generation;CourseworkResponse? target=null;
+  await Action(async()=> { var latest=await Api.GetAsync(InitialTaskId.Value,lifetime.Token);if(Active && g==generation)target=latest; });
+  if(target is not null && Active && g==generation)await Open(target);
+ }
+ void ScaleUpdated(CourseworkResponse value) { if(!Active)return; detail=value; rows=rows.Select(x=>x.Id==value.Id ? value : x).ToArray(); }
+ void AssessmentUpdated(CourseworkSubmissionResponse value) { if(!Active)return;submissions=submissions.Select(x=>x.StudentId==value.StudentId ? value with {StudentName=x.StudentName} : x).ToArray(); }
+ readonly HashSet<string> assessmentDirty = [];
+ void AssessmentDirty(string key,bool value){if(value)assessmentDirty.Add(key);else assessmentDirty.Remove(key);}
  bool filesEnabled; readonly HashSet<string> fileActivity = [];
  void FileBlock(string key, bool blocked) { if (blocked) fileActivity.Add(key); else fileActivity.Remove(key); }
  bool FileBusyExcept(string key) => fileActivity.Any(x => x != key);
@@ -56,25 +137,50 @@
  string year = AcademicYearOptions.Current(DateOnly.FromDateTime(DateTime.Today)), loadedYear = "", contextKey = "", title = "", instructions = "", dueLocal = "", zone = "", answer = "";
  string? error; int? unitId; int page = 1, total, submissionPage = 1, submissionTotal; bool busy, editing; long generation; CancellationTokenSource lifetime = new(); IDisposable? accountRegistration;
  CourseworkResponse? selected, detail; CourseworkSubmissionResponse? submission; IReadOnlyList<CourseworkResponse> rows = []; IReadOnlyList<CourseworkSubmissionResponse> submissions = []; LearningContextResponse[] contexts = []; readonly Dictionary<int, string> feedback = []; Guid? submitKey; SaveCourseworkSubmissionRequest? pendingSave; bool submitUncertain, saveUncertain, submissionUnavailable;
- CreateCourseworkRequest? pending => Creation.Request; bool Pending => pending is not null || submitKey is not null || pendingSave is not null || fileActivity.Count != 0; bool Teacher => Session.Account?.Role == "Teacher"; bool Active => !lifetime.IsCancellationRequested && generation == Session.Generation && Session.Account?.Role is "Teacher" or "Student";
- bool Dirty => editing && pending is null || detail is not null && (submission?.SubmittedAt is null && !Teacher && answer != (submission?.Text ?? "") || Teacher && submissions.Any(p => FeedbackText(p) != (p.Feedback ?? "")));
+ CreateCourseworkRequest? pending => Creation.Request; bool Pending => editorPublishUncertain || pending is not null || submitKey is not null || pendingSave is not null || fileActivity.Count != 0; bool Teacher => Session.Account?.Role == "Teacher"; bool Active => !lifetime.IsCancellationRequested && generation == Session.Generation && Session.Account?.Role is "Teacher" or "Student";
+ bool Dirty => assessmentDirty.Count != 0 || editing && EditorDetailsDirty || detail is not null && (submission?.SubmittedAt is null && !Teacher && answer != (submission?.Text ?? "") || Teacher && submissions.Any(p => FeedbackText(p) != (p.Feedback ?? "")));
  static string T(string key) => CourseworkMessages.Get(key);
  static string Key(LearningContextResponse c) => $"{c.CourseId}:{c.ClassId}:{c.UnitId}";
  string Label(CourseworkResponse t) { var c = contexts.FirstOrDefault(c => c.CourseId == t.CourseId && c.ClassId == t.ClassId && c.UnitId == t.UnitId); return c is null ? "" : $"{c.CourseName} · {c.ClassName} · {c.UnitName}"; }
+ string SubjectMark(CourseworkResponse task) {
+  var name = contexts.FirstOrDefault(c => c.UnitId == task.UnitId)?.UnitName;
+  return string.IsNullOrWhiteSpace(name) ? "SG" : new string(name.Where(char.IsLetter).Take(3).ToArray()).ToUpperInvariant();
+ }
  string Local(DateTime utc) => utc.ToLocalTime().ToString("g");
- protected override async Task OnInitializedAsync() { generation = Session.Generation; Session.Changed += SessionChanged; accountRegistration = AccountGuard.Register(() => (busy || Pending, Dirty)); zone = await JS.InvokeAsync<string>("courseworkTime.zone"); if (pending is { } p) { year = p.AcademicYear; title = p.Title; instructions = p.Instructions; contextKey = $"{p.CourseId}:{p.ClassId}:{p.UnitId}"; dueLocal = await JS.InvokeAsync<string>("courseworkTime.toLocal", p.DueAtUtc); editing = true; } await Load(); }
- void SessionChanged() { if (generation == Session.Generation) return; lifetime.Cancel(); lifetime.Dispose(); lifetime = new(); generation = Session.Generation; rows = []; contexts = []; fileActivity.Clear(); filesEnabled = false; selected = detail = null; submission = null; submissions = []; feedback.Clear(); answer = ""; editing = busy = false; submitKey = null; pendingSave = null; submitUncertain = saveUncertain = submissionUnavailable = false; error = null; _ = InvokeAsync(StateHasChanged); }
- async Task Load(int? targetPage = null) { if (!Active) return; var g = generation; var y = year; var p = targetPage ?? page; busy = true; error = null; try { var c = await ContextsApi.ListAsync(y, lifetime.Token); var result = await Api.ListAsync(y, unitId, p, 30, lifetime.Token); if (Active && g == generation) { contexts = c; rows = result.Items; filesEnabled = result.FilesEnabled; total = result.Total; page = p; loadedYear = y; } } catch { if (Active && g == generation) error = T("Failure"); } finally { if (Active && g == generation) busy = false; } }
- async Task Search() { unitId = null; await Load(1); } async Task Filter(int? id) { if (busy) return; unitId = id; await Load(1); } async Task Previous() => await Load(page - 1); async Task Next() => await Load(page + 1);
- void New() { if (busy || Pending) return; selected = null; contextKey = title = instructions = dueLocal = ""; editing = true; }
- async Task Edit(CourseworkResponse t) { if (busy || Pending) return; selected = t; contextKey = $"{t.CourseId}:{t.ClassId}:{t.UnitId}"; title = t.Title; instructions = t.Instructions; dueLocal = await JS.InvokeAsync<string>("courseworkTime.toLocal", t.DueAtUtc); editing = true; }
+ protected override async Task OnInitializedAsync() { generation = Session.Generation; Session.Changed += SessionChanged; accountRegistration = AccountGuard.Register(() => (busy || Pending, Dirty)); zone = await JS.InvokeAsync<string>("courseworkTime.zone"); if (InitialAcademicYear is not null)year=InitialAcademicYear;if(PreferredClass is not null){year=PreferredClass.AcademicYear;classFilterId=PreferredClass.ClassId;} if (pending is { } p) { year = p.AcademicYear; title = p.Title; instructions = p.Instructions; contextKey = $"{p.CourseId}:{p.ClassId}:{p.UnitId}"; dueLocal = await JS.InvokeAsync<string>("courseworkTime.toLocal", p.DueAtUtc); editing = true; } await Load(); if(pending is null)await OpenInitialTask(); }
+ void SessionChanged() { if (generation == Session.Generation) return; CancelTaskSearch();allYears=appliedAllYears=false;classFilterId=null;deadlineFilter=appliedDeadline="any"; lifetime.Cancel(); lifetime.Dispose(); lifetime = new(); generation = Session.Generation; editorPublishUncertain = editorConflict = false; editorBaseline = ""; search = appliedSearch = ""; status = appliedStatus = "all"; rows = []; contexts = []; fileActivity.Clear(); assessmentDirty.Clear(); filesEnabled = false; selected = detail = null; submission = null; submissions = []; feedback.Clear(); answer = ""; editing = busy = false; submitKey = null; pendingSave = null; submitUncertain = saveUncertain = submissionUnavailable = false; error = null; _ = InvokeAsync(StateHasChanged); }
+ async Task Load(int? targetPage = null)
+ {
+  if (!Active) return;
+  taskSearchCancellation?.Cancel(); taskSearchCancellation?.Dispose(); taskSearchCancellation=CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
+  var token=taskSearchCancellation.Token;var revision=++taskSearchRevision;var g=generation;
+  var y=year;var p=targetPage??page;var titleQuery=search.Trim();var stateQuery=status;var everyYear=allYears;var dueQuery=deadlineFilter;var selectedClass=classFilterId;var selectedUnit=unitId;
+  if(titleQuery!=appliedSearch || stateQuery!=appliedStatus || y!=loadedYear || everyYear!=appliedAllYears || dueQuery!=appliedDeadline)p=1;
+  busy=listLoading=true;error=null;
+  try {
+   var c=await ContextsApi.ListAsync(y,token,allYears:everyYear);
+   var result=await Api.ListAsync(y,selectedUnit,p,30,token,classId:selectedClass,search:titleQuery,status:stateQuery,allYears:everyYear,deadline:dueQuery);
+   if(Active && g==generation && revision==taskSearchRevision){
+    searchMetadata=result.Search; searchContexts=(result.Search?.Contexts ?? c).ToArray();
+    contexts=selectedClass is int classId?searchContexts.Where(x=>x.ClassId==classId).ToArray():searchContexts;
+    rows=result.Items;filesEnabled=result.FilesEnabled;total=result.Total;page=p;year=loadedYear=y;
+    appliedSearch=titleQuery;appliedStatus=stateQuery;appliedAllYears=everyYear;appliedDeadline=dueQuery;
+   }
+  }catch(OperationCanceledException) when(token.IsCancellationRequested) { }
+  catch { if(Active && g==generation && revision==taskSearchRevision)error=T("Failure"); }
+  finally { if(Active && g==generation && revision==taskSearchRevision)busy=listLoading=false; }
+ }
+
+ async Task Search() { if (SearchControlsDisabled || !Active) return; if (year != loadedYear) unitId = null; await Load(1); } async Task Filter(int? id) { if (busy) return; unitId = id; await Load(1); } async Task Previous() => await Load(page - 1); async Task Next() => await Load(page + 1);
+ void New() { if (busy || Pending || PreferredClass is not null && contexts.Length==0) return; selected = null; contextKey = PreferredClass is not null && contexts.Length==1 ? Key(contexts[0]) : "";title = instructions = dueLocal = ""; editorConflict = false; editorRevision++; editorBaseline = ""; editing = true; }
+ async Task Edit(CourseworkResponse t) { if (busy || Pending) return; selected = t; contextKey = $"{t.CourseId}:{t.ClassId}:{t.UnitId}"; title = t.Title; instructions = t.Instructions; dueLocal = await JS.InvokeAsync<string>("courseworkTime.toLocal", t.DueAtUtc); editorConflict = false; editorRevision++; editorBaseline = EditorFields; editing = true; }
  async Task<bool> ConfirmDiscard() => !Dirty || await JS.InvokeAsync<bool>("confirm", T("Discard"));
- async Task CancelEdit() { if (await ConfirmDiscard()) { editing = false; selected = null; } }
- async Task SaveTask() { if (!Active || busy) return; var c = contexts.FirstOrDefault(x => Key(x) == contextKey); if (c is null && pending is null) return; var utc = await JS.InvokeAsync<string?>("courseworkTime.toUtc", dueLocal); if (utc is null || !DateTime.TryParse(utc, null, System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out var due)) { error = T("InvalidTime"); return; } var g = generation; busy = true; try { if (selected is null) { var r = pending ?? Creation.Begin(new(Guid.NewGuid(), c!.CourseId, c.ClassId, c.UnitId, year, title, instructions, due)); await Api.CreateAsync(r, lifetime.Token); if (!Active || g != generation) return; Creation.Complete(r); } else await Api.UpdateAsync(selected.Id, new(selected.RowVersion, title, instructions, due), lifetime.Token); if (Active && g == generation) { editing = false; selected = null; await Load(); } } catch (IdentityApiException ex) { if (Active && g == generation) { Creation.Fail((int)ex.StatusCode.GetValueOrDefault()); error = T(ex.StatusCode == HttpStatusCode.Conflict ? "Conflict" : "Failure"); } } catch { if (Active && g == generation) { Creation.MarkUncertain(); error = T("Failure"); } } finally { if (Active && g == generation) busy = false; } }
- async Task Publish(CourseworkResponse t) { await Action(async () => { await Api.PublishAsync(t.Id, t.RowVersion, lifetime.Token); await Load(); }); }
+ async Task CancelEdit() { if (busy || Pending) return; if (await ConfirmDiscard()) { editing = false; selected = null; assessmentDirty.Clear(); } }
+
+ async Task Publish(CourseworkResponse t) { await Action(async () => { var updated=await Api.PublishAsync(t.Id, t.RowVersion, lifetime.Token); if(Active && detail?.Id==t.Id)detail=updated; await Load(); }); }
  async Task Archive(CourseworkResponse t) { if (await JS.InvokeAsync<bool>("confirm", T("ConfirmArchive"))) await Action(async () => { await Api.ArchiveAsync(t.Id, t.RowVersion, lifetime.Token); await Load(); }); }
  async Task Open(CourseworkResponse t) { if (busy) return; var g = generation; detail = t; submission = null; answer = ""; submissions = []; submissionPage = 1; feedback.Clear(); if (Teacher) await LoadSubmissions(); else await Action(async () => { try { var result = await Api.SubmissionAsync(t.Id, lifetime.Token); if (Active && g == generation) { submission = result; answer = result.Text; } } catch (IdentityApiException ex) when (ex.StatusCode == HttpStatusCode.NotFound) { if (Active && g == generation) submission = null; } }); }
- async Task Back() { if (Pending || !await ConfirmDiscard()) return; detail = null; submission = null; feedback.Clear(); }
+ async Task Back() { if (Pending || !await ConfirmDiscard()) return; detail = null; submission = null; assessmentDirty.Clear(); feedback.Clear(); await Load(1); }
  async Task SaveAnswer() {
   if (detail is null || busy || fileActivity.Count != 0 || !Active) return; var g = generation; var request = pendingSave ??= new(submission?.RowVersion, answer); busy = true; error = null;
   try { var result = await Api.SaveSubmissionAsync(detail.Id, request, lifetime.Token); if (Active && g == generation) { submission = result; answer = result.Text; pendingSave = null; saveUncertain = false; } }
@@ -122,12 +228,12 @@
   var id = detail?.Id; submitKey = null; submitUncertain = submissionUnavailable = false;
   detail = null; submission = null; answer = ""; rows = rows.Where(x => x.Id != id).ToArray(); error = null;
  }
- async Task LoadSubmissions() { if (detail is null) return; var g = generation; var id = detail.Id; await Action(async () => { var result = await Api.SubmissionsAsync(id, submissionPage, 30, lifetime.Token); if (!Active || g != generation) return; submissions = result.Items; submissionTotal = result.Total; feedback.Clear(); }); }
+ async Task LoadSubmissions() { if (detail is null) return; var g = generation; var id = detail.Id; await Action(async () => { var result = await Api.SubmissionsAsync(id, submissionPage, 30, lifetime.Token); if (!Active || g != generation) return; submissions = result.Items; submissionTotal = result.Total; feedback.Clear(); assessmentDirty.Clear(); }); }
  async Task PreviousSubmissions() { if (busy || fileActivity.Count != 0) return; if (!await ConfirmDiscard()) return; submissionPage--; await LoadSubmissions(); } async Task NextSubmissions() { if (busy || fileActivity.Count != 0) return; if (!await ConfirmDiscard()) return; submissionPage++; await LoadSubmissions(); }
  string FeedbackText(CourseworkSubmissionResponse p) => feedback.TryGetValue(p.StudentId, out var value) ? value : p.Feedback ?? ""; void SetFeedback(int id, string value) => feedback[id] = value;
  async Task SaveFeedback(CourseworkSubmissionResponse p) { if (detail is null) return; var g = generation; await Action(async () => { var result = await Api.FeedbackAsync(detail.Id, p.StudentId, p.RowVersion, FeedbackText(p), lifetime.Token); if (!Active || g != generation) return; submissions = submissions.Select(x => x.StudentId == p.StudentId ? result with { StudentName = x.StudentName } : x).ToArray(); feedback.Remove(p.StudentId); }); }
  async Task Action(Func<Task> action) { if (!Active || busy || fileActivity.Count != 0) return; var g = generation; busy = true; error = null; try { await action(); } catch (IdentityApiException e) { if (Active && g == generation) error = T(e.StatusCode == HttpStatusCode.Conflict ? "Conflict" : "Failure"); } catch { if (Active && g == generation) error = T("Failure"); } finally { if (Active && g == generation) busy = false; } }
  public async Task<bool> ConfirmLeaveAsync() { if (busy || Pending) { error = T("Pending"); return false; } return await ConfirmDiscard(); }
  async Task BeforeNavigation(LocationChangingContext context) { if (!await ConfirmLeaveAsync()) context.PreventNavigation(); }
- public void Dispose() { if (pending is not null) Creation.MarkUncertain(); accountRegistration?.Dispose(); Session.Changed -= SessionChanged; lifetime.Cancel(); lifetime.Dispose(); }
+ public void Dispose() { CancelTaskSearch();if (pending is not null) Creation.MarkUncertain(); accountRegistration?.Dispose(); Session.Changed -= SessionChanged; lifetime.Cancel(); lifetime.Dispose(); }
 }

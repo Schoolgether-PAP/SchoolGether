@@ -6,13 +6,13 @@
 @if (Active) {
 <section class="student-picker" aria-label="@T("EnrolmentChoose")" aria-busy="@(Busy ? "true" : "false")">
     <h3>@T("EnrolmentChoose")</h3><p>@T("EnrolmentPickerHelp")</p>
-    <div><label for="student-search">@T("EnrolmentSearch")</label><div class="search"><input id="student-search" maxlength="150" @bind="search" disabled="@(Busy || Disabled)" @onkeydown="SearchKeyAsync" /><button type="button" disabled="@(Busy || Disabled)" @onclick="SearchAsync">@T("CourseSearchAction")</button></div></div>
+    <WorkspaceSearch @bind-Value="search" Label="@T("EnrolmentSearch")" Placeholder="@T("EnrolmentSearch")" SearchRequested="_ => SearchAsync()" ClearSearch="ClearSearchAsync" Busy="@(Busy || Disabled)" Suggestions="SearchSuggestions" SuggestionSelected="SelectSuggestion" TotalResults="@students?.Total"></WorkspaceSearch>
     @if (Error is not null) { <p role="alert">@Error</p><button type="button" disabled="@(Busy || Disabled)" @onclick="() => LoadAsync(retryPage)">@T("Retry")</button> }
     @if (Busy) { <p role="status">@T("Loading")</p> }
     else if (students is not null) {
-        @if (students.Items.Count == 0) { <p>@T("EnrolmentPickerEmpty")</p> }
+        @if (students.Items.Count == 0) { <WorkspaceSearchEmpty Query="@appliedSearch" Detail="@T("EnrolmentPickerEmpty")" ClearFilters="ClearSearchAndFiltersAsync" /> }
         @foreach (var item in students.Items) {
-            <label class="student" @key="item.StudentId"><input type="radio" name="student" value="@item.StudentId" checked="@(SelectedId == item.StudentId)" disabled="@(Disabled || !item.Available)" @onchange="() => ChooseAsync(item)" /><span><strong>@item.Name</strong><span>@item.Email</span></span></label>
+            <label class="student" @key="item.StudentId"><input type="radio" name="student" value="@item.StudentId" checked="@(SelectedId == item.StudentId)" disabled="@(Disabled || !item.Available)" @onchange="() => ChooseAsync(item)" /><span><strong><SearchHighlight Text="@item.Name" Query="@appliedSearch" /></strong><span><SearchHighlight Text="@item.Email" Query="@appliedSearch" /></span></span></label>
         }
         <div class="pagination"><span>@UiMessages.Format("EnrolmentStudentPage", students.Page, Math.Max(1, (int)Math.Ceiling(students.Total / 20d)), students.Total)</span><button type="button" disabled="@(Disabled || Busy || students.Page <= 1)" @onclick="() => LoadAsync(students.Page - 1)">@T("InstitutionPrevious")</button><button type="button" disabled="@(Disabled || Busy || students.Page * 20 >= students.Total)" @onclick="() => LoadAsync(students.Page + 1)">@T("InstitutionNext")</button></div>
     }
@@ -20,6 +20,13 @@
 }
 
 @code {
+    private bool searchQueued;
+    private async Task ClearSearchAndFiltersAsync() { search = ""; await SearchAsync(); }
+
+    private IReadOnlyList<WorkspaceSearchSuggestion> SearchSuggestions => Busy ? [] : students?.Items.Select(x => new WorkspaceSearchSuggestion(x.StudentId.ToString(), x.Name)).ToArray() ?? [];
+    private Task ClearSearchAsync() { search = ""; return SearchAsync(); }
+    private Task SelectSuggestion(WorkspaceSearchSuggestion suggestion) { var item = students?.Items.FirstOrDefault(x => x.StudentId.ToString() == suggestion.Key); return item is null ? Task.CompletedTask : ChooseAsync(item); }
+
     [Parameter] public bool Disabled { get; set; }
     [Parameter] public int? SelectedId { get; set; }
     [Parameter] public EventCallback<AcademicStudentResponse> Choose { get; set; }
@@ -39,10 +46,11 @@
         }
         catch (Exception e) { if (IsCurrent(context)) RequestFailed(e); }
         finally { if (IsCurrent(context)) Busy = false; }
+        if (IsCurrent(context) && searchQueued) { searchQueued = false; await SearchAsync(); }
     }
 
     private Task SearchKeyAsync(KeyboardEventArgs e) => e.Key == "Enter" ? SearchAsync() : Task.CompletedTask;
-    private Task SearchAsync() { if (!Active || Busy || Disabled) return Task.CompletedTask; appliedSearch = search.Trim(); return LoadAsync(1); }
+    private Task SearchAsync() { if (!Active || Disabled) return Task.CompletedTask; if (Busy) { searchQueued = true; return Task.CompletedTask; } appliedSearch = search.Trim(); return LoadAsync(1); }
     private Task ChooseAsync(AcademicStudentResponse item)
         => Active && !Busy && !Disabled && item.Available && students?.Items.Contains(item) == true ? Choose.InvokeAsync(item) : Task.CompletedTask;
 }

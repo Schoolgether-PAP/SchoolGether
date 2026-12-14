@@ -29,7 +29,7 @@
                 @if (Error is null) { <p class="loading-state-panel" role="status">@T("Loading")</p> }
             }
             else if (area == "Support") { <SchoolGether.Web.Support.SupportWorkspace /> }
-            else if (area == "Calendar") { <SchoolGether.Web.Calendar.SchoolCalendar /> }
+            else if (area == "Calendar") { <SchoolGether.Web.Calendar.SchoolCalendar @ref="calendar" /> }
             else if (area == "InstitutionSetup")
             {
                 @if (!setup.IsComplete) { <p class="institution-note">@T("InstitutionSetupFirst")</p> }
@@ -101,6 +101,7 @@
     private InstitutionSubscriptionResponse? subscription;
     private string area = "InstitutionSummary";
     private string? notice;
+    private SchoolGether.Web.Calendar.SchoolCalendar? calendar;
     private ElementReference heading, menuToggle;
     private bool focusHeading, menuOpen, loadingSetup;
     private bool CanNavigate(string next) => setup is not null && subscription is not null && (setup.IsComplete || next is "InstitutionSetup" or "InstitutionProfile");
@@ -129,6 +130,8 @@
     private async Task NavigateAsync(string next)
     {
         if (!Active || Busy || !CanNavigate(next)) return;
+        if (area == "Calendar" && next != area && calendar is not null && !await calendar.ConfirmLeaveAsync()) return;
+        if (!Active || Busy) return;
         area = next; menuOpen = false; Error = null; notice = null; focusHeading = true;
         if (next == "InstitutionSetup") {
             loadingSetup = true; Busy = true;

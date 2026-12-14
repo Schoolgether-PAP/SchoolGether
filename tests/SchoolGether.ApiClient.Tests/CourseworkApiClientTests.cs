@@ -4,6 +4,15 @@ using SchoolGether.Contracts.Coursework;
 namespace SchoolGether.ApiClient.Tests;
 public sealed class CourseworkApiClientTests
 {
+    [Fact] public async Task Assessment_route_preserves_zero_and_expected_version()
+    {
+        using var f=new SessionTestFixture();await f.Session.SignInAsync(SessionTestFixture.Credentials);
+        f.Respond=(_,_)=>Task.FromResult(SessionTestFixture.Json(new CourseworkSubmissionResponse(7,"Resposta",DateTime.UtcNow,false,null,4,AssessmentNumber:0m)));
+        var api=new CourseworkApiClient(f.Http,f.Session);var result=await api.AssessAsync(9,7,new(3,0m,null,null));
+        Assert.Equal(0m,result.AssessmentNumber);var sent=f.Requests.Last();Assert.Equal("Bearer",sent.Scheme);Assert.Equal("/api/v1/coursework/9/submissions/7/assessment",sent.Path);
+        using var body=JsonDocument.Parse(sent.Body!);Assert.Equal(0m,body.RootElement.GetProperty("number").GetDecimal());Assert.Equal(3,body.RootElement.GetProperty("rowVersion").GetInt64());
+        await api.RemoveAssessmentAsync(9,7,4);Assert.EndsWith("/assessment/remove",f.Requests.Last().Path);
+    }
     [Fact]
     public async Task File_upload_preserves_version_key_and_private_submission_route()
     {

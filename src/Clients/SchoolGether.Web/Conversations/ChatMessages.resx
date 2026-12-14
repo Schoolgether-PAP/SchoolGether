@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -16,7 +16,7 @@
     <value>Chat</value>
   </data>
   <data name="Search">
-    <value>Pesquisar conversas</value>
+    <value>Pesquisar conversas e pessoas</value>
   </data>
   <data name="Find">
     <value>Pesquisar</value>
@@ -34,7 +34,7 @@
     <value>Não foram encontrados resultados.</value>
   </data>
   <data name="Choose">
-    <value>Escolha uma conversa ou inicie uma nova.</value>
+    <value>Escolha uma conversa ou pesquise uma pessoa na barra lateral para começar.</value>
   </data>
   <data name="Back">
     <value>Voltar</value>
@@ -93,4 +93,10 @@
   <data name="Confirmed">
     <value>O pedido anterior foi confirmado. A conversa deixou de estar disponível.</value>
   </data>
+  <data name="PrivateConversation"><value>Conversa privada</value></data>
+  <data name="History"><value>Histórico de mensagens</value></data>
+  <data name="NoMessages"><value>Ainda não existem mensagens. Escreva a primeira mensagem abaixo.</value></data>
+  <data name="WriteMessage"><value>Escreva uma mensagem</value></data>
+  <data name="People"><value>Pessoas</value></data>
+  <data name="NoPeople"><value>Não foram encontradas pessoas.</value></data>
 </root>

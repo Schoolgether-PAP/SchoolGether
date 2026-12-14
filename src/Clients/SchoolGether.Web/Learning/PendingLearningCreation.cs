@@ -23,7 +23,7 @@ public sealed class PendingLearningCreation<T> : IDisposable where T : class
     public void MarkUncertain() { if (Request is not null) IsUncertain = true; }
     public void Fail(int status)
     {
-        if (status >= 400 && status < 500 && status != 429 && !IsUncertain) Clear();
+        if (status >= 400 && status < 500 && status != 408 && status != 429 && !IsUncertain) Clear();
         else MarkUncertain();
     }
     public void Complete(T request) { if (ReferenceEquals(Request, request)) Clear(); }

@@ -7,5 +7,6 @@ public sealed record LearningContext(int CourseId, string CourseName, int ClassI
 public interface ILearningContextDirectory
 {
     Task<bool> LockForWriteAsync(int courseId,int classId,int unitId,string academicYear,CancellationToken ct);
+    Task<IReadOnlyList<LearningContext>> ListAllAsync(CancellationToken ct);
     Task<IReadOnlyList<LearningContext>> ListAsync(string academicYear, CancellationToken ct);
 }

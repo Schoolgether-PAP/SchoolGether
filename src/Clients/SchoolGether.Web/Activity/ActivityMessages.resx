@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Atividade</value></data>
+  <data name="TeacherIntro" xml:space="preserve"><value>O que precisa da tua atenção.</value></data>
+  <data name="StudentIntro" xml:space="preserve"><value>O teu trabalho e os próximos encontros.</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Atualizar</value></data>
+  <data name="Updating" xml:space="preserve"><value>A atualizar…</value></data>
+  <data name="AcademicYear" xml:space="preserve"><value>Ano letivo</value></data>
+  <data name="GoTasks" xml:space="preserve"><value>Ir para Tarefas</value></data>
+  <data name="GoCalendar" xml:space="preserve"><value>Ir para Calendário</value></data>
+  <data name="Deadlines" xml:space="preserve"><value>Próximos prazos</value></data>
+  <data name="Pending" xml:space="preserve"><value>Por entregar</value></data>
+  <data name="Reviews" xml:space="preserve"><value>Entregas por avaliar</value></data>
+  <data name="Results" xml:space="preserve"><value>Avaliações e comentários</value></data>
+  <data name="Events" xml:space="preserve"><value>Próximos sete dias</value></data>
+  <data name="OverdueCount" xml:space="preserve"><value>Com prazo ultrapassado: {0}</value></data>
+  <data name="NoDeadlines" xml:space="preserve"><value>Não há tarefas publicadas com prazo futuro neste ano.</value></data>
+  <data name="NoPending" xml:space="preserve"><value>Não tens tarefas por entregar neste ano.</value></data>
+  <data name="NoReviews" xml:space="preserve"><value>Não há entregas por avaliar neste ano.</value></data>
+  <data name="NoResults" xml:space="preserve"><value>As avaliações e os comentários das tuas entregas vão aparecer aqui.</value></data>
+  <data name="NoEvents" xml:space="preserve"><value>Não há eventos publicados para este período.</value></data>
+  <data name="Showing" xml:space="preserve"><value>A mostrar {0} de {1}. Consulta a área correspondente para continuar.</value></data>
+  <data name="ReviewLimit" xml:space="preserve"><value>Resumo de até seis tarefas. Consulta Tarefas para continuar.</value></data>
+  <data name="Updated" xml:space="preserve"><value>Atualizado: {0}</value></data>
+  <data name="TasksFailure" xml:space="preserve"><value>Não foi possível atualizar as tarefas. Tenta novamente em Atualizar.</value></data>
+  <data name="EventsFailure" xml:space="preserve"><value>Não foi possível atualizar os eventos. Tenta novamente em Atualizar.</value></data>
+  <data name="PreviousData" xml:space="preserve"><value>Estás a consultar a última informação confirmada.</value></data>
+  <data name="LoadingTasks" xml:space="preserve"><value>A consultar tarefas e avaliações…</value></data>
+  <data name="LoadingEvents" xml:space="preserve"><value>A consultar o calendário…</value></data>
+  <data name="Due" xml:space="preserve"><value>Prazo</value></data>
+  <data name="PendingReviews" xml:space="preserve"><value>Por avaliar: {0}</value></data>
+  <data name="Overdue" xml:space="preserve"><value>Em atraso</value></data>
+  <data name="Draft" xml:space="preserve"><value>Rascunho guardado</value></data>
+</root>

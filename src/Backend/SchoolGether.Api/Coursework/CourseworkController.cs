@@ -9,7 +9,38 @@ namespace SchoolGether.Api.Coursework;
 [ApiController, Authorize, Route("api/v1/coursework")]
 public sealed class CourseworkController(CourseworkService service) : ControllerBase
 {
-    [HttpGet] public async Task<CourseworkPageResponse> List([FromQuery] string academicYear, [FromQuery] int? unitId, [FromQuery] int page = 1, [FromQuery] int pageSize = 30, CancellationToken ct = default) { var result = await service.ListAsync(academicYear, unitId, page, pageSize, ct); return new(result.Items.Select(Map).ToArray(), result.Total, page, pageSize, service.FilesEnabled); }
+    [HttpGet("activity")]
+    public async Task<CourseworkActivityResponse> Activity([FromQuery] string academicYear, CancellationToken ct)
+    {
+        var result = await service.ActivityAsync(academicYear, ct);
+        Response.Headers.CacheControl = "no-store, private";
+        static CourseworkActivityItemResponse Item(CourseworkActivityItem x) => new(x.TaskId, x.Title, x.ClassName, x.UnitName,
+            x.DueAtUtc, x.IsDraft, x.PendingReviews, x.AssessmentNumber, x.AssessmentLabel, x.Feedback,
+            x.Scale is { } scale ? new(scale.Kind, scale.Name, scale.Minimum, scale.Maximum, scale.DecimalPlaces, scale.Labels) : null);
+        return new(result.AcademicYear, result.GeneratedAtUtc, result.PendingCount, result.OverdueCount, result.ReviewCount,
+            result.ResultCount, result.Pending.Select(Item).ToArray(), result.Reviews.Select(Item).ToArray(), result.Results.Select(Item).ToArray());
+    }
+    [HttpGet("{id:int}/submissions/{studentId:int}/assessment")] public async Task<CourseworkSubmissionResponse> GetAssessment(int id,int studentId,CancellationToken ct)=>Map(await service.GetAssessmentAsync(id,studentId,ct));
+    [HttpGet("{id:int}")] public async Task<CourseworkResponse> Get(int id,CancellationToken ct)=>Map(await service.GetTaskAsync(id,ct));
+    [HttpPut("{id:int}/assessment-scale")] public async Task<CourseworkResponse> Scale(int id,CourseworkScaleRequest r,CancellationToken ct)=>Map(await service.ConfigureScaleAsync(id,r.RowVersion,r.Scale is null ? null : CourseworkScale.Create(r.Scale.Kind,r.Scale.Name,r.Scale.Minimum,r.Scale.Maximum,r.Scale.DecimalPlaces,r.Scale.Labels),ct));
+    [HttpPut("{id:int}/submissions/{studentId:int}/assessment")] public async Task<CourseworkSubmissionResponse> Assess(int id,int studentId,CourseworkAssessmentRequest r,CancellationToken ct)=>Map(await service.AssessAsync(id,studentId,r.RowVersion,r.Number,r.Label,r.Feedback,false,ct));
+    [HttpPost("{id:int}/submissions/{studentId:int}/assessment/remove")] public async Task<CourseworkSubmissionResponse> RemoveAssessment(int id,int studentId,CourseworkVersionRequest r,CancellationToken ct)=>Map(await service.AssessAsync(id,studentId,r.RowVersion,null,null,null,true,ct));
+    [HttpGet]
+    public async Task<CourseworkPageResponse> List([FromQuery] string academicYear, [FromQuery] int? unitId,
+        [FromQuery] int page = 1, [FromQuery] int pageSize = 30, CancellationToken ct = default,
+        [FromQuery] int? classId = null, [FromQuery] string? search = null, [FromQuery] string? status = null,
+        [FromQuery] bool allYears = false, [FromQuery] string? deadline = null)
+    {
+        var result = await service.ListAsync(academicYear, unitId, page, pageSize, ct, classId, search, status, allYears, deadline);
+        var metadata = result.Search;
+        var summary = metadata.Summary;
+        return new(result.Items.Select(Map).ToArray(), result.Total, page, pageSize, service.FilesEnabled,
+            new(metadata.Contexts.Select(c => new SchoolGether.Contracts.Learning.LearningContextResponse(c.CourseId,
+                    c.CourseName, c.ClassId, c.ClassName, c.UnitId, c.UnitName, c.StudyYear, c.AcademicYear)).ToArray(),
+                metadata.Subjects.Select(x => new CourseworkFacetResponse(x.Id, x.Name, x.Count)).ToArray(),
+                metadata.Classes.Select(x => new CourseworkFacetResponse(x.Id, x.Name, x.Count)).ToArray(), metadata.Years,
+                new(summary.DraftCount, summary.ActiveCount, summary.DueThisWeekCount, summary.PendingReviewCount, summary.PendingReviewTaskCount)));
+    }
     [HttpPost] public async Task<IActionResult> Create(CreateCourseworkRequest r, CancellationToken ct) => StatusCode(201, Map(await service.CreateAsync(new(r.ClientId, r.CourseId, r.ClassId, r.UnitId, r.AcademicYear, r.Title, r.Instructions, r.DueAtUtc), ct)));
     [HttpPut("{id:int}")] public async Task<CourseworkResponse> Update(int id, UpdateCourseworkRequest r, CancellationToken ct) => Map(await service.ChangeAsync(id, r.RowVersion, "update", r.Title, r.Instructions, r.DueAtUtc, ct));
     [HttpPost("{id:int}/publish")] public async Task<CourseworkResponse> Publish(int id, CourseworkVersionRequest r, CancellationToken ct) => Map(await service.ChangeAsync(id, r.RowVersion, "publish", null, null, default, ct));
@@ -36,8 +67,8 @@ public sealed class CourseworkController(CourseworkService service) : Controller
     }
     static void ValidateFile(SchoolGether.Api.Learning.MaterialFileUpload r) { if (r.File is null || r.File.Length == 0) throw new CourseworkException("InvalidFile"); if (r.File.Length > 10 * 1024 * 1024) throw new CourseworkException("FileTooLarge"); }
     static SchoolGether.Contracts.Learning.LearningMaterialFileResponse? MapFile(ICourseworkFile f) => f.FileKey is null ? null : new(f.FileName!, f.FileContentType!, f.FileSize!.Value);
-    static CourseworkResponse Map(CourseworkTask t) => new(t.Id, t.ClientId, t.CourseId, t.ClassId, t.UnitId, t.AcademicYear, t.Title, t.Instructions, t.DueAtUtc, t.IsPublished, t.IsArchived, t.RowVersion, MapFile(t));
-    static CourseworkSubmissionResponse Map(CourseworkSubmission p) => new(p.StudentId, p.Text, p.SubmittedAt, p.IsLate, p.Feedback, p.RowVersion, File: MapFile(p));
+    static CourseworkResponse Map(CourseworkTask t) => new(t.Id, t.ClientId, t.CourseId, t.ClassId, t.UnitId, t.AcademicYear, t.Title, t.Instructions, t.DueAtUtc, t.IsPublished, t.IsArchived, t.RowVersion, MapFile(t), t.Scale is { } scale ? new(scale.Kind,scale.Name,scale.Minimum,scale.Maximum,scale.DecimalPlaces,scale.Labels) : null);
+    static CourseworkSubmissionResponse Map(CourseworkSubmission p) => new(p.StudentId, p.Text, p.SubmittedAt, p.IsLate, p.Feedback, p.RowVersion, File: MapFile(p), AssessmentNumber:p.AssessmentNumber, AssessmentLabel:p.AssessmentLabel);
 }
 public sealed class CourseworkMessages;
 public sealed class CourseworkExceptionHandler(IProblemDetailsService problems, IStringLocalizer<CourseworkMessages> messages) : IExceptionHandler

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
+ <data name="ClassUnavailable" xml:space="preserve"><value>Esta turma já não está disponível nos teus contextos atuais. Consulta as turmas a que tens acesso.</value></data>
  <data name="Back" xml:space="preserve"><value>Voltar às turmas</value></data>
  <data name="ClassAreas" xml:space="preserve"><value>Áreas da turma</value></data>
  <data name="OpenClass" xml:space="preserve"><value>Abrir turma</value></data>
@@ -22,4 +23,5 @@
  <data name="StudyYear" xml:space="preserve"><value>ano do curso</value></data>
  <data name="Subjects" xml:space="preserve"><value>Disciplinas</value></data>
  <data name="Error" xml:space="preserve"><value>Não foi possível consultar as turmas. Verifica o ano letivo (por exemplo, 2026/2027) e tenta novamente.</value></data>
+<data name="Search" xml:space="preserve"><value>Pesquisar por turma, disciplina ou curso</value></data>
 </root>

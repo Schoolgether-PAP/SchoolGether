@@ -17,4 +17,17 @@ public sealed class LessonPlansApiClientTests
         await api.UpdateAsync(4, new(2, "Aula", date, "O", "C", "R")); var update = Assert.Single(f.Requests, x => x.Method == "PUT"); using var body = JsonDocument.Parse(update.Body!); Assert.Equal(2, body.RootElement.GetProperty("rowVersion").GetInt64());
         f.Respond = (_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.Conflict)); var ex = await Assert.ThrowsAsync<IdentityApiException>(() => api.ArchiveAsync(4, 1)); Assert.Equal(HttpStatusCode.Conflict, ex.StatusCode);
     }
+    [Fact]
+    public async Task Search_sends_escaped_filters_and_detail_uses_the_authorized_endpoint()
+    {
+        using var f = new SessionTestFixture(); await f.Session.SignInAsync(SessionTestFixture.Credentials);
+        f.Respond = (_, _) => Task.FromResult(SessionTestFixture.Json(new LessonPlanPageResponse([], 0, 2, 30)));
+        var api = new LessonPlansApiClient(f.Http, f.Session);
+        await api.ListAsync("2026/2027", 2, search: "A & B", classId: 7, unitId: 9, isPublished: true);
+        Assert.EndsWith("academicYear=2026%2F2027&page=2&search=A%20%26%20B&classId=7&unitId=9&isPublished=true", f.Requests.Last().Path);
+        f.Respond = (_, _) => Task.FromResult(SessionTestFixture.Json(new LessonPlanResponse(4, Guid.NewGuid(), 1, 2, 3, "2026/2027", "Aula", new(2026, 11, 25), null, null, null, false, 1, true)));
+        Assert.True((await api.GetAsync(4)).IsPublished);
+        Assert.EndsWith("/lesson-plans/4", f.Requests.Last().Path);
+    }
+
 }

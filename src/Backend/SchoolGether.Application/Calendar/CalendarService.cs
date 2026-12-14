@@ -32,6 +32,13 @@ public sealed class CalendarService(ICurrentAccount current, IIdentityStore iden
     }
     public async Task<CalendarPage> ListAsync(CalendarQuery q, CancellationToken ct)
     { var s = await Scope("read", null, ct); if (q.From == default || q.To <= q.From || q.To - q.From > TimeSpan.FromDays(366) || q.Page < 1 || q.PageSize is < 1 or > 100 || (long)(q.Page - 1) * q.PageSize > int.MaxValue || q.Status is not ("Published" or "Pending" or "Rejected" or "Cancelled")) throw new CalendarException("InvalidInput"); if (s.Role == "Student" && q.Status != "Published") throw new CalendarException("Forbidden"); return await store.ListAsync(s, q, ct); }
+    public async Task<EventResult> GetAsync(int id, CancellationToken ct)
+    {
+        var scope = await Scope("read", id, ct);
+        var value = await store.FindAsync(scope, id, ct) ?? throw new CalendarException("NotFound");
+        if (scope.Role == "Student" && value.Status != "Published") throw new CalendarException("NotFound");
+        return EventResult.From(value);
+    }
     public async Task<EventResult> CreateAsync(EventInput input, CancellationToken ct)
     {
         var scope = await Scope("create", null, ct);

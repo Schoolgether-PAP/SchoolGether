@@ -207,12 +207,97 @@ public sealed class LearningWorkspaceTests
         ((IDisposable)component).Dispose();
     }
 
+    [Fact]
+    public async Task Lesson_plan_conflict_preserves_fields_until_current_version_is_reviewed()
+    {
+        using var fixture = new WorkspaceFixture(typeof(LessonPlans)); await fixture.SignIn();
+        var component = await fixture.Open(); await Call(component, "Edit", fixture.Plan);
+        Set(component, "title", "O meu rascunho"); Set(component, "published", true);
+        fixture.UpdateStatus = HttpStatusCode.Conflict; await Call(component, "Save");
+        Assert.True(Get<bool>(component, "editing")); Assert.True(Get<bool>(component, "conflict"));
+        Assert.Equal("O meu rascunho", Get<string>(component, "title"));
+        fixture.Plan = fixture.Plan with { RowVersion = 2, Title = "Outra revisão" };
+        await Call(component, "ReviewVersion"); await Call(component, "AcceptVersion");
+        Assert.Equal("O meu rascunho", Get<string>(component, "title"));
+        fixture.UpdateStatus = null; await Call(component, "Save");
+        Assert.False(Get<bool>(component, "editing"));
+        using var request = JsonDocument.Parse(fixture.Updates[^1]);
+        Assert.Equal(2, request.RootElement.GetProperty("rowVersion").GetInt64());
+        Assert.True(request.RootElement.GetProperty("isPublished").GetBoolean());
+        ((IDisposable)component).Dispose();
+    }
+
+    [Fact]
+    public async Task Lesson_plan_uncertain_update_blocks_leaving_and_retries_the_immutable_request()
+    {
+        using var fixture = new WorkspaceFixture(typeof(LessonPlans)); await fixture.SignIn();
+        var component = await fixture.Open(); await Call(component, "Edit", fixture.Plan);
+        Set(component, "title", "Pedido original"); fixture.LoseUpdateResponse = true;
+        await Call(component, "Save");
+        Assert.False(await ((LessonPlans)component).ConfirmLeaveAsync());
+        Assert.False(await fixture.Guard.CanChangeAsync());
+        Set(component, "title", "Alteração impedida pela interface"); fixture.LoseUpdateResponse = false;
+        await Call(component, "Save");
+        Assert.Equal(2, fixture.Updates.Count); Assert.Equal(fixture.Updates[0], fixture.Updates[1]);
+        Assert.False(Get<bool>(component, "editing"));
+        ((IDisposable)component).Dispose();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Lesson_plan_publication_lost_acknowledgement_blocks_leaving_and_reconciles_committed_state(bool wasPublished)
+    {
+        using var fixture = new WorkspaceFixture(typeof(LessonPlans)); await fixture.SignIn();
+        fixture.Plan = fixture.Plan with { IsPublished = wasPublished };
+        var component = await fixture.Open();
+        if (wasPublished) await Call(component, "Open", fixture.Plan);
+        fixture.CommitUpdateBeforeLostResponse = true; fixture.LoseUpdateResponse = true;
+        await Call(component, "Publish", fixture.Plan);
+        Assert.True(Get<bool>(component, "editing"));
+        Assert.Equal(!wasPublished, Get<bool>(component, "published"));
+        Assert.False(await ((LessonPlans)component).ConfirmLeaveAsync());
+        Assert.False(await fixture.Guard.CanChangeAsync());
+        var pending = Get<UpdateLessonPlanRequest>(component, "pendingUpdate");
+        Assert.Equal(!wasPublished, pending.IsPublished);
+        Assert.Equal(1, pending.RowVersion);
+        // Recovery must use the frozen intent even if local fields are changed outside the disabled form.
+        Set(component, "published", wasPublished); Set(component, "title", "Changed after sending");
+        fixture.LoseUpdateResponse = false;
+        await Call(component, "Save");
+        Assert.Single(fixture.Updates);
+        Assert.False(Get<bool>(component, "editing"));
+        var selected = Get<LessonPlanResponse>(component, "selected");
+        Assert.Equal(!wasPublished, selected.IsPublished);
+        Assert.Equal(2, selected.RowVersion); Assert.Equal("Aula", selected.Title);
+        Assert.True(await ((LessonPlans)component).ConfirmLeaveAsync());
+        Assert.True(await fixture.Guard.CanChangeAsync());
+        ((IDisposable)component).Dispose();
+    }
+
+    [Fact]
+    public async Task Lesson_plan_cancel_and_archive_respect_confirmation_and_student_handlers_cannot_write()
+    {
+        using var fixture = new WorkspaceFixture(typeof(LessonPlans)); await fixture.SignIn();
+        var component = await fixture.Open(); await Call(component, "Edit", fixture.Plan);
+        Set(component, "title", "Alterações"); fixture.Js.Confirm = false;
+        await Call(component, "Cancel"); Assert.True(Get<bool>(component, "editing"));
+        fixture.Js.Confirm = true; await Call(component, "Cancel"); Assert.False(Get<bool>(component, "editing"));
+        fixture.Js.Confirm = false; await Call(component, "Archive", fixture.Plan); Assert.Empty(fixture.Archives);
+        fixture.Js.Confirm = true; await Call(component, "Archive", fixture.Plan); Assert.Single(fixture.Archives);
+        ((IDisposable)component).Dispose();
+        await fixture.Session.SignOutAsync(); fixture.Role = "Student"; await fixture.SignIn(); component = await fixture.Open();
+        await Call(component, "New"); await Call(component, "Save"); await Call(component, "Archive", fixture.Plan);
+        Assert.False(Get<bool>(component, "editing")); Assert.Empty(fixture.Creates); Assert.Single(fixture.Archives);
+        ((IDisposable)component).Dispose();
+    }
+
     private static FieldInfo Field(object target, string name) => target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!;
     private static T Get<T>(object target, string name) => (T)Field(target, name).GetValue(target)!;
     private static void Set(object target, string name, object value) => Field(target, name).SetValue(target, value);
-    private static async Task Call(object target, string name)
+    private static async Task Call(object target, string name, params object?[] args)
     {
-        var result = target.GetType().GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(target, null);
+        var result = target.GetType().GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(target, args);
         if (result is Task task) await task;
     }
 
@@ -220,7 +305,13 @@ public sealed class LearningWorkspaceTests
     {
         private readonly Type componentType;
         private readonly ServiceProvider services;
-        public bool FailList, LoseCreateResponse, LoseFileResponse;
+        public bool FailList, LoseCreateResponse, LoseFileResponse, LoseUpdateResponse, CommitUpdateBeforeLostResponse;
+        public string Role = "Teacher";
+        public HttpStatusCode? UpdateStatus;
+        public TestJsRuntime Js { get; } = new();
+        public LessonPlanResponse Plan = new(1, Guid.NewGuid(), 1, 2, 3, "2026/2027", "Aula", new(2026, 11, 26), "Objetivos", "Conteúdo", "Recursos", false, 1);
+        public List<string> Updates { get; } = [];
+        public List<string> Archives { get; } = [];
         public string LastListPath = "";
         public List<string> Creates { get; } = [];
         public List<string> FileCreates { get; } = [];
@@ -239,7 +330,7 @@ public sealed class LearningWorkspaceTests
         {
             componentType = type;
             var registrations = new ServiceCollection();
-            registrations.AddSingleton<Microsoft.JSInterop.IJSRuntime>(new TestJsRuntime());
+            registrations.AddSingleton<Microsoft.JSInterop.IJSRuntime>(Js);
             registrations.AddMemoryIdentitySession("https://example.test/", false);
             registrations.AddScoped(_ => new HttpClient(this, disposeHandler: false) { BaseAddress = new Uri("https://example.test/") });
             services = registrations.BuildServiceProvider();
@@ -265,7 +356,7 @@ public sealed class LearningWorkspaceTests
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             var path = request.RequestUri!.PathAndQuery;
-            var account = new AccountResponse(7, "teacher@example.test", "Professor", "Teacher", 2);
+            var account = new AccountResponse(7, "teacher@example.test", "Professor", Role, 2);
             if (path.EndsWith("/login")) return Json(new TokenResponse("test-token", DateTime.UtcNow.AddHours(1), new string('a', 64), DateTime.UtcNow.AddDays(1), account));
             if (path.EndsWith("/logout")) return new(HttpStatusCode.NoContent);
             if (path.EndsWith("/me")) return Json(account);
@@ -276,6 +367,23 @@ public sealed class LearningWorkspaceTests
                 if (LoseFileResponse) throw new HttpRequestException("Lost file acknowledgement");
                 return Json(new LearningMaterialResponse(1, Guid.NewGuid(), 1, 2, 3, "2026/2027", "Ficha", null, null, false, false, 2, new("ficha.pdf", "application/pdf", 8)));
             }
+            if (request.Method == HttpMethod.Put)
+            {
+                var body = await request.Content!.ReadAsStringAsync(cancellationToken); Updates.Add(body);
+                if (LoseUpdateResponse && CommitUpdateBeforeLostResponse)
+                {
+                    var committed = JsonSerializer.Deserialize<UpdateLessonPlanRequest>(body, new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+                    Plan = Plan with { Title = committed.Title, IsPublished = committed.IsPublished!.Value, RowVersion = committed.RowVersion + 1 };
+                }
+                if (LoseUpdateResponse) throw new HttpRequestException("Lost update acknowledgement");
+                if (UpdateStatus is { } status) return new(status);
+                using var json = JsonDocument.Parse(body); var value = json.RootElement;
+                Plan = Plan with { Title = value.GetProperty("title").GetString()!, IsPublished = value.GetProperty("isPublished").GetBoolean(), RowVersion = value.GetProperty("rowVersion").GetInt64() + 1 };
+                return Json(Plan);
+            }
+            if (path.EndsWith("/archive") && request.Method == HttpMethod.Post)
+            { Archives.Add(await request.Content!.ReadAsStringAsync(cancellationToken)); return Json(Plan with { IsArchived = true, RowVersion = Plan.RowVersion + 1 }); }
+            if (request.Method == HttpMethod.Get && path.EndsWith("/lesson-plans/1")) return Json(Plan);
             if (request.Method == HttpMethod.Post)
             {
                 Creates.Add(await request.Content!.ReadAsStringAsync(cancellationToken));

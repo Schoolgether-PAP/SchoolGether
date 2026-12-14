@@ -1,0 +1,63 @@
+@using System.Net
+@using Microsoft.JSInterop
+@using SchoolGether.ApiClient.Coursework
+@using SchoolGether.Contracts.Coursework
+@inject CourseworkApiClient Api
+@inject IdentitySession Session
+@inject AccountChangeGuard AccountGuard
+@inject IJSRuntime JS
+@implements IDisposable
+<fieldset class="assessment-scale-editor" disabled="@(busy || Disabled)">
+ <legend>@T("ConfigureScale")</legend>
+ <p>@T("ScaleLocksOnPublish")</p>
+ <label>@T("ScaleType") <select value="@kind" @onchange="KindChanged" disabled="@(pending is not null)"><option value="">@T("FeedbackOnly")</option><option value="Numeric">@T("NumericScale")</option><option value="Qualitative">@T("QualitativeScale")</option></select></label>
+ @if(kind!="") {
+ <label>@T("ScaleName") <input value="@name" @oninput="e=>Change(0,e)" maxlength="80" disabled="@(pending is not null)" /></label>
+ @if(kind=="Numeric") {
+ <label>@T("ScaleMinimum") <input inputmode="decimal" value="@minimum" @oninput="e=>Change(1,e)" disabled="@(pending is not null)" /></label>
+ <label>@T("ScaleMaximum") <input inputmode="decimal" value="@maximum" @oninput="e=>Change(2,e)" disabled="@(pending is not null)" /></label>
+ <label>@T("DecimalPlaces") <select value="@places" @onchange="e=>Change(3,e)" disabled="@(pending is not null)"><option value="0">0</option><option value="1">1</option><option value="2">2</option></select></label>
+ } else { <label>@T("ScaleLabels") <textarea maxlength="1700" value="@labels" @oninput="e=>Change(4,e)" disabled="@(pending is not null)"></textarea></label> }
+ }
+ @if(error is not null){<p role="alert">@error</p>}
+ @if(pending is not null){<p role="status">@T("AssessmentPending")</p>}
+ <button type="button" @onclick="Save" disabled="@conflict">@T(pending is null ? "SaveScale" : "ConfirmAssessment")</button>
+ <button type="button" @onclick="Cancel" disabled="@(pending is not null)">@T("Cancel")</button>
+ @if(conflict){<button type="button" @onclick="Reload">@T("ReloadAssessment")</button>}
+</fieldset>
+@code {
+ [Parameter] public CourseworkResponse Task{get;set;}=default!;
+ [Parameter] public bool Disabled{get;set;}
+ [Parameter] public EventCallback<CourseworkResponse> Updated{get;set;}
+ [Parameter] public EventCallback<bool> BlockingChanged{get;set;}
+ [Parameter] public EventCallback<bool> DirtyChanged{get;set;}
+ CourseworkResponse? current;string kind="",name="",minimum="0",maximum="20",places="0",labels="",baseline="";bool busy,conflict;string? error;long generation;
+ CourseworkScaleRequest? pending;IDisposable? guard;readonly CancellationTokenSource lifetime=new();
+ bool Active=>!lifetime.IsCancellationRequested && generation==Session.Generation;
+ string Fields=>System.Text.Json.JsonSerializer.Serialize(new[]{kind,name,minimum,maximum,places,labels});bool Dirty=>baseline!=Fields;
+ static string T(string k)=>CourseworkMessages.Get(k);
+ protected override void OnInitialized(){generation=Session.Generation;guard=AccountGuard.Register(()=>(busy || pending is not null,Dirty));}
+ protected override void OnParametersSet(){if(current is null || current.RowVersion!=Task.RowVersion && !Dirty && pending is null){current=Task;Reset();}}
+ void Reset(){var s=current?.Scale;kind=s?.Kind ?? "";name=s?.Name ?? "";minimum=AssessmentValues.Number(s?.Minimum ?? 0);maximum=AssessmentValues.Number(s?.Maximum ?? 20);places=(s?.DecimalPlaces ?? 0).ToString();labels=string.Join("\n",s?.Labels ?? []);baseline=Fields;error=null;conflict=false;}
+ async System.Threading.Tasks.Task Notify(){await BlockingChanged.InvokeAsync(busy || pending is not null);await DirtyChanged.InvokeAsync(Dirty);}
+ async System.Threading.Tasks.Task KindChanged(ChangeEventArgs e){kind=e.Value?.ToString() ?? "";if(string.IsNullOrEmpty(name))name=T(kind=="Numeric" ? "DefaultNumericName" : "DefaultQualitativeName");await Notify();}
+ async System.Threading.Tasks.Task Change(int field,ChangeEventArgs e){var v=e.Value?.ToString() ?? "";switch(field){case 0:name=v;break;case 1:minimum=v;break;case 2:maximum=v;break;case 3:places=v;break;case 4:labels=v;break;}await Notify();}
+ async System.Threading.Tasks.Task Cancel(){if(busy || pending is not null)return;Reset();await Notify();}
+ async System.Threading.Tasks.Task Save(){
+  if(!Active || busy || Disabled || conflict || current is null)return;
+  if(pending is null){CourseworkScaleResponse? scale=null;if(kind=="Numeric"){if(!AssessmentValues.TryNumber(minimum,out var min) || !AssessmentValues.TryNumber(maximum,out var max) || !int.TryParse(places,out var dp)){error=T("InvalidScale");return;}scale=new(kind,name.Trim(),min,max,dp);}else if(kind=="Qualitative")scale=new(kind,name.Trim(),Labels:labels.Replace("\r","").Split('\n').Select(x=>x.Trim()).ToArray());pending=new(current.RowVersion,scale);}
+  var request=pending;busy=true;error=null;await Notify();
+  try{var latest=await Api.GetAsync(current.Id,lifetime.Token);if(!Active)return;
+   if(latest.RowVersion==request.RowVersion+1 && Same(latest.Scale,request.Scale)){await Complete(latest);return;}
+   if(latest.RowVersion!=request.RowVersion){conflict=true;pending=null;error=T("Conflict");return;}
+   var result=await Api.ConfigureScaleAsync(current.Id,request,lifetime.Token);if(Active)await Complete(result);
+  }catch(IdentityApiException ex){if(Active){error=ex.Message;if(ex.StatusCode==HttpStatusCode.Conflict){conflict=true;pending=null;}else if((int)ex.StatusCode.GetValueOrDefault() is >=400 and <500 && ex.StatusCode!=HttpStatusCode.TooManyRequests)pending=null;}}
+  catch(Exception ex) when(ex is HttpRequestException or OperationCanceledException or SessionExpiredException){if(Active)error=T("AssessmentPending");}
+  finally{if(Active){busy=false;await Notify();}}
+ }
+ static bool Same(CourseworkScaleResponse? a,CourseworkScaleResponse? b)=>System.Text.Json.JsonSerializer.Serialize(a)==System.Text.Json.JsonSerializer.Serialize(b);
+ async System.Threading.Tasks.Task Complete(CourseworkResponse value){current=value;pending=null;Reset();await Updated.InvokeAsync(value);}
+ async System.Threading.Tasks.Task Reload(){if(!Active || busy || pending is not null || current is null || Dirty && !await JS.InvokeAsync<bool>("confirm",T("Discard")))return;busy=true;try{var value=await Api.GetAsync(current.Id,lifetime.Token);if(Active){current=value;Reset();await Updated.InvokeAsync(value);}}catch{if(Active)error=T("Failure");}finally{if(Active){busy=false;await Notify();}}}
+ async System.Threading.Tasks.Task BeforeNavigation(LocationChangingContext context){if(busy || pending is not null || Dirty && !await JS.InvokeAsync<bool>("confirm",T("Discard")))context.PreventNavigation();}
+ public void Dispose(){guard?.Dispose();lifetime.Cancel();lifetime.Dispose();}
+}

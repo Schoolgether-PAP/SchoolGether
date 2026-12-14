@@ -7,6 +7,22 @@ namespace SchoolGether.ApiClient.Tests;
 public sealed class LearningMaterialsApiClientTests
 {
     [Fact]
+    public async Task Search_passes_encoded_filters_and_detail_uses_authenticated_route()
+    {
+        using var f = new SessionTestFixture(); await f.Session.SignInAsync(SessionTestFixture.Credentials);
+        var api = new LearningMaterialsApiClient(f.Http, f.Session);
+        f.Respond = (_, _) => Task.FromResult(SessionTestFixture.Json(new LearningMaterialPageResponse([], 0, 2, 30)));
+        await api.SearchAsync("2026/2027", 2, "ficha & revisão", 12, 4, false);
+        var query = f.Requests.Last();
+        Assert.Equal("Bearer", query.Scheme);
+        Assert.Contains("search=ficha%20%26%20revis%C3%A3o", query.Path);
+        Assert.Contains("classId=12&unitId=4&published=false", query.Path);
+        Assert.Contains("page=2", query.Path);
+        f.Respond = (_, _) => Task.FromResult(SessionTestFixture.Json(new LearningMaterialResponse(9, Guid.NewGuid(), 1, 12, 4, "2026/2027", "Ficha", null, null, false, false, 1)));
+        Assert.Equal(9, (await api.GetAsync(9)).Id);
+        Assert.Equal("/api/v1/learning/materials/9", f.Requests.Last().Path);
+    }
+    [Fact]
     public async Task File_upload_reopens_stream_after_refresh_and_preserves_operation_key()
     {
         using var f = new SessionTestFixture(); await f.Session.SignInAsync(SessionTestFixture.Credentials);

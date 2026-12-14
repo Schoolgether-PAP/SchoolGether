@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader><resheader name="version"><value>2.0</value></resheader>
+  <data name="Search"><value>Pesquisar</value></data>
+  <data name="Placeholder"><value>Pesquisar por título, disciplina ou turma</value></data>
+  <data name="ClearSearch"><value>Limpar pesquisa</value></data>
+  <data name="Searching"><value>A pesquisar…</value></data>
+  <data name="Suggestions"><value>Sugestões de pesquisa</value></data>
+  <data name="KeyboardHelp"><value>Use as setas para escolher uma sugestão, Enter para abrir e Escape para fechar.</value></data>
+  <data name="Filters"><value>Filtros</value></data>
+  <data name="ActiveFilters"><value>Filtros ativos</value></data>
+  <data name="RemoveFilter"><value>Remover filtro: {0}</value></data>
+  <data name="ClearFilters"><value>Limpar filtros</value></data>
+  <data name="ClearAll"><value>Limpar tudo</value></data>
+  <data name="ViewResults"><value>Ver resultados</value></data>
+  <data name="ResultCount"><value>{0} resultados</value></data>
+  <data name="OneResult"><value>1 resultado</value></data>
+  <data name="NoResults"><value>Não encontrámos resultados</value></data>
+  <data name="NoResultsFor"><value>Não encontrámos resultados para «{0}»</value></data>
+  <data name="EmptyDetail"><value>Experimente outras palavras ou ajuste os filtros para alargar a pesquisa.</value></data>
+  <data name="AllYears"><value>Pesquisar em todos os anos</value></data>
+  <data name="Create"><value>Criar</value></data>
+</root>

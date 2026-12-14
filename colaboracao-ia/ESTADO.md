@@ -1,3 +1,66 @@
+## 13/12/2026 — Pesquisa comum e scroll nas conversas
+
+Pesquisa aplicada às listagens de tarefas, materiais, planificações, académico/seletores, calendário, suporte, plataforma e Chat, usando apenas os filtros e consultas reais de cada módulo. Tarefas procuram título/disciplina/turma, sugerem filtros com contagens reais e pesquisam todos os anos autorizados. Teclado, destaque seguro, chips e vazio com ações. Chat sem paginação manual de conversas, preservando rascunhos e recuperação. Revisões corrigiram concorrência e N+1 de roster.
+
+Verificados167 testes Web,8 HTTP focados,1 teste cliente com quatro clientes,2 JavaScript e dois cenários reais MySQL8 isolados; API/Web Release e smoke HTTP aprovados. Nova demonstração http://127.0.0.1:63476/app/?view=area, anterior63472 preservada. Visual pendente pelo bloqueio CUA. Sem commit/push/publicação ou migração. Ver docs/unified-search.md e registos/2026-12-13-unified-search-codex.md. Próximo: inspeção visual quando disponível; depois gravação automática/agendamento/rubricas do editor ilustrado.
+
+## 13/12/2026 — Ecrã de criação/edição de tarefas
+
+Referência Professor — Nova tarefa aplicada ao editor: detalhes/anexo/escala e prazo/publicação/pré-visualização. Guardar mantém o editor aberto; ficheiro e avaliação após ID confirmado. Publicação confirmável após resposta perdida; conflitos entre separadores exigem reload explícito. 43 testes Web aprovados, revisão corrigida/confirmada e Release local atualizado em http://127.0.0.1:63472/app/?view=area. Sem mudanças de backend/BD/limites. Sem inspeção visual por bloqueio CUA; sem publicação online. Ver registos/2026-12-13-task-editor-codex.md.
+
+## 13/12/2026 — Pesquisa e filtros nas tarefas
+
+Pesquisa por título e estados reais em SQL antes da paginação. Professor: Publicadas/Rascunhos; aluno: Por entregar/Em atraso/Entregues. Combina turma/disciplina/ano. 36 testes Web, 5 cliente e cenário real MySQL 8 aprovados; revisão independente corrigida e confirmada. Release local em http://127.0.0.1:63472/app/?view=area; anterior 63468 preservada. Inspeção visual pendente por bloqueio CUA, sem publicação online. Documentação: docs/coursework-filters.md. Próximo: correção de entregas com lista de alunos e navegação entre respostas.
+
+## 13/12/2026 — Design das conversas
+
+Referência de chat fornecida aplicada à interface existente: lista/avatares/seleção, balões, datas e editor inferior, com adaptação móvel e tokens de tema. Pesquisa, nova conversa e recuperação de pedidos conservadas. 34 testes de conversas/conta aprovados. Inspeção visual pendente por bloqueio CUA; sem publicação online. Detalhes: registos/2026-12-13-chat-design-codex.md.
+
+## Login e tarefas das turmas — 13/12, continuação local
+
+- Corrigido o seletor demasiado amplo do título do login; contas guardadas têm apresentação própria, sem duplicar endereço/nome, e ações bloqueadas durante autenticação. Troca de contas preservada.
+- Tarefas no detalhe da turma abrem a lista existente com filtro real por turma/ano antes da contagem/paginação SQL. Contextos de criação restritos, Voltar à turma com nova autorização, menu geral limpa filtro/remonta só após guardas. Retirado Publicações indisponível; nenhum mural simulado.
+- 49 testes Web focados, 11 HTTP Coursework e 5 ApiClient aprovados; quatro MySQL opt-in ignorados, sem repetir provider por não alterar armazenamento/esquema/expressão SQL. Revisão sem problemas introduzidos pendentes e Release preparada. Sem dependências novas, migrações, publicação, commit ou push.
+- **Nova demonstração:** http://127.0.0.1:63468/app/?view=area, API63466, duas turmas fictícias. Anterior63464/API63462 preservada. Visual/temas/móvel continua pendente pelo bloqueio CUA anterior, sem contorno por outros canais. Ver docs/classroom-coursework.md e registos/2026-12-13-login-tarefas-turma-codex.md. Próximo avanço funcional: pesquisa e filtros por estado nas tarefas; avisos de dependências anteriores ainda por rever antes de alojamento/publicação.
+
+## Atividade — 13/12, resumo funcional local
+
+- Prioridade escolhida pelo utilizador: tarefas, prazos, avaliações e eventos. Implementados resumo Web por papel/ano, projeção SQL autorizada/cliente tipado, contagens reais e seis linhas por grupo, eventos publicados dos próximos sete dias em Lisboa e clique direto para detalhe autorizado.
+- Professor: próximos prazos e entregas por avaliar; aluno: pendentes/atrasos e avaliações/comentários próprios. Escalas completas e zero preservados. Falhas parciais explícitas, dados anteriores identificados e proteção contra respostas/cliques de conta/ano anteriores, incluindo componentes reutilizados.
+- Verificados 30 testes Web focados, 8 HTTP Coursework, 4 ApiClient e um cenário real Oracle MySQL 8 temporário (executado/aprovado/limpo). Web Release preparada e revisão sem achados acionáveis. Sem tabelas/migrações, dependências novas, alterações MAUI, commit/push/publicação ou base online.
+- Demonstração local: http://127.0.0.1:63464/app/?view=area, dados fictícios/temporários. **Verificação visual pendente:** CUA recusou acesso ao URL local por política da ferramenta; não há evidência visual desta entrega. Próximo: validar computador/telemóvel/temas quando o acesso estiver disponível, depois rever avisos de dependências anteriores antes de alojamento de teste. Ver docs/activity-overview.md e registos/2026-12-13-atividade-codex.md.
+
+## Planificações, materiais e calendário — 12/12, reconstrução local
+
+- Planificações privadas/publicadas à escolha do professor, leitura autorizada pelo aluno e migração aditiva com legado privado. Materiais com biblioteca pesquisável, detalhe/formulário e anexos privados. Calendário com grelhas reais de mês/semana, agenda, propostas e aprovação institucional.
+- Pesquisa/filtros antes da paginação, proteção de rascunhos e reconciliação de pedidos incertos. Corrigidos HTTP 408, falhas de leitura de reconciliação, resultados de contas anteriores e colisão de chaves dos filtros do calendário.
+- Validação final: 115 testes Web e 11 testes focados de clientes HTTP aprovados; testes HTTP e MySQL temporário de planificações/calendário passaram. Web Release preparada; revisão final sem achados acionáveis restantes. Demonstração verificada em desktop/móvel e nos temas claro/escuro, com professor/aluno/admin fictícios.
+- Nova demonstração: http://127.0.0.1:63464/app/?view=area. Sem publicação, migração online, commit ou push. Registo e limites: registos/2026-12-12-reconstrucao-pedagogica-codex.md. Próximo: validar instalação em alojamento de teste, incluindo revisão das dependências transitivas sinalizadas no projeto auxiliar.
+
+## Listas clicáveis — 11/12, referência de design retomada
+
+- Tarefas com linhas compactas, título/contexto/prazo/estado e clique em toda a linha. Removido o botão Abrir; ações docentes num menu de três pontos independente. Materiais e planificações revelam os detalhes pela linha; as turmas mantêm um único cartão clicável.
+- Componente acessível `WorkspaceRow`, botão nativo e ações irmãs. Estado desativado e operações de ficheiro preservados; não há botões aninhados. Alteradas versões das folhas de estilo para evitar cache visual antigo.
+- 78 testes Web aprovados; Release compilada. Confirmados no navegador: espaço vazio da tarefa abre o detalhe, menu sobreposto à tarefa seguinte funciona, Editar abre só o formulário, material/planificação abrem com Enter. Registo: registos/2026-12-11-linhas-clicaveis-codex.md.
+- Pré-visualização no endereço local 63458, sem publicação ou mudanças da base online. Não foram simuladas contagens nem funcionalidades ilustrativas dos PNG.
+
+## Avaliação e contas — 11/12, continuação verificada localmente
+
+- Avaliação configurável Web/API: escala numérica ou por menções no rascunho, fixa ao publicar; resultado e feedback consultáveis pelo próprio aluno. Documentação: docs/coursework-assessment.md. Sem publicação nem alteração da base online.
+- Verificação desta continuação: 76 testes Web, 31 de ApiClient/IdentitySession selecionados, nove de domínio e um percurso HTTP completo aprovados. Acrescentado o percurso por menções (avaliação válida, opções inválidas e leitura pelo aluno). Web Release compilada. Revisão independente sem bloqueadores nos caminhos de avaliação e contas.
+- O HTTP 400 anterior de Adicionar conta não se repetiu no teste manual. Alinhados campos com oninput do login principal e bloqueada edição durante envio. Dois testes de regressão falharam antes da mudança e passaram depois. Não foi demonstrada a causa do incidente anterior.
+- Demonstração nova: http://127.0.0.1:63458/app/?view=area, API temporária em 63452, contas fictícias. Na compilação atual: entrada de professor, correção de nota para 16,5 e feedback, adição de conta de aluno e consulta da avaliação confirmadas no navegador. Prova: C:/PAP/artifacts/site-continuation-20261211/aluno-avaliacao-confirmada.png.
+- A migração MySQL foi validada anteriormente em instância temporária (artifacts/assessment-mysql.log); não foi repetida porque não houve mudanças de esquema/persistência. Limites: esta continuação não repetiu o percurso móvel nem executou a instalação no alojamento real. Próximo: validar instalação e persistência de ficheiros no alojamento de teste antes de qualquer publicação autorizada.
+- Registo detalhado: registos/2026-12-11-avaliacao-contas-codex.md. Sem commit/push.
+
+## Painéis profissionais — 10/12, demonstração local
+
+- Referência: quatro PNG fornecidos pelo utilizador, extraídos em C:/PAP/artifacts/panel-design-20261210. Nova folha professional-panels.css exclusiva dos espaços de trabalho: cabeçalho roxo, rail lilás, superfícies leves, controlos e temas coerentes nos quatro perfis. Lista de tarefas com identificação da disciplina/estado e detalhe com enunciado/escala separado da resposta/entregas/avaliação. Preservados handlers, permissões e alterações anteriores de avaliação.
+- Build Web aprovado e 77 testes Web aprovados. Revisão independente sem bloqueadores após retirar ordenação apenas da página atual. Verificações locais com contas fictícias de professor, aluno, administrador institucional e global; temas claro/escuro e largura móvel sem overflow de página nas vistas verificadas. Corrigida sobreposição no cabeçalho global móvel em tema escuro.
+- Demonstração: http://127.0.0.1:63454/app/?view=area, API temporária SQLite em 63452, dados fictícios apenas. Fonte e provas em artifacts/panel-design-20261210. Sem commit/push/publicação nem mudanças da base online. Não confundir o site publicado de 04/12 com esta versão.
+- Limites: os estados/contagens, pesquisa global de tarefas, rubricas e devolução em lote ilustrados nos PNG não foram simulados. A aplicação conserva as funcionalidades reais existentes e a paginação atual.
+- Achado de verificação: o formulário Adicionar conta devolveu HTTP 400 no ambiente de demonstração; entradas individuais dos quatro perfis funcionaram. Não foi alterado por esta tarefa visual e necessita diagnóstico separado antes de declarar esse fluxo verificado.
+
 # Estado de colaboração — 08/12/2026
 
 ## Anexos nas tarefas e entregas — 08/12, verificados localmente

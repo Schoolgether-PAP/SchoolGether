@@ -1,0 +1,7 @@
+@using SchoolGether.Contracts.Coursework
+<div class="assessment-scale-summary">
+ <strong>@CourseworkMessages.Get("AssessmentScale"):</strong>
+ @if (Scale is null) { <span>@CourseworkMessages.Get("FeedbackOnly")</span> }
+ else { <span>@Scale.Name</span> @if(Scale.Kind=="Numeric") { <span> (@AssessmentValues.Number(Scale.Minimum) – @AssessmentValues.Number(Scale.Maximum); @Scale.DecimalPlaces @CourseworkMessages.Get("DecimalPlaces"))</span> } else { <span>: @string.Join(" · ",Scale.Labels ?? [])</span> } }
+</div>
+@code{[Parameter] public CourseworkScaleResponse? Scale{get;set;}}

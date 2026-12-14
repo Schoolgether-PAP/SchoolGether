@@ -6,7 +6,8 @@ namespace SchoolGether.ApiClient.Learning;
 public sealed class LessonPlansApiClient(HttpClient http, IdentitySession session)
 {
     const string Path = "api/v1/learning/lesson-plans";
-    public Task<LessonPlanPageResponse> ListAsync(string year, int page = 1, CancellationToken ct = default) => Send<LessonPlanPageResponse>(HttpMethod.Get, $"{Path}?academicYear={Uri.EscapeDataString(year)}&page={page}", null, ct);
+    public Task<LessonPlanPageResponse> ListAsync(string year, int page = 1, CancellationToken ct = default, string? search = null, int? classId = null, int? unitId = null, bool? isPublished = null, bool allYears = false) => Send<LessonPlanPageResponse>(HttpMethod.Get, $"{Path}?academicYear={Uri.EscapeDataString(year)}&page={page}" + (string.IsNullOrWhiteSpace(search) ? "" : "&search=" + Uri.EscapeDataString(search)) + (classId.HasValue ? "&classId=" + classId.Value : "") + (unitId.HasValue ? "&unitId=" + unitId.Value : "") + (isPublished.HasValue ? "&isPublished=" + isPublished.Value.ToString().ToLowerInvariant() : "") + (allYears ? "&allYears=true" : ""), null, ct);
+    public Task<LessonPlanResponse> GetAsync(int id, CancellationToken ct = default) => Send<LessonPlanResponse>(HttpMethod.Get, $"{Path}/{id}", null, ct);
     public Task<LessonPlanResponse> CreateAsync(CreateLessonPlanRequest body, CancellationToken ct = default) => Send<LessonPlanResponse>(HttpMethod.Post, Path, body, ct);
     public Task<LessonPlanResponse> UpdateAsync(int id, UpdateLessonPlanRequest body, CancellationToken ct = default) => Send<LessonPlanResponse>(HttpMethod.Put, $"{Path}/{id}", body, ct);
     public Task<LessonPlanResponse> ArchiveAsync(int id, long version, CancellationToken ct = default) => Send<LessonPlanResponse>(HttpMethod.Post, $"{Path}/{id}/archive", new LessonPlanStateRequest(version), ct);

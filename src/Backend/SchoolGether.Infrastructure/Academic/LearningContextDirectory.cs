@@ -38,14 +38,16 @@ internal sealed class LearningContextDirectory(SchoolGetherDbContext db, ICurren
             """).ToArrayAsync(ct);
         return locked.Length==1;
     }
-    public async Task<IReadOnlyList<LearningContext>> ListAsync(string academicYear, CancellationToken ct)
+    public Task<IReadOnlyList<LearningContext>> ListAllAsync(CancellationToken ct) => ListCoreAsync(null, ct);
+    public Task<IReadOnlyList<LearningContext>> ListAsync(string academicYear, CancellationToken ct) => ListCoreAsync(academicYear, ct);
+    async Task<IReadOnlyList<LearningContext>> ListCoreAsync(string? academicYear, CancellationToken ct)
     {
         var account = current.UserId is int id ? await identities.FindForAuthenticationAsync(id, ct) : null;
         if (account is null || account.Id != current.UserId || account.InstitutionId != current.InstitutionId || account.Role.ToString() != current.Role)
             throw new AcademicException("InvalidSession");
         if (current.Role is not ("Teacher" or "Student") || account.InstitutionId is not int tenant)
             throw new AcademicException("Forbidden");
-        if (!InstitutionProfile.IsValidAcademicYear(academicYear)) throw new AcademicException("InvalidClassInput");
+        if (academicYear is not null && !InstitutionProfile.IsValidAcademicYear(academicYear)) throw new AcademicException("InvalidClassInput");
         // Only this internal, authenticated projection bypasses the administrator catalog filters.
         // Every source is bounded by tenant, active state and the requested academic year.
         var links = from link in db.ClassUnits.IgnoreQueryFilters().AsNoTracking()
@@ -56,16 +58,16 @@ internal sealed class LearningContextDirectory(SchoolGetherDbContext db, ICurren
                         && link.CourseId == course.Id && unit.CourseId == course.Id && classroom.CourseId == course.Id
                         && link.IsActive && classroom.IsActive && unit.IsActive && course.IsActive
                         && link.DeletedAt == null && classroom.DeletedAt == null && unit.DeletedAt == null && course.DeletedAt == null
-                        && unit.StudyYear == classroom.StudyYear && classroom.AcademicYear == academicYear
+                        && unit.StudyYear == classroom.StudyYear && (academicYear == null || classroom.AcademicYear == academicYear)
                     select new { Group = classroom, Unit = unit, Course = course };
         if (current.Role == "Teacher")
             links = links.Where(x => db.Assignments.IgnoreQueryFilters().Any(a => a.InstitutionId == tenant && a.TeacherId == account.Id
                 && a.IsActive && a.DeletedAt == null && a.CourseId == x.Course.Id && a.ClassId == x.Group.Id && a.UnitId == x.Unit.Id
-                && a.StudyYear == x.Group.StudyYear && a.AcademicYear == academicYear));
+                && a.StudyYear == x.Group.StudyYear && a.AcademicYear == x.Group.AcademicYear));
         else
             links = links.Where(x => db.Enrolments.IgnoreQueryFilters().Any(e => e.InstitutionId == tenant && e.StudentId == account.Id
                 && e.IsActive && e.DeletedAt == null && e.CourseId == x.Course.Id && e.ClassId == x.Group.Id
-                && e.StudyYear == x.Group.StudyYear && e.AcademicYear == academicYear));
+                && e.StudyYear == x.Group.StudyYear && e.AcademicYear == x.Group.AcademicYear));
         return await links.OrderBy(x => x.Course.Name).ThenBy(x => x.Group.Name).ThenBy(x => x.Unit.Name)
             .Select(x => new LearningContext(x.Course.Id, x.Course.Name, x.Group.Id, x.Group.Name, x.Unit.Id, x.Unit.Name, x.Group.StudyYear, x.Group.AcademicYear)).ToArrayAsync(ct);
     }

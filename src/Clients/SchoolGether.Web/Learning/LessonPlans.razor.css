@@ -1,17 +1,220 @@
-.lesson-plans { max-width: 70rem; font-family: inherit; font-size: 1rem; }
-.lesson-plans h1 { margin-bottom: 1.25rem; }
-.plans-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-block: 1rem; }
-.lesson-plans label { display: grid; gap: .35rem; font-weight: 600; }
-.lesson-plans button, .lesson-plans input, .lesson-plans select, .lesson-plans textarea { font: inherit; }
-.lesson-plans button, .lesson-plans input, .lesson-plans select { min-height: 44px; }
-.lesson-plans button { padding: .55rem .85rem; cursor: pointer; }
-.lesson-plans button:disabled { cursor: default; }
-.lesson-plans input, .lesson-plans select, .lesson-plans textarea { box-sizing: border-box; width: 100%; padding: .6rem; }
-.plan-list { list-style: none; padding: 0; margin: 1rem 0; border: 1px solid var(--border-color, #98a5b5); border-radius: .5rem; }
-.plan-list:empty { display: none; }
-.plan-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; padding: .8rem 1rem; }
-.plan-list li + li { border-top: 1px solid var(--border-color, #98a5b5); }
-.lesson-plans form { display: grid; gap: 1rem; max-width: 48rem; margin-top: 1.25rem; padding: 1.25rem; border: 1px solid var(--border-color, #98a5b5); border-radius: .5rem; }
-.lesson-plans textarea { min-height: 7rem; resize: vertical; }
-.lesson-plans form button { justify-self: start; }
-@media (max-width: 40rem) { .lesson-plans form { padding: .9rem; } .plans-toolbar label { width: 100%; } .plan-list li { align-items: stretch; } }
+.lesson-plans {
+ max-width:1180px;
+ color:var(--text);
+ min-width:0}
+.plans-heading {
+ display:flex;
+ justify-content:space-between;
+ align-items:flex-start;
+ gap:1.5rem;
+ margin-bottom:1.75rem}
+.plans-heading h1 {
+ margin:.25rem 0 .6rem}
+.plans-heading p {
+ color:var(--text-secondary);
+ margin:0;
+ max-width:65ch}
+.plans-filters {
+ display:flex;
+ flex-wrap:wrap;
+ gap:1rem;
+ align-items:end;
+ padding:1.25rem;
+ background:var(--surface);
+ border:1px solid var(--border);
+ border-radius:10px;
+ margin-bottom:1.5rem}
+.plans-filters label {
+ display:grid;
+ gap:.45rem;
+ flex:1 1 140px;
+ font-size:.875rem;
+ font-weight:600}
+.plans-filters label:first-child {
+ flex-basis:240px}
+.plans-filters input,.plans-filters select {
+ width:100%;
+ min-height:44px;
+ padding:.6rem}
+.plan-list {
+ list-style:none;
+ padding:0;
+ margin:0;
+ display:grid;
+ gap:.65rem}
+.plan-list>li {
+ padding:0;
+ min-width:0}
+.plan-summary {
+ display:grid;
+ gap:.4rem;
+ flex:1;
+ min-width:0}
+.plan-summary strong {
+ font-size:1rem;
+ overflow-wrap:anywhere}
+.plan-summary>span,.plans-count {
+ font-size:.875rem;
+ color:var(--text-secondary)}
+.plan-subject {
+ width:100px;
+ flex-shrink:0;
+ font-size:.75rem;
+ font-weight:700;
+ color:var(--brand-ink);
+ overflow-wrap:anywhere}
+.plan-status {
+ font-size:.75rem;
+ font-weight:600;
+ background:var(--active);
+ color:var(--brand-ink);
+ border-radius:5px;
+ padding:.35rem .65rem;
+ white-space:nowrap}
+.plan-menu {
+ position:relative}
+.plan-menu summary {
+ cursor:pointer;
+ min-width:44px;
+ min-height:44px;
+ display:grid;
+ place-items:center;
+ list-style:none;
+ font-size:1.5rem}
+.plan-menu summary:focus-visible {
+ outline:3px solid #9475b5}
+.plan-menu>div {
+ position:absolute;
+ right:0;
+ top:100%;
+ z-index:5;
+ display:grid;
+ min-width:160px;
+ padding:.4rem;
+ background:var(--surface);
+ border:1px solid var(--border);
+ border-radius:8px;
+ box-shadow:0 10px 24px #0002}
+.plan-menu button {
+ text-align:left;
+ background:transparent;
+ color:var(--text);
+ border:0}
+.plans-pagination,.plan-actions {
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ gap:.75rem;
+ margin:1.5rem 0}
+.plans-pagination {
+ justify-content:flex-end}
+.plan-detail,.plan-editor,.plan-conflict {
+ background:var(--surface);
+ border:1px solid var(--border);
+ border-radius:10px;
+ padding:clamp(1rem,3vw,2rem)}
+.plan-meta {
+ display:flex;
+ gap:1rem;
+ align-items:center;
+ flex-wrap:wrap;
+ color:var(--text-secondary);
+ font-size:.875rem;
+ padding-bottom:1.5rem;
+ border-bottom:1px solid var(--border)}
+.plan-detail h2,.plan-conflict h2 {
+ font-size:1rem;
+ margin:1.75rem 0 .65rem}
+.plan-detail p,.plan-conflict p {
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ line-height:1.8;
+ max-width:85ch}
+.plan-editor {
+ max-width:920px}
+.plan-editor fieldset {
+ border:0;
+ margin:0;
+ padding:0;
+ min-width:0}
+.plan-editor legend {
+ font-weight:700;
+ margin-bottom:1.5rem}
+.plan-editor label {
+ display:grid;
+ gap:.5rem;
+ font-size:.875rem;
+ font-weight:600;
+ margin-bottom:1.25rem}
+.plan-editor input,.plan-editor select,.plan-editor textarea {
+ width:100%;
+ padding:.75rem;
+ min-height:44px}
+.plan-form-grid {
+ display:grid;
+ grid-template-columns:2fr 1fr;
+ gap:1rem}
+.plan-editor .plan-publication {
+ display:flex;
+ align-items:flex-start;
+ padding:1rem;
+ background:var(--surface-soft);
+ border-radius:8px}
+.plan-publication input {
+ width:22px;
+ min-height:22px;
+ margin:0}
+.plan-publication small {
+ display:block;
+ color:var(--text-secondary);
+ font-weight:400;
+ line-height:1.65;
+ margin-top:.4rem}
+.plans-empty {
+ padding:3rem 1.5rem;
+ text-align:center;
+ background:var(--surface);
+ border:1px dashed var(--border);
+ border-radius:10px}
+.plans-empty h2 {
+ font-size:1.2rem}
+.plans-empty p {
+ color:var(--text-secondary)}
+.plans-feedback {
+ padding:1rem;
+ border-left:3px solid var(--brand-ink);
+ background:var(--active)}
+.plan-conflict {
+ margin-top:1rem}
+.lesson-plans button {
+ padding:.65rem 1rem}
+.lesson-plans button.task-primary {
+ background:#503465;
+ color:#fff}
+.lesson-plans textarea {
+ resize:vertical}
+@media(max-width:600px) {
+ .plans-heading {
+ display:grid;
+ gap:1rem}
+.plans-heading>button {
+ justify-self:start}
+.plan-form-grid {
+ grid-template-columns:1fr;
+ gap:0}
+.plan-subject {
+ width:60px}
+.plan-status {
+ white-space:normal}
+.plan-list>li {
+ padding:0}
+.plans-filters {
+ padding:1rem;
+ gap:.75rem}
+.plans-filters label {
+ flex-basis:100%}
+.plan-summary>span {
+ font-size:.8rem}
+.plans-pagination {
+ justify-content:space-between}
+}

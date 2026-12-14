@@ -16,18 +16,12 @@
         <h1 tabindex="-1" @ref="heading">@T("Classes")</h1><p>@T("ClassIntroduction")</p>
     </div>@if (course?.IsActive == true) { <button class="unit-primary" disabled="@Busy" @onclick="NewClass">@T("ClassNew")</button> }</header>
     @if (course?.IsActive == false) { <p class="unit-readonly" role="status">@T("ClassParentArchived")</p> }
-    <div class="unit-filters">
-        <div class="unit-tabs" role="group" aria-label="@T("CourseStatus")"><button aria-pressed="@(!archived ? "true" : "false")" disabled="@Busy" @onclick="() => ChangeStatusAsync(false)">@T("ClassActive")</button><button aria-pressed="@(archived ? "true" : "false")" disabled="@Busy" @onclick="() => ChangeStatusAsync(true)">@T("ClassArchived")</button></div>
-        <form class="unit-search" @onsubmit="SearchAsync" @onsubmit:preventDefault>
-            <div class="class-year-filters"><div><label for="class-year-filter">@T("StudyYear")</label><select id="class-year-filter" @bind="studyYear" disabled="@Busy"><option value="">@T("StudyYearAll")</option>@for (var year = 1; year <= 20; year++) { <option value="@year">@UiMessages.Format("StudyYearValue", year)</option> }</select></div><div><label for="class-academic-filter">@T("AcademicYear")</label><input id="class-academic-filter" maxlength="9" placeholder="2026/2027" @bind="academicYear" disabled="@Busy" /></div></div>
-            <label for="class-search">@T("CourseSearch")</label><div><input id="class-search" maxlength="150" @bind="search" disabled="@Busy" /><button type="submit" disabled="@Busy">@T("CourseSearchAction")</button></div>
-        </form>
-    </div>
+    <WorkspaceSearch @bind-Value="search" Label="@T("CourseSearch")" Placeholder="@T("CourseSearch")" SearchRequested="_ => SearchAsync()" ClearSearch="ClearSearchAsync" Busy="@(Busy)" Suggestions="SearchSuggestions" SuggestionSelected="SelectSuggestion" TotalResults="@classes?.Total" Chips="FilterChips" RemoveFilter="RemoveFilter" ClearFilters="ClearFiltersAsync"><Filters><WorkspaceFilter Label="@T("CourseStatus")" Value="@archived.ToString().ToLowerInvariant()" Options="StatusOptions" ValueChanged='v => ChangeStatusAsync(v == "true")' Disabled="@Busy" /><WorkspaceFilter Label="@T("StudyYear")" Value="@(studyYear?.ToString() ?? "")" Options="StudyYearOptions" ValueChanged="ChangeStudyYear" Disabled="@Busy" /><details><summary>@T("AcademicYear")</summary><label>@T("AcademicYear")<input maxlength="9" @bind="academicYear" disabled="@Busy" /></label><button type="button" @onclick="SearchAsync" disabled="@Busy">@T("CourseSearchAction")</button></details></Filters></WorkspaceSearch>
     @if (Error is not null) { <div><p role="alert">@Error</p><button disabled="@Busy" @onclick="RetryAsync">@T("Retry")</button></div> }
     @if (Busy) { <p role="status">@T("Loading")</p> }
     else if (classes is not null) {
-        @if (classes.Items.Count == 0) { <div class="unit-empty"><h2>@T("ClassEmpty")</h2><p>@T("ClassEmptyHelp")</p></div> }
-        else { <div class="unit-list">@foreach (var item in classes.Items) { <article @key="item.Id"><div><span class="unit-code">@item.Code</span><h2><button class="unit-link" @onclick="() => OpenAsync(item.Id)">@item.Name</button></h2><p>@UiMessages.Format("ClassContext", item.StudyYear, item.AcademicYear, item.UnitCount)</p></div><button disabled="@Busy" @onclick="() => OpenAssignments(item.Id)">@T("Assignments")</button><button disabled="@Busy" aria-label="@UiMessages.Format("EnrolmentClassNamed", item.Name)" @onclick="() => OpenEnrolments(item.Id)">@T("Enrolments")</button><button disabled="@Busy" aria-label="@UiMessages.Format("ClassOpenNamed", item.Name)" @onclick="() => OpenAsync(item.Id)">@T("ClassDetails")</button></article> }</div> }
+        @if (classes.Items.Count == 0) { <WorkspaceSearchEmpty Query="@appliedSearch" Detail="@T("ClassEmptyHelp")" ClearFilters="ClearSearchAndFiltersAsync" /> }
+        else { <div class="unit-list">@foreach (var item in classes.Items) { <article @key="item.Id"><div><span class="unit-code">@item.Code</span><h2><button class="unit-link" @onclick="() => OpenAsync(item.Id)"><SearchHighlight Text="@item.Name" Query="@appliedSearch" /></button></h2><p>@UiMessages.Format("ClassContext", item.StudyYear, item.AcademicYear, item.UnitCount)</p></div><button disabled="@Busy" @onclick="() => OpenAssignments(item.Id)">@T("Assignments")</button><button disabled="@Busy" aria-label="@UiMessages.Format("EnrolmentClassNamed", item.Name)" @onclick="() => OpenEnrolments(item.Id)">@T("Enrolments")</button><button disabled="@Busy" aria-label="@UiMessages.Format("ClassOpenNamed", item.Name)" @onclick="() => OpenAsync(item.Id)">@T("ClassDetails")</button></article> }</div> }
         <div class="unit-pagination"><span>@UiMessages.Format("ClassPage", classes.Page, Math.Max(1, (int)Math.Ceiling(classes.Total / 20d)), classes.Total)</span><button disabled="@(Busy || page <= 1)" @onclick="() => LoadAsync(page - 1)">@T("InstitutionPrevious")</button><button disabled="@(Busy || page * 20 >= classes.Total)" @onclick="() => LoadAsync(page + 1)">@T("InstitutionNext")</button></div>
     }
     @if (editorOpen && course is not null) { <AcademicClassEditor @key="(CourseId, selected?.Id)" Course="course" Value="selected" Saved="SavedAsync" Cancel="CloseEditor" /> }
@@ -35,6 +29,19 @@
 }
 
 @code {
+    private bool searchQueued;
+    private async Task ClearSearchAndFiltersAsync() { search = ""; await ClearFiltersAsync(); }
+
+    private IReadOnlyList<WorkspaceSearchSuggestion> SearchSuggestions => Busy ? [] : classes?.Items.Select(x => new WorkspaceSearchSuggestion(x.Id.ToString(), x.Name)).ToArray() ?? [];
+    private Task ClearSearchAsync() { search = ""; return SearchAsync(); }
+    private Task SelectSuggestion(WorkspaceSearchSuggestion suggestion) => int.TryParse(suggestion.Key, out var id) ? OpenAsync(id) : Task.CompletedTask;
+    private IReadOnlyList<WorkspaceFilterOption> StatusOptions => [new("false", T("ClassActive")), new("true", T("ClassArchived"))];
+    private IReadOnlyList<WorkspaceSearchChip> FilterChips => [..(archived ? new[] { new WorkspaceSearchChip("status", T("ClassArchived")) } : []), ..(studyYear is int value ? new[] { new WorkspaceSearchChip("studyYear", UiMessages.Format("StudyYearValue", value)) } : []), ..(academicYear.Length > 0 ? new[] { new WorkspaceSearchChip("academicYear", academicYear) } : [])];
+    private Task ClearFiltersAsync() { archived = false; studyYear = null; academicYear = ""; return SearchAsync(); }
+    private Task RemoveFilter(string key) { if (key == "status") archived = false; if (key == "studyYear") studyYear = null; if (key == "academicYear") academicYear = ""; return SearchAsync(); }
+    private IReadOnlyList<WorkspaceFilterOption> StudyYearOptions => [new("", T("StudyYearAll")), ..Enumerable.Range(1,20).Select(x => new WorkspaceFilterOption(x.ToString(), UiMessages.Format("StudyYearValue", x)))];
+    private Task ChangeStudyYear(string value) { studyYear = int.TryParse(value, out var parsed) ? parsed : null; return SearchAsync(); }
+
     [Parameter] public int CourseId { get; set; }
     [Parameter] public EventCallback Back { get; set; }
     protected override string EntityPrefix => "Class";
@@ -65,10 +72,11 @@
         }
         catch (Exception e) { if (Active) course = null; RequestFailed(e); }
         finally { Busy = false; }
+        if (searchQueued && Active) { searchQueued = false; await SearchAsync(); }
     }
     private Task BackAsync() => Active ? Back.InvokeAsync() : Task.CompletedTask;
     private Task RetryAsync() => LoadAsync(retryPage);
-    private Task SearchAsync() { if (Busy || !Active) return Task.CompletedTask; appliedSearch = search.Trim(); appliedStudyYear = studyYear; appliedAcademicYear = academicYear.Trim(); return LoadAsync(1); }
+    private Task SearchAsync() { if (!Active) return Task.CompletedTask; if (Busy) { searchQueued = true; return Task.CompletedTask; } appliedSearch = search.Trim(); appliedStudyYear = studyYear; appliedAcademicYear = academicYear.Trim(); return LoadAsync(1); }
     private Task ChangeStatusAsync(bool value) { if (Busy || !Active) return Task.CompletedTask; archived = value; classes = null; return LoadAsync(1); }
     private void NewClass() { if (!Active || Busy || course?.IsActive != true) return; selected = null; editorOpen = true; }
     private async Task OpenAsync(int id) {
@@ -80,6 +88,7 @@
         }
         catch (Exception e) { RequestFailed(e); }
         finally { Busy = false; }
+        if (searchQueued && Active) { searchQueued = false; await SearchAsync(); }
     }
     private void CloseEditor() { if (!Active || Busy) return; editorOpen = false; selected = null; }
     private async Task SavedAsync() { if (!Active) return; editorOpen = false; selected = null; await LoadAsync(1); }

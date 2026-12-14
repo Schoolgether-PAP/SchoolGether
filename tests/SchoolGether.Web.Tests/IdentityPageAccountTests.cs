@@ -17,6 +17,20 @@ namespace SchoolGether.Web.Tests;
 public sealed class IdentityPageAccountTests
 {
     [Fact]
+    public void Reauthentication_selection_during_login_cannot_replace_the_credentials_being_sent()
+    {
+        using var http = new HttpClient();
+        var session = new IdentitySession(new IdentityApiClient(http), new MemoryRefreshTokenStore(), TimeProvider.System);
+        using var page = new IdentityPage();
+        var type = typeof(IdentityPage);
+        type.GetProperty("Session", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(page, session);
+        void Set(string name, object value) => type.GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(page, value);
+        object? Get(string name) => type.GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(page);
+        Set("busy", true); Set("email", "sending@example.test"); Set("password", "test-password");
+        type.GetMethod("Reenter", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(page, ["other@example.test"]);
+        Assert.Equal("sending@example.test", Get("email")); Assert.Equal("test-password", Get("password"));
+    }
+    [Fact]
     public async Task Menu_account_removal_refreshes_login_list_after_archive_finishes()
     {
         using var http = new HttpClient(new Handler()) { BaseAddress = new Uri("https://example.test/") };

@@ -8,6 +8,46 @@ public sealed class CalendarTests
 {
     const string Route = "/api/v1/calendar/events";
     [Fact]
+    public async Task Range_pages_include_overlapping_multiday_events_and_exclude_exact_boundaries()
+    {
+        await using var f = new IdentityFactory(); await f.SeedAsync(); using var c = f.CreateClient();
+        await AcademicCourseTests.Login(c, "admin-a@example.test");
+        var from = DateTimeOffset.Parse("2027-06-02T00:00:00Z"); var to = from.AddDays(1);
+        var multi = await AcademicCourseTests.Read(await c.PostAsJsonAsync(Route, new { Title = "Visita de dois dias", Start = from.AddHours(-12), End = to }), HttpStatusCode.Created);
+        for (var index = 0; index < 30; index++)
+            await AcademicCourseTests.Read(await c.PostAsJsonAsync(Route, new { Title = $"Evento {index}", Start = from.AddHours(10), End = from.AddHours(11) }), HttpStatusCode.Created);
+        await AcademicCourseTests.Read(await c.PostAsJsonAsync(Route, new { Title = "Já terminou", Start = from.AddHours(-1), End = from }), HttpStatusCode.Created);
+        await AcademicCourseTests.Read(await c.PostAsJsonAsync(Route, new { Title = "Só amanhã", Start = to, End = to.AddHours(1) }), HttpStatusCode.Created);
+        await AcademicCourseTests.Login(c, "student-a@example.test");
+        var query = $"{Route}?from={Uri.EscapeDataString(from.ToString("O"))}&to={Uri.EscapeDataString(to.ToString("O"))}&pageSize=30";
+        var first = await AcademicCourseTests.Read(await c.GetAsync(query + "&page=1"));
+        var second = await AcademicCourseTests.Read(await c.GetAsync(query + "&page=2"));
+        Assert.Equal(31, first.GetProperty("total").GetInt32());
+        Assert.Equal(30, first.GetProperty("items").GetArrayLength()); Assert.Equal(1, second.GetProperty("items").GetArrayLength());
+        Assert.Equal(multi.GetProperty("id").GetInt32(), first.GetProperty("items")[0].GetProperty("id").GetInt32());
+        Assert.Equal(0, (await AcademicCourseTests.Read(await c.GetAsync($"{Route}?from={Uri.EscapeDataString(to.ToString("O"))}&to={Uri.EscapeDataString(to.AddHours(1).ToString("O"))}"))).GetProperty("items").EnumerateArray().Count(item => item.GetProperty("id").GetInt32() == multi.GetProperty("id").GetInt32()));
+    }
+    [Fact]
+    public async Task Detail_read_respects_tenant_role_and_publication()
+    {
+        await using var f = new IdentityFactory(); await f.SeedAsync(); using var c = f.CreateClient();
+        await AcademicCourseTests.Login(c, "teacher-a@example.test");
+        var start = DateTimeOffset.Parse("2027-06-01T09:00:00Z");
+        var created = await AcademicCourseTests.Read(await c.PostAsJsonAsync(Route, new { Title = "Proposta", Start = start, End = start.AddDays(2) }), HttpStatusCode.Created);
+        var id = created.GetProperty("id").GetInt32();
+        Assert.Equal("Proposta", (await AcademicCourseTests.Read(await c.GetAsync($"{Route}/{id}"))).GetProperty("title").GetString());
+        await AcademicCourseTests.Login(c, "student-a@example.test");
+        Assert.Equal(HttpStatusCode.NotFound, (await c.GetAsync($"{Route}/{id}")).StatusCode);
+        await AcademicCourseTests.Login(c, "admin-b@example.test");
+        Assert.Equal(HttpStatusCode.NotFound, (await c.GetAsync($"{Route}/{id}")).StatusCode);
+        await AcademicCourseTests.Login(c, "admin-a@example.test");
+        await AcademicCourseTests.Read(await c.PostAsJsonAsync($"{Route}/{id}/approve", new { RowVersion = 1 }));
+        await AcademicCourseTests.Login(c, "student-a@example.test");
+        Assert.Equal("Published", (await AcademicCourseTests.Read(await c.GetAsync($"{Route}/{id}"))).GetProperty("status").GetString());
+        await AcademicCourseTests.Login(c, "platform@example.test");
+        Assert.Equal(HttpStatusCode.Forbidden, (await c.GetAsync($"{Route}/{id}")).StatusCode);
+    }
+    [Fact]
     public async Task Retrying_the_same_create_does_not_duplicate_or_overwrite_an_event()
     {
         await using var f = new IdentityFactory();

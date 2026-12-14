@@ -7,7 +7,7 @@
         <header class="platform-topbar">
             <a class="workspace-brand" href="../"><img src="images/schoolgether-badge.png" alt="SchoolGether" /><strong>@T("Brand")</strong></a>
             <button type="button" class="mobile-menu" @onclick="() => menu = true">@T("Menu")</button>
-            <div class="area-search"><label class="sr-only" for="area-search">@T("SearchAreas")</label><WorkspaceIcon Name="Search" /><input id="area-search" type="search" placeholder="@T("SearchAreas")" @bind="search" @bind:event="oninput" /></div>
+            <div class="area-search unified-area-search"><WorkspaceSearch @bind-Value="search" Label="@T("SearchAreas")" Placeholder="@T("SearchAreas")" ClearSearch='() => search = ""' Suggestions="AreaSuggestions" SuggestionSelected="item => NavigateAsync(item.Key)" /></div>
             <WorkspaceAccountMenu Name="@(Session.Account?.Name ?? "")" Role="@T(context?.IsMaster == true ? "Master" : "RolePlatformAdmin")" Busy="@Busy" ProfileRequested='() => NavigateAsync("PlatformProfile")' SignOut="SignOut" />
         </header>
     <aside class="platform-sidebar">
@@ -63,6 +63,8 @@
     </PlatformDialog>
 }
 @code {
+    private IReadOnlyList<WorkspaceSearchSuggestion> AreaSuggestions => FilteredAreas.Select(x=>new WorkspaceSearchSuggestion(x,T(x))).ToArray();
+
     [Parameter] public EventCallback SignOut { get; set; }
     private PlatformContextResponse? context;
     private string area = "Overview", search = "";

@@ -8,6 +8,37 @@ namespace SchoolGether.Infrastructure.Academic;
 
 internal sealed class CourseworkContextDirectory(SchoolGetherDbContext db, ICurrentAccount current, IIdentityStore identities, ILearningContextDirectory contexts, TimeProvider clock) : ICourseworkContextDirectory
 {
+    public async Task<IReadOnlyDictionary<int, IReadOnlyCollection<int>>> StudentIdsByClassAsync(IReadOnlyList<LearningContext> authorizedContexts, CancellationToken ct)
+    {
+        if (current.Role != "Teacher" || current.InstitutionId is not int tenant || current.UserId is not int teacher || authorizedContexts.Count == 0)
+            return new Dictionary<int, IReadOnlyCollection<int>>();
+        // Contexts have already been authorized by Academic for this request. A single
+        // projection checks current assignments and active student membership for all of them.
+        var eligible = (from e in db.Enrolments.IgnoreQueryFilters().AsNoTracking()
+                        join a in db.Assignments.IgnoreQueryFilters().AsNoTracking() on e.ClassId equals a.ClassId
+                        join m in db.Members.IgnoreQueryFilters().AsNoTracking() on e.StudentId equals m.UserId
+                        join u in db.Users.AsNoTracking() on m.UserId equals u.Id
+                        where e.InstitutionId == tenant && a.InstitutionId == tenant && m.InstitutionId == tenant
+                            && a.TeacherId == teacher && a.CourseId == e.CourseId && a.AcademicYear == e.AcademicYear && a.StudyYear == e.StudyYear
+                            && a.IsActive && a.DeletedAt == null && e.IsActive && e.DeletedAt == null
+                            && m.Role == AccountRole.Student && m.DeletedAt == null
+                            && u.IsActive && u.DeletedAt == null && !u.IsPlatformAdmin
+                        select new RosterRow { CourseId = e.CourseId, ClassId = e.ClassId, UnitId = a.UnitId,
+                            AcademicYear = e.AcademicYear, StudentId = u.Id, LockoutEnabled = u.LockoutEnabled, LockoutEnd = u.LockoutEnd })
+                        .Where(AuthorizedContextQuery.Match<RosterRow>(authorizedContexts));
+        var rows = await eligible.Select(x => new { x.ClassId, x.StudentId, x.LockoutEnabled, x.LockoutEnd }).Distinct().ToArrayAsync(ct);
+        // SQLite cannot compare DateTimeOffset in SQL; keep only this minimal metadata
+        // projection in memory, using the same account eligibility rule on both providers.
+        var now = clock.GetUtcNow();
+        return rows.Where(x => !x.LockoutEnabled || x.LockoutEnd is null || x.LockoutEnd <= now)
+            .GroupBy(x => x.ClassId).ToDictionary(g => g.Key, g => (IReadOnlyCollection<int>)g.Select(x => x.StudentId).Distinct().ToArray());
+    }
+    sealed class RosterRow
+    {
+        public int CourseId { get; set; } public int ClassId { get; set; } public int UnitId { get; set; }
+        public string AcademicYear { get; set; } = ""; public int StudentId { get; set; }
+        public bool LockoutEnabled { get; set; } public DateTimeOffset? LockoutEnd { get; set; }
+    }
     public async Task<IReadOnlyDictionary<int, string>> StudentNamesAsync(int course, int classId, int unit, string year, CancellationToken ct)
     {
         if (current.Role != "Teacher" || current.InstitutionId is not int tenant) return new Dictionary<int, string>();

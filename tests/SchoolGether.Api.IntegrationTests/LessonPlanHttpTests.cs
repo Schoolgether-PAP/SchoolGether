@@ -13,7 +13,20 @@ public sealed class LessonPlanHttpTests
 
     internal static async Task VerifyAsync(string? connection)
     {
-        await using var factory = new IdentityFactory(mySqlConnectionString: connection); await factory.SeedAsync(); using var client = factory.CreateClient();
+        await using var factory = new IdentityFactory(mySqlConnectionString: connection, migrationTarget: connection is null ? null : "20261208214156_CourseworkAssessment"); await factory.SeedAsync();
+        if (connection is not null)
+        {
+            using var migrationScope = factory.Services.CreateScope();
+            var db = migrationScope.ServiceProvider.GetRequiredService<SchoolGetherDbContext>();
+            var legacyKey = Guid.NewGuid(); var legacyTeacher = await db.Users.Where(x => x.Email == "teacher-a@example.test").Select(x => x.Id).SingleAsync();
+            await db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO learning_lesson_plan (client_id,institution_id,teacher_id,course_id,class_id,unit_id,academic_year,title,date,objectives,content,resources,create_hash,is_archived,row_version,created_at) VALUES ({legacyKey},{factory.InstitutionA},{legacyTeacher},{90},{91},{92},{"2025/2026"},{"Legada privada"},{new DateTime(2026,1,20)},{"Objetivos legados"},{"Conteúdo legado"},{"Recursos legados"},{new string('a',64)},{false},{7},{new DateTime(2026,1,1)})");
+            await db.Database.MigrateAsync();
+            var legacy = await db.LessonPlans.IgnoreQueryFilters().SingleAsync(x => x.ClientId == legacyKey);
+            Assert.False(legacy.IsPublished); Assert.False(legacy.IsArchived); Assert.Equal(7, legacy.RowVersion);
+            Assert.Equal("Legada privada", legacy.Title); Assert.Equal("Objetivos legados", legacy.Objectives); Assert.Equal("Conteúdo legado", legacy.Content); Assert.Equal("Recursos legados", legacy.Resources); Assert.Equal(new DateOnly(2026,1,20), legacy.Date);
+            Assert.Equal("2025/2026", legacy.AcademicYear); Assert.Equal(90, legacy.CourseId); Assert.Equal(91, legacy.ClassId); Assert.Equal(92, legacy.UnitId); Assert.Equal(legacyTeacher, legacy.TeacherId); Assert.Equal(factory.InstitutionA, legacy.InstitutionId);
+        }
+        using var client = factory.CreateClient();
         var ids = await AcademicEnrolmentTests.Setup(factory, client);
         int teacher, unit;
         using (var scope = factory.Services.CreateScope())
@@ -30,6 +43,10 @@ public sealed class LessonPlanHttpTests
         var body = new { ClientId = Guid.NewGuid(), CourseId = ids.Course, ClassId = ids.Class, UnitId = unit, AcademicYear = "2026/2027", Title = "Aula", Date = "2026-11-25", Objectives = "Objetivos", Content = "ConteÃºdo", Resources = "Recursos" };
         var created = await AcademicCourseTests.Read(await client.PostAsJsonAsync("/api/v1/learning/lesson-plans", body), HttpStatusCode.Created);
         var id = created.GetProperty("id").GetInt32();
+        // A pre-publication client retries its original private creation after an upgrade.
+        var legacyHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(System.Text.Json.JsonSerializer.Serialize(body))));
+        using (var legacyScope = factory.Services.CreateScope())
+            await legacyScope.ServiceProvider.GetRequiredService<SchoolGetherDbContext>().Database.ExecuteSqlInterpolatedAsync($"UPDATE learning_lesson_plan SET create_hash={legacyHash} WHERE id={id}");
         Assert.Equal(id, (await AcademicCourseTests.Read(await client.PostAsJsonAsync("/api/v1/learning/lesson-plans", body), HttpStatusCode.Created)).GetProperty("id").GetInt32());
         var update = new { RowVersion = 1, Title = "Aula revista", Date = "2026-11-26", Objectives = "O", Content = "C", Resources = "R" };
         await AcademicCourseTests.Read(await client.PutAsJsonAsync($"/api/v1/learning/lesson-plans/{id}", update));
@@ -54,12 +71,13 @@ public sealed class LessonPlanHttpTests
         await AcademicCourseTests.Read(await client.PostAsJsonAsync($"/api/v1/learning/lesson-plans/{secondId}/archive", new { RowVersion = 1 }));
         Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsJsonAsync($"/api/v1/learning/lesson-plans/{secondId}/archive", new { RowVersion = 1 })).StatusCode);
         await AcademicCourseTests.Login(client, "teacher-second@example.test");
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/v1/learning/lesson-plans/{id}")).StatusCode);
         Assert.Empty((await AcademicCourseTests.Read(await client.GetAsync("/api/v1/learning/lesson-plans?academicYear=2026%2F2027"))).GetProperty("items").EnumerateArray());
         Assert.Equal(HttpStatusCode.NotFound, (await client.PostAsJsonAsync($"/api/v1/learning/lesson-plans/{id}/archive", new { RowVersion = 2 })).StatusCode);
         await AcademicCourseTests.Login(client, "admin-b@example.test");
         Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/v1/learning/lesson-plans?academicYear=2026%2F2027")).StatusCode);
         await AcademicCourseTests.Login(client, "student-a@example.test");
-        Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/v1/learning/lesson-plans?academicYear=2026%2F2027")).StatusCode);
+        Assert.Empty((await AcademicCourseTests.Read(await client.GetAsync("/api/v1/learning/lesson-plans?academicYear=2026%2F2027"))).GetProperty("items").EnumerateArray());
         await AcademicCourseTests.Login(client, "admin-a@example.test");
         await AcademicCourseTests.Read(await client.PostAsJsonAsync($"{assignments}/{assignment.GetProperty("id").GetInt32()}/cancel", new { RowVersion = 1 }));
         await AcademicCourseTests.Login(client, "teacher-a@example.test");

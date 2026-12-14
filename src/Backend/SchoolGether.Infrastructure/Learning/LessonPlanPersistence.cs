@@ -24,7 +24,7 @@ internal sealed class LessonPlanWriteScope(SchoolGetherDbContext db, LessonPlanS
 {
     readonly Guid transaction = db.Database.CurrentTransaction?.TransactionId ?? throw new InvalidOperationException("LessonPlanTransactionRequired"); LessonPlan? bound;
     internal void Bind(LessonPlanScope s, LessonPlan p)
-    { if (!ReferenceEquals(s, scope) || db.Database.CurrentTransaction?.TransactionId != transaction || p.InstitutionId != scope.InstitutionId || p.TeacherId != scope.ActorId || scope.PlanId.HasValue && p.Id != scope.PlanId || bound is not null && !ReferenceEquals(bound, p)) throw new InvalidOperationException("LessonPlanWriteDenied"); bound = p; }
+    { if (s.IsStudent || !ReferenceEquals(s, scope) || db.Database.CurrentTransaction?.TransactionId != transaction || p.InstitutionId != scope.InstitutionId || p.TeacherId != scope.ActorId || scope.PlanId.HasValue && p.Id != scope.PlanId || bound is not null && !ReferenceEquals(bound, p)) throw new InvalidOperationException("LessonPlanWriteDenied"); bound = p; }
     internal bool Allows(EntityEntry entry)
     {
         if (bound is null || db.Database.CurrentTransaction?.TransactionId != transaction) return false;
@@ -33,21 +33,37 @@ internal sealed class LessonPlanWriteScope(SchoolGetherDbContext db, LessonPlanS
         if (entry.State == EntityState.Added) return scope.Operation == "create" && bound.Id == 0 && bound.RowVersion == 1 && !bound.IsArchived;
         if (entry.State != EntityState.Modified || (int)entry.Property("InstitutionId").OriginalValue! != scope.InstitutionId || (int)entry.Property("TeacherId").OriginalValue! != scope.ActorId || (long)entry.Property("RowVersion").OriginalValue! + 1 != bound.RowVersion || (bool)entry.Property("IsArchived").OriginalValue!) return false;
         if (scope.Operation == "update" && bound.IsArchived || scope.Operation == "archive" && !bound.IsArchived || scope.Operation is not ("update" or "archive")) return false;
-        var allowed = scope.Operation == "update" ? new[] { "Title", "Date", "Objectives", "Content", "Resources", "RowVersion", "UpdatedAt" } : new[] { "IsArchived", "RowVersion", "UpdatedAt" };
+        var allowed = scope.Operation == "update" ? new[] { "Title", "Date", "Objectives", "Content", "Resources", "IsPublished", "RowVersion", "UpdatedAt" } : new[] { "IsArchived", "RowVersion", "UpdatedAt" };
         return entry.Properties.Where(x => x.IsModified).All(x => allowed.Contains(x.Metadata.Name));
     }
 }
 internal sealed class LessonPlanStore(SchoolGetherDbContext db) : ILessonPlanStore
 {
-    IQueryable<LessonPlan> Query(LessonPlanScope s) => db.LessonPlans.Where(x => x.InstitutionId == s.InstitutionId && x.TeacherId == s.ActorId);
-    public async Task<IReadOnlyList<LessonPlan>> ListAsync(LessonPlanScope s, string year, CancellationToken ct) => await Query(s).AsNoTracking().Where(x => x.AcademicYear == year && !x.IsArchived).OrderBy(x => x.Date).ThenBy(x => x.Id).ToArrayAsync(ct);
+    IQueryable<LessonPlan> Query(LessonPlanScope s) => db.LessonPlans.Where(x => x.InstitutionId == s.InstitutionId && (s.IsStudent ? x.IsPublished && !x.IsArchived : x.TeacherId == s.ActorId));
+    public async Task<(IReadOnlyList<LessonPlan> Items, int Total)> ListAsync(LessonPlanScope s, IReadOnlyList<SchoolGether.Application.Academic.LearningContext> contexts, int page, int pageSize, CancellationToken ct, LessonPlanFilter filter)
+    {
+        var query = Query(s).AsNoTracking().Where(x => !x.IsArchived)
+            .Where(SchoolGether.Infrastructure.Academic.AuthorizedContextQuery.Match<LessonPlan>(contexts));
+        if (filter.ClassId is int group) query = query.Where(x => x.ClassId == group);
+        if (filter.UnitId is int unit) query = query.Where(x => x.UnitId == unit);
+        if (filter.IsPublished is bool published) query = query.Where(x => x.IsPublished == published);
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var term = filter.Search.Trim().ToLowerInvariant();
+            query = query.Where(SchoolGether.Infrastructure.Academic.AuthorizedContextQuery.Search<LessonPlan>(contexts, filter.Search.Trim(),
+                x => x.Title.ToLower().Contains(term) || x.Objectives != null && x.Objectives.ToLower().Contains(term)
+                    || x.Content != null && x.Content.ToLower().Contains(term) || x.Resources != null && x.Resources.ToLower().Contains(term)));
+        }
+        var total = await query.CountAsync(ct);
+        return (await query.OrderBy(x => x.Date).ThenBy(x => x.Id).Skip((page - 1) * pageSize).Take(pageSize).ToArrayAsync(ct), total);
+    }
     public Task<LessonPlan?> FindAsync(LessonPlanScope s, int id, CancellationToken ct) => Query(s).SingleOrDefaultAsync(x => x.Id == id, ct);
     public Task<LessonPlan?> FindByKeyAsync(LessonPlanScope s, Guid key, CancellationToken ct) => Query(s).SingleOrDefaultAsync(x => x.ClientId == key, ct);
     public void Bind(LessonPlanScope s, LessonPlan p) => (db.LessonPlanScope ?? throw new InvalidOperationException("LessonPlanWriteDenied")).Bind(s, p);
     public void Add(LessonPlanScope s, LessonPlan p) { Bind(s, p); db.LessonPlans.Add(p); }
     public async Task<T> ExecuteAsync<T>(LessonPlanScope s, Func<CancellationToken, Task<T>> action, CancellationToken ct)
     {
-        if (db.LessonPlanScope is not null || db.AssignmentScope is not null || db.EnrolmentScope is not null || db.CalendarScope is not null || db.AcademicScope is not null || db.ClassScope is not null || db.CourseUnitScope is not null || db.SupportScope is not null || db.OnboardingScope is not null) throw new InvalidOperationException("LessonPlanWriteDenied");
+        if (s.IsStudent || s.Operation == "read" || db.LessonPlanScope is not null || db.AssignmentScope is not null || db.EnrolmentScope is not null || db.CalendarScope is not null || db.AcademicScope is not null || db.ClassScope is not null || db.CourseUnitScope is not null || db.SupportScope is not null || db.OnboardingScope is not null) throw new InvalidOperationException("LessonPlanWriteDenied");
         await using var tx = await db.Database.BeginTransactionAsync(ct); db.LessonPlanScope = new(db, s);
         try { var result = await action(ct); await db.SaveChangesAsync(ct); await tx.CommitAsync(ct); return result; }
         catch (DbUpdateConcurrencyException) { await tx.RollbackAsync(CancellationToken.None); db.ChangeTracker.Clear(); throw new CalendarException("VersionConflict"); }

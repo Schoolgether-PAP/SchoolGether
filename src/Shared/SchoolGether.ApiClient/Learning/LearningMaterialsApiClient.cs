@@ -6,7 +6,18 @@ namespace SchoolGether.ApiClient.Learning;
 public sealed class LearningMaterialsApiClient(HttpClient http, IdentitySession session)
 {
     const string Path = "api/v1/learning/materials";
-    public Task<LearningMaterialPageResponse> ListAsync(string year, int page = 1, CancellationToken ct = default) => Send<LearningMaterialPageResponse>(HttpMethod.Get, $"{Path}?academicYear={Uri.EscapeDataString(year)}&page={page}", null, ct);
+    public Task<LearningMaterialResponse> GetAsync(int id, CancellationToken ct = default) => Send<LearningMaterialResponse>(HttpMethod.Get, $"{Path}/{id}", null, ct);
+    public Task<LearningMaterialPageResponse> ListAsync(string year, int page = 1, CancellationToken ct = default, bool allYears = false) => Send<LearningMaterialPageResponse>(HttpMethod.Get, $"{Path}?academicYear={Uri.EscapeDataString(year)}&page={page}{(allYears ? "&allYears=true" : "")}", null, ct);
+    public Task<LearningMaterialPageResponse> SearchAsync(string year, int page, string? search, int? classId, int? unitId, bool? published, CancellationToken ct = default, bool allYears = false)
+    {
+        var path = $"{Path}?academicYear={Uri.EscapeDataString(year)}&page={page}";
+        if (!string.IsNullOrWhiteSpace(search)) path += "&search=" + Uri.EscapeDataString(search.Trim());
+        if (classId is not null) path += "&classId=" + classId;
+        if (unitId is not null) path += "&unitId=" + unitId;
+        if (published is not null) path += "&published=" + (published.Value ? "true" : "false");
+        if (allYears) path += "&allYears=true";
+        return Send<LearningMaterialPageResponse>(HttpMethod.Get, path, null, ct);
+    }
     public Task<LearningMaterialResponse> CreateAsync(CreateLearningMaterialRequest body, CancellationToken ct = default) => Send<LearningMaterialResponse>(HttpMethod.Post, Path, body, ct);
     public Task<LearningMaterialResponse> UpdateAsync(int id, UpdateLearningMaterialRequest body, CancellationToken ct = default) => Send<LearningMaterialResponse>(HttpMethod.Put, $"{Path}/{id}", body, ct);
     public Task<LearningMaterialResponse> ArchiveAsync(int id, long version, CancellationToken ct = default) => Send<LearningMaterialResponse>(HttpMethod.Post, $"{Path}/{id}/archive", new LearningMaterialStateRequest(version), ct);

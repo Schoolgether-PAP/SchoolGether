@@ -15,16 +15,13 @@
     </header>
     @if (course?.IsActive == false || academicClass?.IsActive == false) { <p class="notice" role="status">@T("AssignmentArchivedHelp")</p> }
     @if (notice is not null) { <p class="notice" role="status">@notice</p> }
-    <div class="filters">
-        <div class="tabs" role="group" aria-label="@T("CourseStatus")"><button disabled="@Busy" aria-pressed="@(!cancelled ? "true" : "false")" @onclick="() => ChangeStatusAsync(false)">@T("AssignmentActive")</button><button disabled="@Busy" aria-pressed="@(cancelled ? "true" : "false")" @onclick="() => ChangeStatusAsync(true)">@T("AssignmentCancelled")</button></div>
-        <form @onsubmit="SearchAsync" @onsubmit:preventDefault><label for="assignment-search">@T("AssignmentSearch")</label><div class="search"><input id="assignment-search" maxlength="150" @bind="search" disabled="@Busy" /><button type="submit" disabled="@Busy">@T("CourseSearchAction")</button></div></form>
-    </div>
+    <WorkspaceSearch @bind-Value="search" Label="@T("AssignmentSearch")" Placeholder="@T("AssignmentSearch")" SearchRequested="_ => SearchAsync()" ClearSearch="ClearSearchAsync" Busy="@(Busy)" Suggestions="SearchSuggestions" SuggestionSelected="SelectSuggestion" TotalResults="@rows?.Total" Chips="FilterChips" RemoveFilter="RemoveFilter" ClearFilters="ClearFiltersAsync"><Filters><WorkspaceFilter Label="@T("CourseStatus")" Value="@cancelled.ToString().ToLowerInvariant()" Options="StatusOptions" ValueChanged='v => ChangeStatusAsync(v == "true")' Disabled="@Busy" /></Filters></WorkspaceSearch>
     @if (Error is not null) { <div class="error"><p role="alert">@Error</p><button disabled="@Busy" @onclick="() => LoadAsync(retryPage)">@T("Retry")</button></div> }
     @if (Busy) { <p role="status">@T("Loading")</p> }
     else if (rows is not null) {
-        @if (rows.Items.Count == 0) { <p class="empty">@T("AssignmentEmpty")</p> }
+        @if (rows.Items.Count == 0) { <WorkspaceSearchEmpty Query="@appliedSearch" Detail="@T("AssignmentEmpty")" ClearFilters="ClearSearchAndFiltersAsync" /> }
         else { <div class="roster">@foreach (var item in rows.Items) {
-            <article @key="item.Id"><div><h2>@TeacherName(item)</h2>
+            <article @key="item.Id"><div><h2><SearchHighlight Text="@TeacherName(item)" Query="@appliedSearch" /></h2>
                 @if (item.Teacher is not null) { <p>@item.Teacher.Email</p> }
                 <p>@UiMessages.Format("AssignmentTeacherId", item.TeacherId) @if (item.Teacher?.Available != true) { <strong> · @T("AssignmentUnavailable")</strong> }</p>
                 <p>@(item.Unit is { } unit ? $"{unit.Code} · {unit.Name}" : UiMessages.Format("AssignmentUnitId", item.UnitId))</p><p>@T(item.IsActive ? "AssignmentActiveSingle" : "AssignmentCancelledSingle") · @UiMessages.Format("AssignmentCreated", item.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy"))</p>
@@ -39,6 +36,17 @@
 }
 
 @code {
+    private bool searchQueued;
+    private async Task ClearSearchAndFiltersAsync() { search = ""; await ClearFiltersAsync(); }
+
+    private IReadOnlyList<WorkspaceSearchSuggestion> SearchSuggestions => Busy ? [] : rows?.Items.Select(x => new WorkspaceSearchSuggestion(x.Id.ToString(), TeacherName(x))).ToArray() ?? [];
+    private Task ClearSearchAsync() { search = ""; return SearchAsync(); }
+    private Task SelectSuggestion(WorkspaceSearchSuggestion suggestion) => int.TryParse(suggestion.Key, out var id) ? OpenAsync(id) : Task.CompletedTask;
+    private IReadOnlyList<WorkspaceFilterOption> StatusOptions => [new("false", T("AssignmentActive")), new("true", T("AssignmentCancelled"))];
+    private IReadOnlyList<WorkspaceSearchChip> FilterChips => [..(cancelled ? new[] { new WorkspaceSearchChip("status", T("AssignmentCancelled")) } : [])];
+    private Task ClearFiltersAsync() { cancelled = false; return SearchAsync(); }
+    private Task RemoveFilter(string key) { if (key == "status") cancelled = false; return SearchAsync(); }
+
     [Parameter] public EventCallback Back { get; set; }
     private CourseResponse? course;
     private AcademicClassResponse? academicClass;
@@ -79,10 +87,11 @@
         }
         catch (Exception e) { if (IsCurrent(context)) { course = null; academicClass = null; RequestFailed(e); } }
         finally { if (IsCurrent(context)) Busy = false; }
+        if (IsCurrent(context) && searchQueued) { searchQueued = false; await SearchAsync(); }
     }
 
     private Task BackAsync() => Active ? Back.InvokeAsync() : Task.CompletedTask;
-    private Task SearchAsync() { if (Busy || !Active) return Task.CompletedTask; appliedSearch = search.Trim(); return LoadAsync(1); }
+    private Task SearchAsync() { if (!Active) return Task.CompletedTask; if (Busy) { searchQueued = true; return Task.CompletedTask; } appliedSearch = search.Trim(); return LoadAsync(1); }
     private Task ChangeStatusAsync(bool value) { if (Busy || !Active) return Task.CompletedTask; cancelled = value; notice = null; return LoadAsync(1); }
     private void NewAssignment() { if (!Active || Busy || !CanCreate) return; selected = null; editorOpen = true; }
     private void CloseEditor() { if (!Active || Busy) return; editorOpen = false; selected = null; }
@@ -101,6 +110,7 @@
         }
         catch (Exception e) { if (IsCurrent(context)) RequestFailed(e); }
         finally { if (IsCurrent(context)) Busy = false; }
+        if (IsCurrent(context) && searchQueued) { searchQueued = false; await SearchAsync(); }
     }
 
     private async Task SavedAsync(AcademicAssignmentResponse result)

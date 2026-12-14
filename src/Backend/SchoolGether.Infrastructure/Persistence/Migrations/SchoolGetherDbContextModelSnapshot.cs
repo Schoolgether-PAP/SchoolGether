@@ -950,6 +950,16 @@ namespace SchoolGether.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("id");
 
+                    b.Property<string>("AssessmentLabel")
+                        .HasMaxLength(80)
+                        .HasColumnType("varchar(80)")
+                        .HasColumnName("assessment_label");
+
+                    b.Property<decimal?>("AssessmentNumber")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)")
+                        .HasColumnName("assessment_number");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("created_at");
@@ -1046,6 +1056,10 @@ namespace SchoolGether.Infrastructure.Persistence.Migrations
                         .HasMaxLength(9)
                         .HasColumnType("varchar(9)")
                         .HasColumnName("academic_year");
+
+                    b.Property<string>("AssessmentScaleJson")
+                        .HasColumnType("text")
+                        .HasColumnName("assessment_scale_json");
 
                     b.Property<int>("ClassId")
                         .HasColumnType("int")
@@ -1528,6 +1542,10 @@ namespace SchoolGether.Infrastructure.Persistence.Migrations
                     b.Property<bool>("IsArchived")
                         .HasColumnType("tinyint(1)")
                         .HasColumnName("is_archived");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_published");
 
                     b.Property<string>("Objectives")
                         .HasMaxLength(4000)

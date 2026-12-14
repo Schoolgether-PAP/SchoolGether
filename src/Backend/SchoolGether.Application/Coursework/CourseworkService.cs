@@ -15,9 +15,14 @@ public sealed class CourseworkScope
     public int ActorId { get; } public string ActorName { get; } public int InstitutionId { get; }
     public string Role { get; } public string Operation { get; } public int? TaskId { get; }
 }
+public sealed record CourseworkListFilter(string Search, string Status, DateTime NowUtc, int? ClassId = null, string Deadline = "any", DateTime WeekStartUtc = default, DateTime WeekEndUtc = default, IReadOnlyList<CourseworkActivityContext>? Rosters = null);
+public sealed record CourseworkFacet(int Id, string Name, int Count);
+public sealed record CourseworkSummary(int DraftCount, int ActiveCount, int DueThisWeekCount, int PendingReviewCount, int PendingReviewTaskCount);
+public sealed record CourseworkSearchMetadata(IReadOnlyList<LearningContext> Contexts, IReadOnlyList<CourseworkFacet> Subjects, IReadOnlyList<CourseworkFacet> Classes, IReadOnlyList<string> Years, CourseworkSummary Summary);
+public sealed record CourseworkPage(IReadOnlyList<CourseworkTask> Items, int Total, CourseworkSearchMetadata Search);
 public interface ICourseworkStore
 {
-    Task<(IReadOnlyList<CourseworkTask> Items, int Total)> ListAsync(CourseworkScope scope, string year, int? unitId, IReadOnlyList<LearningContext> contexts, int page, int size, CancellationToken ct);
+    Task<CourseworkPage> ListAsync(CourseworkScope scope, string year, int? unitId, IReadOnlyList<LearningContext> contexts, int page, int size, CancellationToken ct, CourseworkListFilter? filter = null);
     Task<CourseworkTask?> FindTaskAsync(CourseworkScope scope, int id, CancellationToken ct);
     Task<CourseworkTask?> FindByKeyAsync(CourseworkScope scope, Guid key, CancellationToken ct);
     Task<CourseworkSubmission?> FindSubmissionAsync(CourseworkScope scope, int taskId, int studentId, CancellationToken ct);
@@ -27,7 +32,7 @@ public interface ICourseworkStore
     Task<T> ExecuteAsync<T>(CourseworkScope scope, Func<CancellationToken, Task<T>> action, CancellationToken ct);
 }
 public sealed record CourseworkStudentSubmission(CourseworkSubmission Submission, string StudentName);
-public sealed partial class CourseworkService(ICurrentAccount current, IIdentityStore identities, ILearningContextDirectory contexts, ICourseworkContextDirectory students, ICourseworkStore store, IAuditWriter audit, TimeProvider clock, ICourseworkFileStore? files = null, SchoolGether.Application.Learning.ILearningFileStorage? storage = null)
+public sealed partial class CourseworkService(ICurrentAccount current, IIdentityStore identities, ILearningContextDirectory contexts, ICourseworkContextDirectory students, ICourseworkStore store, IAuditWriter audit, TimeProvider clock, ICourseworkFileStore? files = null, SchoolGether.Application.Learning.ILearningFileStorage? storage = null, ICourseworkActivityStore? activityStore = null)
 {
     async Task<CourseworkScope> Scope(string operation, int? id, CancellationToken ct)
     {
@@ -48,8 +53,33 @@ public sealed partial class CourseworkService(ICurrentAccount current, IIdentity
         if (!Contains(await contexts.ListAsync(task.AcademicYear, ct), task)) throw new CourseworkException("NotFound");
         return task;
     }
-    public async Task<(IReadOnlyList<CourseworkTask> Items, int Total)> ListAsync(string year, int? unitId, int page, int size, CancellationToken ct)
-    { var s = await Scope("read", null, ct); Paging(page, size); if (unitId is <= 0) throw new CourseworkException("InvalidInput"); return await store.ListAsync(s, year, unitId, await contexts.ListAsync(year, ct), page, size, ct); }
+    public async Task<CourseworkPage> ListAsync(string year, int? unitId, int page, int size, CancellationToken ct, int? classId = null, string? search = null, string? status = null, bool allYears = false, string? deadline = null)
+    {
+        var s = await Scope("read", null, ct);
+        Paging(page, size);
+        if (unitId is <= 0 || classId is <= 0) throw new CourseworkException("InvalidInput");
+        search = (search ?? "").Trim(); status = string.IsNullOrWhiteSpace(status) ? "all" : status.Trim();
+        if (search.Length > 200 || !(s.Role == "Teacher" ? new[] { "all", "published", "draft" } : new[] { "all", "pending", "overdue", "submitted" }).Contains(status)) throw new CourseworkException("InvalidInput");
+        deadline = string.IsNullOrWhiteSpace(deadline) ? "any" : deadline.Trim();
+        if (!new[] { "any", "overdue", "thisWeek", "upcoming" }.Contains(deadline)) throw new CourseworkException("InvalidInput");
+        var all = await contexts.ListAllAsync(ct);
+        var authorizedContexts = allYears ? all : await contexts.ListAsync(year, ct);
+        var now = clock.GetUtcNow().UtcDateTime;
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Lisbon");
+        var local = TimeZoneInfo.ConvertTimeFromUtc(now, zone);
+        var monday = DateTime.SpecifyKind(local.Date.AddDays(-((int)local.DayOfWeek + 6) % 7), DateTimeKind.Unspecified);
+        var start = TimeZoneInfo.ConvertTimeToUtc(monday, zone);
+        var end = TimeZoneInfo.ConvertTimeToUtc(monday.AddDays(7), zone);
+        IReadOnlyList<CourseworkActivityContext> rosters = [];
+        if (s.Role == "Teacher" && authorizedContexts.Count != 0)
+        {
+            var eligible = await students.StudentIdsByClassAsync(authorizedContexts, ct);
+            rosters = authorizedContexts.Select(context => new CourseworkActivityContext(context,
+                eligible.GetValueOrDefault(context.ClassId) ?? [])).ToArray();
+        }
+        var result = await store.ListAsync(s, year, unitId, authorizedContexts, page, size, ct, new(search, status, now, classId, deadline, start, end, rosters));
+        return result with { Search = result.Search with { Years = all.Select(x => x.AcademicYear).Distinct().OrderDescending().ToArray() } };
+    }
     public async Task<CourseworkTask> CreateAsync(CourseworkInput input, CancellationToken ct)
     {
         var s = await Scope("create", null, ct); Teacher(s);
