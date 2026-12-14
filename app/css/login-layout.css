@@ -13,8 +13,7 @@ html[data-theme=dark] #app .site-shell.public-shell .identity-layout{
 #app .site-shell.public-shell .identity-layout .login-story{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:22px;width:100%;max-width:none;margin:0}
 #app .site-shell.public-shell .identity-layout .login-brand{display:flex;align-items:center;gap:16px;color:var(--login-ink);font-size:1.35rem;font-weight:700}
 #app .site-shell.public-shell .identity-layout .brand-logo{width:104px;height:104px;object-fit:contain;margin:0;background:transparent}
-#app .site-shell.public-shell .identity-layout .login-eyebrow{display:block;font-size:.82rem;font-weight:650;letter-spacing:.07em;color:var(--login-muted);margin:16px 0 0;text-transform:uppercase}
-#app .site-shell.public-shell .identity-layout h2{color:var(--login-ink);font-size:clamp(2.7rem,4vw,5.4rem);line-height:1.08;letter-spacing:-.03em;max-width:16ch;margin:0}
+#app .site-shell.public-shell .identity-layout .login-story h2{color:var(--login-ink);font-size:clamp(2.7rem,4vw,5.4rem);line-height:1.08;letter-spacing:-.03em;max-width:16ch;margin:0}
 #app .site-shell.public-shell .identity-layout .login-description{display:block;color:var(--login-muted);font-size:1.15rem;line-height:1.65;max-width:46ch;margin:0}
 #app .site-shell.public-shell .identity-layout .login-benefits{display:grid;gap:14px;list-style:none;padding:26px 0 0;margin:0;border-top:1px solid var(--login-line);width:100%;color:var(--login-ink)}
 #app .site-shell.public-shell .identity-layout .login-benefits li{display:flex;align-items:center;gap:12px;font-size:1rem}
@@ -36,6 +35,18 @@ html[data-theme=dark] #app .site-shell.public-shell .identity-layout{
 #app .site-shell.public-shell .identity-layout .account-help{margin-top:30px;padding-top:24px;border-top:1px solid var(--login-line);font-size:.88rem;line-height:1.6;color:var(--login-muted)}
 #app .site-shell.public-shell .identity-layout .account-help strong{color:var(--login-ink);font-weight:550}
 #app .site-shell.public-shell .identity-layout .feedback{margin-top:20px;font-size:.94rem}
+#app .site-shell.public-shell .identity-layout .saved-accounts{margin-top:30px;padding-top:24px;border-top:1px solid var(--login-line);min-width:0}
+#app .site-shell.public-shell .identity-layout .saved-accounts h2{font-size:1.1rem;line-height:1.4;letter-spacing:0;max-width:none;margin:0 0 12px;color:var(--login-ink)}
+#app .site-shell.public-shell .identity-layout .saved-accounts ul{display:grid;list-style:none;padding:0;margin:0;gap:0;min-width:0}
+#app .site-shell.public-shell .identity-layout .saved-accounts li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--login-line);min-width:0}
+#app .site-shell.public-shell .identity-layout .saved-accounts li:last-child{border-bottom:0}
+#app .site-shell.public-shell .identity-layout .saved-account-details{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere;line-height:1.45}
+#app .site-shell.public-shell .identity-layout .saved-account-details strong{font-size:.95rem;font-weight:650;color:var(--login-ink)}
+#app .site-shell.public-shell .identity-layout .saved-account-details span{font-size:.82rem;color:var(--login-muted)}
+#app .site-shell.public-shell .identity-layout .saved-account-action{min-height:44px;padding:9px 14px;border:1px solid var(--login-line);border-radius:7px;background:var(--login-card);color:var(--login-ink);font-size:.875rem;line-height:1.35;white-space:normal}
+#app .site-shell.public-shell .identity-layout .saved-account-action:hover:enabled{background:var(--login-story)}
+#app .site-shell.public-shell .identity-layout .saved-account-action:disabled{opacity:.55;cursor:wait}
+#app .site-shell.public-shell .identity-layout .saved-account-action:focus-visible{outline:2px solid var(--login-action);outline-offset:3px}
 #app .teams-workspace .workspace-brand img{background:transparent}
 @media(max-width:900px){
     #app .site-shell.public-shell .identity-layout{grid-template-columns:1fr;min-height:0}
@@ -43,9 +54,13 @@ html[data-theme=dark] #app .site-shell.public-shell .identity-layout{
     #app .site-shell.public-shell .identity-layout .login-story{gap:14px}
     #app .site-shell.public-shell .identity-layout .brand-logo{width:64px;height:64px}
     #app .site-shell.public-shell .identity-layout .login-brand{font-size:1.15rem;gap:12px}
-    #app .site-shell.public-shell .identity-layout h2{font-size:clamp(1.7rem,5vw,2.3rem);max-width:25ch}
-    #app .site-shell.public-shell .identity-layout :is(.login-eyebrow,.login-benefits,.login-signature){display:none}
+    #app .site-shell.public-shell .identity-layout .login-story h2{font-size:clamp(1.7rem,5vw,2.3rem);max-width:25ch}
+    #app .site-shell.public-shell .identity-layout :is(.login-benefits,.login-signature){display:none}
     #app .site-shell.public-shell .identity-layout .login-description{display:block;font-size:.95rem;max-width:58ch}
     #app .site-shell.public-shell .identity-layout .account-panel{padding:32px 24px 44px}
     #app .site-shell.public-shell .identity-layout .introduction{margin-bottom:28px}
+}
+@media(max-width:560px){
+    #app .site-shell.public-shell .identity-layout .saved-accounts li{grid-template-columns:minmax(0,1fr);gap:10px}
+    #app .site-shell.public-shell .identity-layout .saved-account-action{justify-self:start;max-width:100%}
 }
