@@ -1,4 +1,15 @@
-# Publicação atual — 01/12/2026
+# Publicação atual — 14/12/2026
+
+- API e Web publicadas a partir de `09f9d56ee6241fb963ba1b4e64eb50d70ab72e9a`, head do PR #29 integrado em develop, com CI aprovado. API autocontida win-x86/inprocess, runtime .NET/ASP.NET Core10.0.13; configuração operacional/CORS preservados.
+- GitHub Pages atualizado de `ee5490b` para `2740ef84626806c136b1eedfe9285aaef9bbcec2`, preservando história/bytes, sem force push. Job Pages [49256786462](https://github.com/Schoolgether-PAP/SchoolGether/actions/runs/49256786462) concluído com sucesso.
+- TiDB passou de17 para22 migrações EF: ChatAndCoursework, LearningMaterialFiles, CourseworkFiles, CourseworkAssessment e PublishLessonPlans. API em manutenção durante cópia consistente/migrações/transferência;2 instituições e7 contas preservadas. Nenhuma conta, turma, tarefa ou mensagem criada para os ensaios online.
+- Após autorização explícita, API/configuração e SQL copiados para arquivo privado cifrado DPAPI, com hash após decifração; cópias temporárias em claro removidas. Antes desta autorização, a revisão automática recusou a recolha; nenhuma alteração online foi feita nessa tentativa. Artefactos operacionais privados em `C:/PAP/artifacts/online-release-20261214`, fora do GitHub.
+- Health/ready200; login/leitura/logout e recusa de operações globais nos três perfis técnicos existentes. Professor/aluno leram sete endpoints incluindo pesquisa/metadados e todos os anos, atividade, Chat, materiais, planificações e calendário. Reutilização do refresh revogado401 nos três perfis. CORS para a origem pública confirmado.
+- Test-PublicDeployment aprovado para o SHA acima. WASM da aplicação, CSS scoped/profissional, workspace-search.js e chat.js públicos coincidem por SHA-256 com o pacote. Não é uma inspeção visual nem um teste interativo de navegador; esse acesso continua bloqueado.
+- **Limitações operacionais:** Support e LearningFiles continuam desativados. A migração instala o esquema, mas anexos só devem ser ativados após validar armazenamento privado, limites, permissões IIS e persistência/restauro no destino. Não foi copiada a fixture local para a base online. Gravação automática/agendamento/rubricas do editor continuam por desenvolver.
+- Site: https://schoolgether-pap.github.io/SchoolGether/ — aplicação: https://schoolgether-pap.github.io/SchoolGether/app/?view=area. Ver registo ../colaboracao-ia/registos/2026-12-14-publicacao-online-codex.md.
+
+# Publicação anterior — 01/12/2026
 
 - Web publicada a partir de `20319c72ed8dee2a84fe0e6008546c4c7d91b811`, com CI aprovado e revisão independente sem bloqueadores. GitHub Pages atualizado de `19c2e69` para `c79af97`, preservando a história.
 - Job Pages `46765891118` concluído com sucesso. Manifesto público, script Test-PublicDeployment, recursos do layout/login/logótipo e igualdade SHA-256 do WASM com o pacote confirmados.
