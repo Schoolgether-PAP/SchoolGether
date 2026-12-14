@@ -27,6 +27,8 @@
     private int? selected, pendingSelection;
     private bool confirmLeave, detailBusy, creating, newDraft, pendingNew;
     private bool HasDraft => newDraft || Conversation.Draft is { } draft && (!string.IsNullOrWhiteSpace(draft.Text) || draft.Files.Count > 0);
+    protected override bool HasAccountDraft => HasDraft;
+    protected override bool HasPendingAccountWrite => detailBusy || Conversation.IsSending || Conversation.DeliveryUncertain;
     protected override async Task OnInitializedAsync() { Live.Changed += Changed; Live.ConnectionStateChanged += ConnectionChanged; await InitializeAsync(); }
     private async Task InitializeAsync()
     {

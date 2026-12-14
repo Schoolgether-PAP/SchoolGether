@@ -1,0 +1,89 @@
+@using SchoolGether.Contracts.Calendar
+@using System.Globalization
+@using Microsoft.AspNetCore.Components.Routing
+@implements IDisposable
+
+<NavigationLock ConfirmExternalNavigation="@(Dirty || Frozen)" OnBeforeInternalNavigation="BeforeNavigation" />
+<section class="school-calendar" aria-labelledby="calendar-title" aria-busy="@busy.ToString().ToLowerInvariant()">
+ <header class="calendar-heading">
+  <div><h1 id="calendar-title">@T("Title")</h1><p class="calendar-subtitle">@T(Role == "Teacher" ? "TeacherIntro" : Role == "InstitutionAdmin" ? "AdminIntro" : "StudentIntro")</p></div>
+  @if (Allowed && Role != "Student") { <button class="calendar-primary" type="button" disabled="@Frozen" @onclick="New">＋ @T(Role == "Teacher" ? "Propose" : "New")</button> }
+ </header>
+ @if (!Allowed) { <p>@T("Denied")</p> }
+ else
+ {
+ <div class="calendar-toolbar">
+  <div class="calendar-period"><button type="button" aria-label="@T("Previous")" disabled="@Frozen" @onclick="()=>Move(-1)">‹</button><h2>@PeriodLabel</h2><button type="button" aria-label="@T("Next")" disabled="@Frozen" @onclick="()=>Move(1)">›</button></div>
+  <button type="button" disabled="@Frozen" @onclick="Today">@T("Today")</button>
+  <div class="calendar-filters">
+   <select @key='("view", filterRevision)' aria-label="@T("View")" disabled="@Frozen" value="@(week ? "week" : "month")" @onchange="ChangeView"><option value="month">@T("Month")</option><option value="week">@T("Week")</option></select>
+
+   <button type="button" disabled="@Frozen" @onclick="Reload">@T("Refresh")</button>
+  </div>
+ </div>
+ @if(!editing){<WorkspaceSearch @bind-Value="search" Label="@T("SearchRange")" Placeholder="@T("SearchRange")" Busy="@Frozen" Suggestions="SearchSuggestions" SuggestionSelected="SelectSuggestion" ClearSearch='() => search = ""' Chips="SearchStatusChips" ClearFilters="ResetSearchFilters" RemoveFilter="_ => ResetSearchFilters()"><Filters>@if(Role != "Student"){<WorkspaceFilter Label="@T("StatusFilter")" Value="@status" Options="SearchStatusOptions" ValueChanged="ChangeSearchStatus" Disabled="@Frozen" />}</Filters></WorkspaceSearch>}
+ <p class="calendar-range">@RangeStart.ToString("dd/MM/yyyy") – @RangeEnd.AddDays(-1).ToString("dd/MM/yyyy") · @T("Lisbon")</p>
+ @if (error is not null) { <p class="calendar-message calendar-error" role="alert">@error</p> }
+ @if (notice is not null) { <p class="calendar-message" role="status">@notice</p> }
+ @if (busy) { <p class="calendar-message" role="status">@T("Loading")</p> }
+ @if (editing && Role != "Student")
+ {
+ <section class="calendar-editor" aria-labelledby="calendar-editor-title">
+  <div class="calendar-panel-heading"><div><h2 id="calendar-editor-title">@T(selected is not null ? "EditEvent" : Role == "Teacher" ? "Propose" : "New")</h2></div><button type="button" disabled="@Frozen" @onclick="CloseForm">@T("CancelEdit")</button></div>
+  <form @onsubmit="Save" @onsubmit:preventDefault>
+   <label>@T("EventTitle")<input required maxlength="200" @bind="title" @bind:event="oninput" disabled="@Frozen" /></label>
+   <label>@T("Details")<textarea maxlength="4000" @bind="details" @bind:event="oninput" disabled="@Frozen"></textarea></label>
+   <label>@T("Location")<input maxlength="200" @bind="location" @bind:event="oninput" disabled="@Frozen" /></label>
+   <div class="calendar-date-fields"><label>@T("Start")<input type="datetime-local" required @bind="start" disabled="@Frozen" /></label><label>@T("End")<input type="datetime-local" required @bind="end" disabled="@Frozen" /></label></div>
+   <p class="calendar-hint">@T("Zone")</p>
+   @if (pendingCreate is not null && !busy) { <p class="calendar-message" role="status">@T("PendingConfirmation")</p> }
+   @if (pendingUpdate is not null && !busy) { <p class="calendar-message" role="status">@T("UpdateConfirmation")</p> }
+   @if (conflict) { <div class="calendar-message"><p>@T("ConflictReview")</p><button type="button" disabled="@Frozen" @onclick="ReloadEdit">@T("ReloadEdit")</button></div> }
+   <div class="calendar-form-actions"><button class="calendar-primary" type="submit" disabled="@(busy || conflict)">@T(pendingCreate is not null || pendingUpdate is not null ? "ConfirmSave" : selected is not null ? "Save" : Role == "Teacher" ? "Propose" : "Publish")</button><button type="button" disabled="@Frozen" @onclick="CloseForm">@T("CancelEdit")</button></div>
+  </form>
+ </section>
+ }
+ else if (hasRange)
+ {
+ <div class="calendar-board">
+  <div class="calendar-weekdays" aria-hidden="true">@foreach (var label in Weekdays) { <span>@label</span> }</div>
+  <div class="calendar-grid @(week ? "calendar-week" : "calendar-month")" role="group" aria-label="@T("DayGrid")">
+   @foreach (var date in VisibleDays)
+   {
+    var items = EventsOn(date); var count = items.Count;
+    <button @key="date" type="button" class="calendar-day @(date.Month != anchor.Month && !week ? "calendar-outside" : "") @(date == TodayDate ? "calendar-today" : "") @(date == day ? "calendar-selected" : "")" aria-pressed="@((date == day).ToString().ToLowerInvariant())" aria-label="@(date.ToString("D", Pt) + ": " + count + " " + T("Events"))" disabled="@Frozen" @onclick="()=>SelectDay(date)">
+     <span class="calendar-day-number">@date.Day</span><span class="calendar-day-count">@(count > 0 ? count : "")</span>
+     <span class="calendar-day-events" aria-hidden="true">@foreach (var item in items.Take(2)) { <span class="calendar-event-chip">@item.Title</span> }@if (count > 2) { <span class="calendar-extra">+@(count - 2) @T("MoreEvents")</span> }</span>
+    </button>
+   }
+  </div>
+ </div>
+ <div class="calendar-lower">
+  <section class="calendar-agenda" aria-labelledby="calendar-day-title">
+   <div class="calendar-panel-heading"><div><h2 id="calendar-day-title">@day.ToString("dddd, d MMMM", Pt)</h2></div><span class="calendar-total">@EventsOn(day).Count</span></div>
+   @if (EventsOn(day).Count == 0) { <WorkspaceSearchEmpty Query="@search" Detail="@T("EmptyDayHint")" ClearFilters='() => search = ""' /> }
+   else
+   {
+    <ul>@foreach (var item in EventsOn(day)) { <li><button type="button" class="calendar-agenda-row @(viewed?.Id == item.Id ? "calendar-row-selected" : "")" disabled="@Frozen" @onclick="()=>Open(item)"><span class="calendar-row-time">@EventTime(item, day)</span><span class="calendar-row-main"><strong><SearchHighlight Text="@item.Title" Query="@search" /></strong><span>@(string.IsNullOrWhiteSpace(item.Location) ? T("NoLocation") : item.Location)</span></span><span class="calendar-status">@T(item.Status)</span><span class="calendar-row-arrow" aria-hidden="true">↗</span></button></li> }</ul>
+   }
+  </section>
+  <section class="calendar-detail" aria-labelledby="calendar-detail-title">
+   @if (viewed is { } e)
+   {
+    <div class="calendar-panel-heading"><button type="button" disabled="@Frozen" @onclick="CloseDetail">@T("CloseDetail")</button></div>
+    <span class="calendar-status">@T(e.Status)</span><h2 id="calendar-detail-title">@e.Title</h2>
+    <dl><dt>@T("Start")</dt><dd><time datetime="@e.Start.ToString("O")">@Local(e.Start).ToString("dd MMMM yyyy · HH:mm", Pt)</time></dd><dt>@T("End")</dt><dd><time datetime="@e.End.ToString("O")">@Local(e.End).ToString("dd MMMM yyyy · HH:mm", Pt)</time></dd><dt>@T("Location")</dt><dd>@(string.IsNullOrWhiteSpace(e.Location) ? T("NoLocation") : e.Location)</dd></dl>
+    <h3>@T("Details")</h3><p class="calendar-details">@(string.IsNullOrWhiteSpace(e.Details) ? T("NoDetails") : e.Details)</p><p class="calendar-hint">@T("Lisbon")</p>
+    <div class="calendar-detail-actions">
+     @if (CanEdit(e)) { <button class="calendar-primary" type="button" disabled="@Frozen" @onclick="()=>Edit(e)">@T("Edit")</button><button type="button" disabled="@Frozen" @onclick='()=>Change(e,"cancel")'>@T("CancelEvent")</button> }
+     @if (Role == "InstitutionAdmin" && e.Status == "Pending") { <button class="calendar-primary" type="button" disabled="@Frozen" @onclick='()=>Change(e,"approve")'>@T("Approve")</button><button type="button" disabled="@Frozen" @onclick='()=>Change(e,"reject")'>@T("Reject")</button> }
+     @if (pendingAction is not null) { <p role="status">@T("ActionConfirmation")</p><button type="button" disabled="@busy" @onclick="ConfirmAction">@T("ConfirmAction")</button> }
+    </div>
+   }
+   else { <div class="calendar-empty"><span aria-hidden="true">↗</span><h2 id="calendar-detail-title">@T("ChooseEvent")</h2><p>@T("ChooseEventHint")</p></div> }
+  </section>
+ </div>
+ }
+ else if (!busy) { <p class="calendar-message">@T("RangeUnavailable")</p> }
+ }
+</section>

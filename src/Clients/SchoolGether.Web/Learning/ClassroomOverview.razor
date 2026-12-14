@@ -1,0 +1,91 @@
+@using SchoolGether.ApiClient.Learning
+@using SchoolGether.Contracts.Learning
+@inject LearningContextsApiClient Api
+@inject SchoolGether.ApiClient.Identity.IdentitySession Session
+@implements IDisposable
+
+<section class="classroom-overview" aria-labelledby="classrooms-heading" aria-busy="@(busy ? "true" : "false")">
+ <div class="classrooms-heading"><div><h1 id="classrooms-heading" tabindex="-1" @ref="heading">@(directory.Selected?.ClassName ?? T("Title"))</h1><p>@T(Session.Account?.Role == "Teacher" ? "TeacherIntro" : "StudentIntro")</p></div></div>
+ @if(directory.Selected is null){<WorkspaceSearch @bind-Value="search" Label="@T("Search")" Placeholder="@T("Search")" Busy="@busy" Suggestions="SearchSuggestions" SuggestionSelected="SelectSuggestion" ClearSearch='() => search = ""' TotalResults="@(loaded ? FilteredClasses.Count : null)" Chips="YearChips" RemoveFilter="_ => ResetYear()" ClearFilters="ResetYear"><Filters><WorkspaceFilter Label="@T("Year")" Value="@year" Options="YearOptions" ValueChanged="ChangeYear" Disabled="@busy" /></Filters></WorkspaceSearch>}
+
+ @if (error is not null) { <p class="feedback error-message" role="alert">@error</p> }
+ @if (busy) { <p role="status">@T("Loading")</p> }
+ else if (loaded)
+ {
+  @if (directory.Selected is { } classroom)
+  {
+   <div class="classroom-detail">
+    <div class="classroom-detail-header"><button type="button" @onclick="Back">@T("Back")</button><div><p class="classroom-course">@classroom.CourseName</p><p>@(classroom.StudyYear).º @T("StudyYear") · @classroom.AcademicYear</p></div></div>
+    <div class="classroom-detail-tabs" role="group" aria-label="@T("ClassAreas")">
+     <button type="button" aria-pressed="@(tab == "Subjects" ? "true" : "false")" @onclick='() => tab = "Subjects"'>@T("Subjects")</button>
+     <button type="button" @onclick="() => OpenTasks(classroom)">@T("Tasks")</button>
+    </div>
+    @if (tab == "Subjects")
+    {
+     <h2>@T("Subjects")</h2>
+     <p class="classroom-context-help">@T(Session.Account?.Role == "Teacher" ? "TeacherContextHelp" : "StudentContextHelp")</p>
+     <ul class="classroom-subject-list">@foreach (var unit in classroom.Units)
+     {
+      <li @key="unit.UnitId"><h3>@unit.UnitName</h3><div class="classroom-subject-actions"><button type="button" @onclick="() => OpenMaterials(unit)">@T("Materials")</button><button type="button" @onclick="() => OpenPlans(unit)">@T("Plans")</button></div></li>
+     }</ul>
+    }
+   </div>
+  }
+  else if (FilteredClasses.Count == 0) { <WorkspaceSearchEmpty Query="@search" Detail="@T("EmptyHelp")" ClearFilters="ClearSearchAndYear" /> }
+  else
+  {
+   <div class="classroom-list">@foreach (var cardClass in FilteredClasses)
+   {
+    <article class="classroom-card" @key="(cardClass.CourseId, cardClass.ClassId)">
+     <button type="button" class="classroom-card-open" @onclick="() => Select(cardClass)"><span class="classroom-cover" aria-hidden="true"><WorkspaceIcon Name="Classrooms" /></span><span class="classroom-card-copy"><span class="classroom-course">@cardClass.CourseName</span><strong><SearchHighlight Text="@cardClass.ClassName" Query="@search" /></strong><span>@(cardClass.StudyYear).º @T("StudyYear") · @cardClass.AcademicYear</span></span></button>
+    </article>
+   }</div>
+  }
+ }
+</section>
+@code {
+ string search="";
+ IReadOnlyList<ClassroomGroup> FilteredClasses=>directory.Classes.Where(c=>string.IsNullOrWhiteSpace(search)||c.ClassName.Contains(search,StringComparison.CurrentCultureIgnoreCase)||c.CourseName.Contains(search,StringComparison.CurrentCultureIgnoreCase)||c.Units.Any(u=>u.UnitName.Contains(search,StringComparison.CurrentCultureIgnoreCase))).ToArray();
+ IReadOnlyList<WorkspaceSearchSuggestion> SearchSuggestions=>busy?[]:FilteredClasses.Select(c=>new WorkspaceSearchSuggestion($"{c.CourseId}:{c.ClassId}",c.ClassName,c.CourseName,string.Join(" · ",c.Units.Select(u=>u.UnitName)))).ToArray();
+ IReadOnlyList<WorkspaceSearchChip> YearChips=>[new("year",year)];
+ IReadOnlyList<WorkspaceFilterOption> YearOptions=>Enumerable.Range(DateTime.Today.Year-6,13).Reverse().Select(y=>new WorkspaceFilterOption($"{y}/{y+1}",$"{y}/{y+1}")).ToArray();
+ Task ChangeYear(string value){year=value;return Load();}
+ Task ResetYear(){year=DefaultYear();return Load();}
+ Task ClearSearchAndYear(){search="";return ResetYear();}
+ void SelectSuggestion(WorkspaceSearchSuggestion suggestion){var item=FilteredClasses.FirstOrDefault(c=>$"{c.CourseId}:{c.ClassId}"==suggestion.Key);if(item is not null)Select(item);}
+
+ [Parameter] public EventCallback<LearningContextResponse> MaterialsRequested { get; set; }
+ [Parameter] public EventCallback<LearningContextResponse> PlansRequested { get; set; }
+ [Parameter] public EventCallback<ClassroomGroup> TasksRequested { get; set; }
+ [Parameter] public ClassroomGroup? PreferredClass { get; set; }
+ readonly CancellationTokenSource lifetime = new();
+ readonly ClassroomDirectory directory = new();
+ long generation;
+ bool busy, loaded, focusHeading, loadQueued;
+ string year = DefaultYear(), tab = "Subjects";
+ string? error;
+ ElementReference heading;
+ static string T(string key) => ClassroomMessages.Get(key);
+ static string DefaultYear() { var now = DateTime.Today; var first = now.Month >= 9 ? now.Year : now.Year - 1; return $"{first}/{first + 1}"; }
+ bool Active => !lifetime.IsCancellationRequested && generation == Session.Generation && Session.Account?.Role is "Teacher" or "Student";
+ protected override async Task OnInitializedAsync() { generation = Session.Generation;if(PreferredClass is not null)year=PreferredClass.AcademicYear; await Load();if(Active && loaded && PreferredClass is { } scope && !directory.Select(scope.CourseId,scope.ClassId))error=T("ClassUnavailable"); }
+ protected override async Task OnAfterRenderAsync(bool firstRender) { if (focusHeading) { focusHeading = false; await heading.FocusAsync(); } }
+ void Select(ClassroomGroup classroom) { if (Active && directory.Select(classroom.CourseId, classroom.ClassId)) { tab = "Subjects"; focusHeading = true; } }
+ void Back() { directory.Back(); focusHeading = true; }
+ Task OpenMaterials(LearningContextResponse context) => Active ? MaterialsRequested.InvokeAsync(context) : Task.CompletedTask;
+ Task OpenPlans(LearningContextResponse context) => Active ? PlansRequested.InvokeAsync(context) : Task.CompletedTask;
+ Task OpenTasks(ClassroomGroup classroom) => Active && directory.Selected?.CourseId==classroom.CourseId && directory.Selected?.ClassId==classroom.ClassId ? TasksRequested.InvokeAsync(classroom) : Task.CompletedTask;
+ async Task Load()
+ {
+  if (!Active) return;
+  if(busy){loadQueued=true;return;}
+  busy = true; error = null; loaded = false; directory.Replace(year.Trim(), []);
+  var targetYear = year.Trim();
+  if (!System.Text.RegularExpressions.Regex.IsMatch(targetYear, @"^\d{4}/\d{4}$") || !int.TryParse(targetYear[..4], out var first) || first < 1 || first >= 9999 || targetYear[5..] != (first + 1).ToString("D4")) { error = T("InvalidYear"); busy = false; return; }
+  try { var result = await Api.ListAsync(targetYear, lifetime.Token); if (Active && year.Trim()==targetYear) { directory.Replace(targetYear, result); loaded = true; } }
+  catch { if (Active) error = T("Error"); }
+  finally { if (Active) busy = false; }
+  if(loadQueued && Active){loadQueued=false;await Load();}
+ }
+ public void Dispose() { lifetime.Cancel(); lifetime.Dispose(); }
+}

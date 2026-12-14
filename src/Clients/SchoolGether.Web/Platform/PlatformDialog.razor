@@ -1,6 +1,7 @@
 @using Microsoft.JSInterop
 @implements IAsyncDisposable
 @inject IJSRuntime JS
+@inject SchoolGether.Web.Identity.AccountChangeGuard AccountGuard
 <dialog @ref="element" class="platform-dialog @(Drawer ? "drawer" : "")" aria-labelledby="platform-dialog-title">
     <header><h2 id="platform-dialog-title">@Title</h2><button type="button" disabled="@Busy" @onclick="CancelAsync">@UiMessages.Get("Close")</button></header>
     <div class="dialog-body">@ChildContent</div>
@@ -11,6 +12,8 @@
     [Parameter] public bool Busy { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public EventCallback Cancel { get; set; }
+    private IDisposable? guardRegistration;
+    protected override void OnInitialized() => guardRegistration = AccountGuard.Register(() => (Busy, true));
     private ElementReference element;
     private bool disposed;
     private IJSObjectReference? module;
@@ -26,6 +29,7 @@
     [JSInvokable] public Task CancelAsync() => Busy ? Task.CompletedTask : Cancel.InvokeAsync();
     public async ValueTask DisposeAsync()
     {
+        guardRegistration?.Dispose();
         disposed = true;
         if (module is not null)
         {

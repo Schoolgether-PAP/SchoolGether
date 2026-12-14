@@ -1,0 +1,21 @@
+<div class="workspace-search-empty" role="status">
+    <h3>@(string.IsNullOrWhiteSpace(Query) ? SearchMessages.Get("NoResults") : string.Format(SearchMessages.Get("NoResultsFor"), Query))</h3>
+    <p>@(Detail ?? SearchMessages.Get("EmptyDetail"))</p>
+    @if (ClearFilters.HasDelegate || AllYears.HasDelegate || Create.HasDelegate)
+    {
+        <div class="empty-actions">
+            @if (ClearFilters.HasDelegate) { <button type="button" @onclick="ClearFilters">@SearchMessages.Get("ClearFilters")</button> }
+            @if (AllYears.HasDelegate) { <button type="button" @onclick="AllYears">@SearchMessages.Get("AllYears")</button> }
+            @if (Create.HasDelegate) { <button type="button" @onclick="Create">@(CreateLabel ?? SearchMessages.Get("Create"))</button> }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public string Query { get; set; } = "";
+    [Parameter] public string? Detail { get; set; }
+    [Parameter] public EventCallback ClearFilters { get; set; }
+    [Parameter] public EventCallback AllYears { get; set; }
+    [Parameter] public EventCallback Create { get; set; }
+    [Parameter] public string? CreateLabel { get; set; }
+}

@@ -1,0 +1,4 @@
+.coursework-file { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-block: 1rem; }
+.coursework-file label, .coursework-file small, .coursework-file p { flex-basis: 100%; }
+.coursework-file input { display: block; max-width: 100%; margin-top: .4rem; }
+.coursework-file button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: start; }

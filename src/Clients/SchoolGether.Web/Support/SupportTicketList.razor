@@ -1,14 +1,12 @@
 @inherits SupportView
 @inject SupportApiClient Api
 <div class="support-queue-tools">
-    <form @onsubmit="SearchAsync" @onsubmit:preventDefault>
-        <label for="support-search">@T("SupportSearch")</label><input id="support-search" type="search" maxlength="150" @bind="search" @ref="searchElement" />
-        <div class="support-tabs"><button type="button" disabled="@Busy" aria-pressed="@(history ? "false" : "true")" @onclick="() => TabAsync(false)">@T("SupportTickets")</button><button type="button" disabled="@Busy" aria-pressed="@(history ? "true" : "false")" @onclick="() => TabAsync(true)">@T("SupportHistory")</button></div>
-        <label for="support-state">@T("State")</label><select id="support-state" disabled="@history" @bind="status"><option value="">@T("SupportAllStates")</option>@foreach (var s in states) { <option value="@s">@Label(s)</option> }</select>
-        <label for="support-priority">@T("SupportPriority")</label><select id="support-priority" @bind="priority"><option value="">@T("SupportAllPriorities")</option>@foreach (var p in priorities) { <option value="@p">@Label(p)</option> }</select>
-        @if (Context.CanReadGlobal) { <details><summary>@T("SupportMoreFilters")</summary><div class="support-filter-pair"><div><label for="support-institution">@T("SupportInstitutionId")</label><input id="support-institution" type="number" min="1" @bind="institutionId" /></div><div><label for="support-assignee-filter">@T("SupportAssigneeId")</label><input id="support-assignee-filter" type="number" min="1" @bind="assigneeId" /></div></div></details> }
-        <button type="submit" disabled="@Busy">@T("SupportApply")</button>
-    </form>
+    <WorkspaceSearch @ref="searchComponent" @bind-Value="search" Label="@T("SupportSearch")" SearchRequested="_ => SearchAsync()" ClearSearch="ClearSearchAsync" Busy="@Busy" Suggestions="SearchSuggestions" SuggestionSelected="SelectSuggestion" TotalResults="@data?.Total" Chips="FilterChips" ClearFilters="ClearFiltersAsync" RemoveFilter="RemoveFilter"><Filters>
+ <WorkspaceFilter Label="@T("SupportTickets")" Value="@history.ToString().ToLowerInvariant()" Options="HistoryOptions" ValueChanged='v => TabAsync(v == "true")' Disabled="@Busy" />
+ <WorkspaceFilter Label="@T("State")" Value="@status" Options="StateOptions" ValueChanged="ChangeStatus" Disabled="@(history || Busy)" />
+ <WorkspaceFilter Label="@T("SupportPriority")" Value="@priority" Options="PriorityOptions" ValueChanged="ChangePriority" Disabled="@Busy" />
+ @if(Context.CanReadGlobal){<details><summary>@T("SupportMoreFilters")</summary><div class="support-filter-pair"><label>@T("SupportInstitutionId")<input type="number" min="1" @bind="institutionId" /></label><label>@T("SupportAssigneeId")<input type="number" min="1" @bind="assigneeId" /></label></div><button type="button" @onclick="SearchAsync" disabled="@Busy">@T("SupportApply")</button></details>}
+ </Filters></WorkspaceSearch>
 </div>
 @if (Error is not null) { <p class="support-feedback" role="alert">@Error</p><button type="button" disabled="@Busy" @onclick="RefreshAsync">@T("Retry")</button> }
 @if (data is null && Busy) { <p role="status">@T("Loading")</p> }
@@ -18,13 +16,27 @@ else if (data is { } rows)
     <div class="support-tickets" aria-label="@T("SupportTickets")">
     @foreach (var ticket in rows.Items)
     {
-        <button type="button" class="support-ticket" disabled="@SelectionLocked" aria-current="@(SelectedId == ticket.Id ? "true" : null)" @onclick="() => Selected.InvokeAsync(ticket.Id)"><small>#@ticket.Id · @Date(ticket.CreatedAt)</small><strong>@ticket.Subject</strong><span>@ticket.AuthorName</span><span class="support-ticket-bottom"><span class="support-badge">@Label(ticket.Status)</span><small>@Label(ticket.Priority)</small></span></button>
+        <button type="button" class="support-ticket" disabled="@SelectionLocked" aria-current="@(SelectedId == ticket.Id ? "true" : null)" @onclick="() => Selected.InvokeAsync(ticket.Id)"><small>#@ticket.Id · @Date(ticket.CreatedAt)</small><strong><SearchHighlight Text="@ticket.Subject" Query="@search" /></strong><span>@ticket.AuthorName</span><span class="support-ticket-bottom"><span class="support-badge">@Label(ticket.Status)</span><small>@Label(ticket.Priority)</small></span></button>
     }
-    @if (rows.Items.Count == 0) { <p class="support-empty">@T("SupportNoTickets")</p> }
+    @if (rows.Items.Count == 0) { <WorkspaceSearchEmpty Query="@search" Detail="@T("SupportNoTickets")" ClearFilters="ClearAllAsync" /> }
     </div>
     <div class="support-pagination"><button type="button" disabled="@(Busy || page == 1)" @onclick="() => PageAsync(-1)">@T("PreviousPage")</button><span>@UiMessages.Format("SupportPage", page)</span><button type="button" disabled="@(Busy || page * 20 >= rows.Total)" @onclick="() => PageAsync(1)">@T("NextPage")</button></div>
 }
 @code {
+ private bool searchQueued;
+ private IReadOnlyList<WorkspaceFilterOption> HistoryOptions => [new("false",T("SupportTickets")),new("true",T("SupportHistory"))];
+ private IReadOnlyList<WorkspaceFilterOption> StateOptions => [new("",T("SupportAllStates")),..states.Select(x=>new WorkspaceFilterOption(x,Label(x)))];
+ private IReadOnlyList<WorkspaceFilterOption> PriorityOptions => [new("",T("SupportAllPriorities")),..priorities.Select(x=>new WorkspaceFilterOption(x,Label(x)))];
+ private IReadOnlyList<WorkspaceSearchSuggestion> SearchSuggestions => Busy ? [] : data?.Items.Select(x=>new WorkspaceSearchSuggestion(x.Id.ToString(),x.Subject,x.AuthorName,Label(x.Status))).ToArray() ?? [];
+ private IReadOnlyList<WorkspaceSearchChip> FilterChips => [..(history?new[]{new WorkspaceSearchChip("history",T("SupportHistory"))}:[]),..(!history && status.Length>0?new[]{new WorkspaceSearchChip("status",Label(status))}:[]),..(priority.Length>0?new[]{new WorkspaceSearchChip("priority",Label(priority))}:[]),..(Context.CanReadGlobal && institutionId is int institution?new[]{new WorkspaceSearchChip("institution",T("SupportInstitutionId")+": "+institution)}:[]),..(Context.CanReadGlobal && assigneeId is int assignee?new[]{new WorkspaceSearchChip("assignee",T("SupportAssigneeId")+": "+assignee)}:[])];
+ private Task SelectSuggestion(WorkspaceSearchSuggestion suggestion)=>!SelectionLocked && int.TryParse(suggestion.Key,out var id) && data?.Items.Any(x=>x.Id==id)==true?Selected.InvokeAsync(id):Task.CompletedTask;
+ private Task ChangeStatus(string value){status=value;return SearchAsync();}
+ private Task ChangePriority(string value){priority=value;return SearchAsync();}
+ private Task ClearSearchAsync(){search="";return SearchAsync();}
+ private Task ClearFiltersAsync(){history=false;status=priority="";institutionId=assigneeId=null;return SearchAsync();}
+ private Task ClearAllAsync(){search="";return ClearFiltersAsync();}
+ private Task RemoveFilter(string key){if(key=="history")history=false;if(key=="status")status="";if(key=="priority")priority="";if(key=="institution")institutionId=null;if(key=="assignee")assigneeId=null;return SearchAsync();}
+
     [Parameter] public SupportContextResponse Context { get; set; } = default!;
     [Parameter] public bool SelectionLocked { get; set; }
     [Parameter] public int? SelectedId { get; set; }
@@ -35,12 +47,12 @@ else if (data is { } rows)
     private int? institutionId, assigneeId;
     private bool history;
     private string search = "", status = "", priority = "";
-    private ElementReference searchElement;
+    private WorkspaceSearch? searchComponent;
     protected override Task OnInitializedAsync() => RefreshAsync();
-    public async Task RefreshAsync() { await RunAsync(async () => { var result = await Api.ListAsync(page, 20, Empty(search), history ? "Closed" : (Empty(status) ?? "Active"), Empty(priority), Context.CanReadGlobal ? institutionId : null, Context.CanReadGlobal ? assigneeId : null, Lifetime.Token); if (!Disposed) data = result; }); if (!Disposed) await InvokeAsync(StateHasChanged); }
+    public async Task RefreshAsync() { if(Busy){searchQueued=true;return;} await RunAsync(async () => { var result = await Api.ListAsync(page, 20, Empty(search), history ? "Closed" : (Empty(status) ?? "Active"), Empty(priority), Context.CanReadGlobal ? institutionId : null, Context.CanReadGlobal ? assigneeId : null, Lifetime.Token); if (!Disposed) data = result; }); if(searchQueued && !Disposed){searchQueued=false;page=1;await RefreshAsync();return;} if (!Disposed) await InvokeAsync(StateHasChanged); }
     private static string? Empty(string value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     private async Task TabAsync(bool value) { if (Busy || Disposed) return; history = value; page = 1; await RefreshAsync(); }
-    private async Task SearchAsync() { page = 1; await RefreshAsync(); }
+    private async Task SearchAsync() { if(Busy){searchQueued=true;return;} page = 1; await RefreshAsync(); }
     private async Task PageAsync(int delta) { page += delta; await RefreshAsync(); }
-    public Task FocusAsync() => searchElement.FocusAsync().AsTask();
+    public Task FocusAsync() => searchComponent is null ? Task.CompletedTask : searchComponent.FocusAsync().AsTask();
 }

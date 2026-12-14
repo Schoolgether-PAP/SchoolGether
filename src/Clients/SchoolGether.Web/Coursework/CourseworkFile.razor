@@ -1,0 +1,89 @@
+@using Microsoft.JSInterop
+@using SchoolGether.ApiClient.Coursework
+@using SchoolGether.Contracts.Learning
+@inject CourseworkApiClient Api
+@inject IdentitySession Session
+@inject AccountChangeGuard AccountGuard
+@inject IJSRuntime JS
+@implements IDisposable
+<NavigationLock ConfirmExternalNavigation="@(busy || uncertain)" OnBeforeInternalNavigation="BeforeNavigation" />
+<div class="coursework-file">
+ @if (Enabled)
+ {
+  @if (File is { } file) { <button type="button" @onclick="Download" disabled="@(busy || Disabled)">@T("DownloadFile"): @file.Name (@(Math.Max(1, file.Size / 1024)) KB)</button> }
+  @if (CanUpload)
+  {
+   <label>@T(File is null ? "ChooseFile" : "ReplaceFile") <InputFile OnChange="Choose" accept=".pdf,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.webp" disabled="@(busy || uncertain || Disabled)" /></label>
+   <small>@T("FileLimits")</small>
+   @if (selected is not null) { <button type="button" @onclick="Upload" disabled="@(busy || Disabled)">@T(uncertain ? "RetryFile" : "UploadFile")</button><button type="button" @onclick="CancelSelection" disabled="@(busy || uncertain)">@T("Cancel")</button> }
+  }
+ }
+ else if (File is { } unavailable) { <span>@unavailable.Name</span><small>@T("FilesDisabled")</small> }
+ @if (uncertain) { <p role="status">@T("FilePending")</p> }
+ @if (error is not null) { <p role="alert">@error</p> }
+</div>
+@code {
+ [Parameter] public int TaskId { get; set; }
+ [Parameter] public bool Submission { get; set; }
+ [Parameter] public int? StudentId { get; set; }
+ [Parameter] public long Version { get; set; }
+ [Parameter] public LearningMaterialFileResponse? File { get; set; }
+ [Parameter] public bool CanUpload { get; set; }
+ [Parameter] public bool Enabled { get; set; }
+ [Parameter] public bool Disabled { get; set; }
+ [Parameter] public EventCallback Updated { get; set; }
+ [Parameter] public EventCallback<bool> BlockingChanged { get; set; }
+ IBrowserFile? selected; Guid key; long version, generation; bool busy, uncertain; string? error; IDisposable? guard;
+ readonly CancellationTokenSource lifetime = new();
+ bool Active => !lifetime.IsCancellationRequested && generation == Session.Generation;
+ static string T(string key) => CourseworkMessages.Get(key);
+ protected override void OnInitialized() { generation = Session.Generation; guard = AccountGuard.Register(() => (busy || uncertain, selected is not null)); Session.Changed += SessionChanged; }
+ void SessionChanged() { if (generation != Session.Generation) lifetime.Cancel(); }
+ async Task Choose(InputFileChangeEventArgs e)
+ {
+  if (!Enabled || !CanUpload || !Active || busy || uncertain || Disabled) return;
+  error = null; selected = null;
+  if (e.File.Size is <= 0 or > 10 * 1024 * 1024) { error = T("FileTooLarge"); await BlockingChanged.InvokeAsync(false); return; }
+  selected = e.File; key = Guid.NewGuid(); version = Version; await BlockingChanged.InvokeAsync(true);
+ }
+ async Task Upload()
+ {
+  if (!Enabled || !CanUpload || !Active || busy || Disabled || selected is null) return;
+  busy = true; error = null;
+  try
+  {
+   Task<Stream> Open(CancellationToken token) => Task.FromResult<Stream>(selected.OpenReadStream(10 * 1024 * 1024, token));
+   if (Submission) await Api.UploadSubmissionFileAsync(TaskId, version, key, selected.Name, Open, lifetime.Token);
+   else await Api.UploadTaskFileAsync(TaskId, version, key, selected.Name, Open, lifetime.Token);
+   if (!Active) return; uncertain = false; selected = null; await Updated.InvokeAsync();
+  }
+  catch (IdentityApiException ex)
+  {
+   if (!Active) return;
+   if ((int)ex.StatusCode.GetValueOrDefault() >= 500) uncertain = true;
+   else if ((int)ex.StatusCode.GetValueOrDefault() == 409) { uncertain = false; selected = null; await Updated.InvokeAsync(); }
+   error = ex.Message;
+  }
+  catch (Exception ex) when (ex is HttpRequestException or IOException or OperationCanceledException) { if (Active) { uncertain = true; error = T("FilePending"); } }
+  catch (ArgumentException) { if (Active) error = T("InvalidFile"); }
+  catch (SessionExpiredException) { if (Active) error = T("Failure"); }
+  finally { if (Active) { busy = false; await BlockingChanged.InvokeAsync(uncertain || selected is not null); } }
+ }
+ async Task Download()
+ {
+  if (!Enabled || !Active || busy || Disabled || File is null) return;
+  busy = true; error = null; await BlockingChanged.InvokeAsync(true);
+  try
+  {
+   var result = await Api.DownloadFileAsync(TaskId, Submission, StudentId, lifetime.Token); if (!Active) return;
+   using var content = new MemoryStream(result.Content); using var reference = new DotNetStreamReference(content);
+   await using var module = await JS.InvokeAsync<IJSObjectReference>("import", lifetime.Token, "./support-download.js");
+   if (Active) await module.InvokeVoidAsync("download", lifetime.Token, File.Name, result.ContentType, reference);
+  }
+  catch (Exception ex) when (ex is HttpRequestException or IOException or OperationCanceledException or JSException or SessionExpiredException) { if (Active) error = T("Failure"); }
+  finally { if (Active) { busy = false; await BlockingChanged.InvokeAsync(uncertain || selected is not null); } }
+ }
+ async Task CancelSelection() { if (busy || uncertain) return; selected = null; error = null; await BlockingChanged.InvokeAsync(false); }
+ void BeforeNavigation(LocationChangingContext context) { if (busy || uncertain) { context.PreventNavigation(); error = T("FilePending"); } }
+ public void Dispose() { guard?.Dispose(); Session.Changed -= SessionChanged; lifetime.Cancel(); lifetime.Dispose(); }
+}

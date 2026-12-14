@@ -4,7 +4,7 @@ Contexto do projeto para agentes de código (Codex e outros). Ler antes de alter
 
 ## 1. Resumo
 
-**SchoolGether** (antes SchoolTogether) é uma plataforma educativa para instituições de ensino, com foco em faculdades e politécnicos: **app móvel + site + API partilhada**, todos sobre a mesma base de dados.
+**SchoolGether** (antes SchoolTogether) é uma plataforma educativa para instituições de ensino, com foco no apoio ao professor e aos alunos: **app móvel + site + API partilhada**, todos sobre a mesma base de dados.
 
 Identidade confirmada pelo utilizador em 2026-10-13: **SaguiLearn é a empresa que desenvolve e disponibiliza o produto SchoolGether**. Apresentar a empresa nas áreas institucionais/Sobre nós e conservar SchoolGether como nome da aplicação. Isto não confirma constituição jurídica, firma registada, NIF ou CAE oficialmente atribuídos; os textos de objetivo/objeto social e enquadramentos CAE são propostas para o projeto.
 
@@ -12,19 +12,17 @@ Identidade confirmada pelo utilizador em 2026-10-13: **SaguiLearn é a empresa q
 - Sem objetivo comercial por agora: o objetivo é um **produto funcional, demonstrável e bem estruturado**.
 - Prioridades: código claro, simples e bem explicado. Preferir soluções simples a soluções "espertas".
 
-## 2. Funcionalidades (MVP da PAP)
+## 2. Direção atual — aprovada em 2026-11-09
 
-- Login e perfis (administrador da instituição, docente, aluno), com várias instituições.
-- Instituições, cursos, unidades curriculares e inscrições.
-- Biblioteca: materiais próprios e livros de exemplo (editoras parceiras só em demonstração).
-- Testes e atividades. **O docente define a avaliação, as regras e os pontos por atividade**, dentro de limites definidos pela instituição.
-- Competências com níveis de domínio, gamificação (XP, níveis, medalhas, sequências), portefólio e credenciais.
-- Avaliação dos materiais pelos alunos.
-- Stand: partilha gratuita de materiais entre instituições.
-- Modo offline na app (primeiro só leitura de materiais descarregados) e acessibilidade (WCAG 2.2 AA). Requisito de 2026-10-14: materiais protegidos devem permitir leitura autorizada dentro da app, sem disponibilizar um ficheiro comum na pasta Downloads nem exportação/partilha livre. Todos os materiais disponibilizados pela SaguiLearn/SchoolGether são protegidos; nos materiais disponibilizados pelo professor, ele escolhe protegido ou não protegido, respeitando os direitos existentes. Não protegido não significa público nem comercialização autorizada. A referência Netflix exprime a experiência pretendida, não uma equivalência técnica de DRM. Ver `docs/offline-rights.md`; arquitetura, formatos e regras de licença ainda por definir.
-- Site com as mesmas funcionalidades da app.
-
-Fora do âmbito por agora: iOS, tutor com IA, notificações push, LTI/Moodle, acordos reais com editoras, faturação real.
+- Prioridade ao site e às ferramentas docentes: planificação, preparação de aulas, materiais enviados pelos professores, atividades, avaliação, feedback e acompanhamento dos alunos.
+- Não implementar catálogo de livros da SaguiLearn nem seleção de livros na adesão. O catálogo nunca foi implementado; documentos antigos descrevem a proposta anterior.
+- Calendário partilhado: direção e funcionários autorizados publicam; professores propõem eventos para aprovação. Permissões de funcionários serão especificadas antes da implementação.
+- Manutenção é módulo adicional pago: avarias de equipamentos encaminhadas ao departamento da escola. Suporte SaguiLearn é separado.
+- Anuidades de demonstração 1 750/2 950/4 000 EUR; nomes Essencial/Profissional/Institucional. Decisão inicial delegada ao implementador: 20/50/100 lugares docentes, alunos/responsáveis incluídos. Os limites comerciais precisam de validação; armazenamento não é ilimitado.
+- Pacotes de horas para formação/configuração/assistência, sem consumir horas na correção de defeitos do produto. Preços de módulos/horas usados nas projeções são hipóteses, ainda não implementadas como oferta.
+- Sem cobranças reais ou renovação automática na PAP. Subscrições antigas conservam preço, período e quota; nada de conversão ou faturação retroativa.
+- Materiais docentes continuam sujeitos às permissões por instituição e à escolha de proteção; acessibilidade e offline protegido continuam por implementar. Gamificação, stand e portefólio não são prioridades atuais.
+- Requisitos e primeira entrega: docs/superpowers/specs/2026-11-09-teacher-focus.md. Esta direção substitui propostas anteriores de livros e preços mensais.
 
 ## 3. Stack e decisões fixas (não alterar sem discussão)
 
@@ -41,7 +39,7 @@ Fora do âmbito por agora: iOS, tutor com IA, notificações push, LTI/Moodle, a
 | Autenticação | JWT de curta duração + refresh token; papéis `PlatformAdmin`, `InstitutionAdmin`, `Teacher`, `Student` |
 | Multi-instituição | `institution_id` em todas as tabelas de dados de cliente + filtro global no EF Core |
 | Contas | Uma instituição por conta. Professores/alunos e restantes responsáveis são criados pelos administradores. Implementado localmente em 2026-10-15: adesão pública cria apenas a nova instituição e o primeiro `InstitutionAdmin`, com registo desativado por omissão e publicação dependente de revisão/CI. `PlatformAdmin` é global, sem instituição |
-| Alojamento (demonstração) | API no MonsterASP.NET (gratuito), MySQL no Aiven (gratuito), site no GitHub Pages |
+| Alojamento (demonstração) | API no MonsterASP.NET (gratuito), TiDB compatível com MySQL (Starter gratuito), site no GitHub Pages |
 | Pontos e regras | Tabelas `activity`, `grading_rule` (JSON versionado) e `reward`; `xp_event` guarda a versão da regra usada |
 
 ## 4. Estrutura da solução
@@ -117,10 +115,13 @@ dotnet run --project src/Backend/SchoolGether.Api
 
 ## 8. Estado atual e continuidade
 
+Atualização de 2026-11-26: o estado atual está em colaboracao-ia/ESTADO.md. Base recente: feature/learning-materials 9ff7277; correções em feature/learning-workspace-reliability. Adesão completa, temas, menus, calendário, inscrições/atribuições, planificações e materiais de texto/HTTPS estão implementados. As inscrições já estão integradas neste percurso. Faltam ficheiros privados, atividades, entregas, feedback, configuração de avaliação e áreas móveis. Migrações novas ainda não publicadas. Os parágrafos seguintes são históricos: não usar os preços nem as pendências antigas como estado atual.
+
+
 - Empresa: SaguiLearn; produto: SchoolGether. Identidade visual B e paleta da logo aprovadas; referência PHC GO. Dashboard individual por administrador, com dados reais e preferências persistidas.
 - Entregues: Identity (login/refresh/logout/papéis/isolamento), painel global master/permissões/instituições/auditoria e adesão pública com configuração institucional e gestão inicial de Teacher/Student. Perfis atuais não substituem painéis académicos completos.
 - Demonstração publicada: https://schoolgether-pap.github.io/SchoolGether/ e https://schoolgether-api.runasp.net/. PR6 integrado em develop (7f9354a); API/site publicados em 2026-10-15, seis migrações no Aiven. Onboarding ativado só na configuração privada, desativado por omissão no código. Segredos fora do Git. Evidência operacional em docs/deployment.md e docs/public-onboarding.md.
-- Planos fictícios: 59/149/299 € por mês; capacidade de 100/350/1150 contas. Sem cobranças reais.
+- Histórico anterior a 09/11, substituído pelas anuidades da secção 2: planos fictícios 59/149/299 € por mês; capacidade de 100/350/1150 contas. Sem cobranças reais.
 - PR #8 do suporte integrado em develop (5eb7305); CI do head revisto aprovado. Ativação online ainda depende dos requisitos operacionais. PR #9 do painel institucional integrado; visual atual, configuração e gestão inicial de utilizadores são a referência para os módulos académicos.
 - Catálogo de cursos PR #10 e unidades curriculares PR #11 integrados em develop (`8fe24bf`), sem nova publicação. Disciplinas por ano e turmas implementadas localmente: StudyYear distinto de AcademicYear, seleção manual de 1–100 disciplinas do mesmo curso/ano, arquivo/restauro e consulta sob curso arquivado. Legadas ficam Por organizar; ano usado em turma fica fixo. InstitutionAdmin da própria instituição; UI conserva rascunhos/seleção em 409 com revisão explícita e congela pedido/chave após criação incerta, inclusive retry403/429. Ver docs/academic-classes.md e docs/academic-course-units.md. Próximo: inscrições; materiais/livros futuros autorizados pelo contexto turma/disciplina/ano; ecrãs MAUI depois. Revisão/CI precedem integração/publicação.
 - Suporte: Teacher abre/vê os próprios pedidos; InstitutionAdmin abre/vê os da sua instituição; Student sem acesso. Administradores globais dependem de support.read/support.manage (só master delega). Anexos privados, notas internas separadas, chat em tempo real, fecho definitivo e histórico. Support desativado por omissão; publicação só após CI/revisão e validações operacionais.

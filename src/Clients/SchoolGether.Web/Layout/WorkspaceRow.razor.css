@@ -1,0 +1,11 @@
+.workspace-row {position:relative;display:flex;align-items:center;gap:1rem;isolation:isolate;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:.9rem 1rem;min-width:0}
+.workspace-row:hover {border-color:var(--brand-ink)}
+.workspace-row:has(details[open]) {z-index:5}
+.workspace-row:focus-within {outline:2px solid var(--brand-ink);outline-offset:3px}
+button.workspace-row-open {display:flex;align-items:center;gap:1rem;flex:1;min-width:0;min-height:44px;padding:0;border:0;border-radius:0;background:transparent;color:var(--text);font:inherit;text-align:left;box-shadow:none;cursor:pointer}
+button.workspace-row-open:hover:enabled {background:transparent;box-shadow:none}
+button.workspace-row-open::after {content:"";position:absolute;inset:0;border-radius:8px;z-index:1}
+button.workspace-row-open:focus-visible {outline:none}
+button.workspace-row-open:disabled {cursor:wait}
+.workspace-row-actions {position:relative;z-index:2;display:flex;align-items:center;gap:.5rem;flex-shrink:0}
+@media(max-width:600px) {.workspace-row {gap:.6rem;padding:.8rem}button.workspace-row-open {gap:.75rem;flex-wrap:wrap}}

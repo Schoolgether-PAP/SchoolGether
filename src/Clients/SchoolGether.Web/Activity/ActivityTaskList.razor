@@ -1,0 +1,33 @@
+@using System.Globalization
+@using SchoolGether.Contracts.Coursework
+@{ var renderedOpened = Opened; }
+<ul class="activity-task-list">
+@foreach (var item in Items)
+{
+    <li @key="item.TaskId"><WorkspaceRow OnOpen="() => renderedOpened.InvokeAsync(item)"><ChildContent>
+        <span class="activity-subject" aria-hidden="true">@(new string(item.UnitName.Where(char.IsLetter).Take(3).ToArray()).ToUpperInvariant())</span>
+        <span class="activity-task-copy"><strong>@item.Title</strong><span>@item.UnitName · @item.ClassName</span>
+        @if (Mode == "results")
+        {
+            @if (item.AssessmentNumber is { } grade)
+            {
+                <span class="activity-result">@grade.ToString(item.Scale?.DecimalPlaces is { } places ? $"F{places}" : "0.##", Pt)@if (item.Scale is { Kind: "Numeric" } scale) { <span> / @scale.Maximum?.ToString("0.##", Pt) · @scale.Name (@scale.Minimum?.ToString("0.##", Pt)–@scale.Maximum?.ToString("0.##", Pt))</span> }</span>
+            }
+            else if (!string.IsNullOrEmpty(item.AssessmentLabel)) { <span class="activity-result">@item.AssessmentLabel @if (item.Scale is not null) { <span>· @item.Scale.Name</span> }</span> }
+            @if (!string.IsNullOrWhiteSpace(item.Feedback)) { <span class="activity-feedback">@item.Feedback</span> }
+        }
+        else { <span>@ActivityMessages.Get("Due"): @SchoolGether.Web.Calendar.CalendarLayout.Local(new DateTimeOffset(DateTime.SpecifyKind(item.DueAtUtc, DateTimeKind.Utc))).ToString("d MMM · HH:mm", Pt)</span> }
+        </span>
+        @if (Mode == "reviews") { <span class="activity-state">@string.Format(Pt, ActivityMessages.Get("PendingReviews"), item.PendingReviews)</span> }
+        else if (Mode == "pending" && item.DueAtUtc < Now) { <span class="activity-state activity-late">@ActivityMessages.Get("Overdue")</span> }
+        else if (Mode == "pending" && item.IsDraft) { <span class="activity-state">@ActivityMessages.Get("Draft")</span> }
+    </ChildContent></WorkspaceRow></li>
+}
+</ul>
+@code {
+    static readonly CultureInfo Pt = CultureInfo.GetCultureInfo("pt-PT");
+    [Parameter] public IReadOnlyList<CourseworkActivityItemResponse> Items { get; set; } = [];
+    [Parameter] public string Mode { get; set; } = "pending";
+    [Parameter] public DateTime Now { get; set; }
+    [Parameter] public EventCallback<CourseworkActivityItemResponse> Opened { get; set; }
+}

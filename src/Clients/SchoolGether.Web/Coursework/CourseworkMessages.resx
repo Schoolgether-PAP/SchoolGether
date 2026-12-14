@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+ <data name="BackToClass" xml:space="preserve"><value>Voltar à turma</value></data>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader><resheader name="version"><value>2.0</value></resheader><resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader><resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Tarefas</value></data><data name="Year" xml:space="preserve"><value>Ano letivo</value></data><data name="Load" xml:space="preserve"><value>Ver ano</value></data><data name="All" xml:space="preserve"><value>Todas</value></data><data name="Empty" xml:space="preserve"><value>Não há tarefas para este filtro.</value></data><data name="New" xml:space="preserve"><value>Nova tarefa</value></data><data name="Edit" xml:space="preserve"><value>Editar</value></data><data name="Publish" xml:space="preserve"><value>Publicar</value></data><data name="Archive" xml:space="preserve"><value>Arquivar</value></data><data name="Draft" xml:space="preserve"><value>Rascunho</value></data><data name="Published" xml:space="preserve"><value>Publicada</value></data><data name="Due" xml:space="preserve"><value>Prazo</value></data><data name="Context" xml:space="preserve"><value>Turma e disciplina</value></data><data name="Choose" xml:space="preserve"><value>Selecionar</value></data><data name="Name" xml:space="preserve"><value>Título</value></data><data name="Instructions" xml:space="preserve"><value>Instruções</value></data><data name="Save" xml:space="preserve"><value>Guardar</value></data><data name="Cancel" xml:space="preserve"><value>Cancelar</value></data><data name="Previous" xml:space="preserve"><value>Anterior</value></data><data name="Next" xml:space="preserve"><value>Seguinte</value></data><data name="Open" xml:space="preserve"><value>Abrir</value></data><data name="Back" xml:space="preserve"><value>Voltar</value></data><data name="Answer" xml:space="preserve"><value>Resposta</value></data><data name="Submit" xml:space="preserve"><value>Enviar resposta</value></data><data name="Submitted" xml:space="preserve"><value>Resposta enviada</value></data><data name="Late" xml:space="preserve"><value>Entrega atrasada</value></data><data name="Feedback" xml:space="preserve"><value>Feedback</value></data><data name="Submissions" xml:space="preserve"><value>Entregas</value></data><data name="Student" xml:space="preserve"><value>Aluno</value></data><data name="Failure" xml:space="preserve"><value>Não foi possível concluir. Verifique a ligação e tente novamente.</value></data><data name="Conflict" xml:space="preserve"><value>Os dados mudaram. Atualize antes de tentar novamente.</value></data><data name="Pending" xml:space="preserve"><value>Existe uma operação pendente. Conclua-a antes de sair; se apenas selecionou um ficheiro, pode cancelar a seleção.</value></data><data name="Discard" xml:space="preserve"><value>Descartar as alterações não guardadas?</value></data><data name="ConfirmArchive" xml:space="preserve"><value>Arquivar esta tarefa? As entregas serão preservadas.</value></data><data name="ConfirmSubmit" xml:space="preserve"><value>Enviar a resposta? Depois de enviada não poderá alterá-la.</value></data><data name="InvalidTime" xml:space="preserve"><value>A data e hora são inválidas neste fuso horário.</value></data><data name="Zone" xml:space="preserve"><value>Fuso horário do navegador</value></data>
+  <data name="SubmissionUnavailable" xml:space="preserve"><value>O resultado do envio não pode ser confirmado porque esta tarefa já não está acessível. Uma resposta que tenha sido enviada permanece guardada.</value></data>
+  <data name="LeaveUnavailable" xml:space="preserve"><value>Fechar tarefa indisponível</value></data>
+  <data name="ConfirmLeaveUnavailable" xml:space="preserve"><value>Fechar sem confirmar o resultado do envio? Não será enviada outra resposta. Se recuperar o acesso, volte a abrir a tarefa para consultar o estado guardado.</value></data>
+<data name="DownloadFile"><value>Descarregar anexo</value></data><data name="ChooseFile"><value>Anexar ficheiro</value></data><data name="ReplaceFile"><value>Substituir anexo do rascunho</value></data><data name="FileLimits"><value>Um anexo, até 10 MB. PDF, DOCX, XLSX, PPTX, PNG, JPEG ou WebP. Materiais e tarefas partilham 100 MB por instituição.</value></data><data name="UploadFile"><value>Enviar anexo</value></data><data name="RetryFile"><value>Confirmar envio</value></data><data name="FilePending"><value>O envio ainda não foi confirmado. Confirme com o mesmo ficheiro antes de mudar de conta ou sair.</value></data><data name="FileTooLarge"><value>Escolha um ficheiro não vazio, com um máximo de 10 MB.</value></data><data name="InvalidFile"><value>Escolha um ficheiro com um nome válido e um dos formatos indicados.</value></data><data name="FilesDisabled"><value>Os anexos estão temporariamente indisponíveis.</value></data><data name="SaveBeforeFile"><value>Guarde o rascunho para poder anexar um ficheiro. Pode entregar apenas o ficheiro, sem texto.</value></data><data name="QualitativeScale"><value>Escala por menções</value></data><data name="RemoveAssessment"><value>Retirar avaliação</value></data><data name="DefaultQualitativeName"><value>Menções</value></data><data name="InvalidAssessment"><value>Introduza uma avaliação válida. Pode guardar só um comentário.</value></data><data name="SaveScale"><value>Guardar escala</value></data><data name="DefaultNumericName"><value>Valores</value></data><data name="ScaleMaximum"><value>Valor máximo</value></data><data name="ScaleLabels"><value>Menções: uma por linha, entre 2 e 20</value></data><data name="NumericScale"><value>Escala numérica</value></data><data name="AssessmentPending"><value>A gravação ainda não foi confirmada. Confirme o resultado antes de sair.</value></data><data name="ConfirmRemoveAssessment"><value>Retirar a nota e o comentário desta entrega?</value></data><data name="AssessmentScale"><value>Escala de avaliação</value></data><data name="ConfirmAssessment"><value>Confirmar gravação</value></data><data name="DecimalPlaces"><value>Casas decimais</value></data><data name="SaveAssessment"><value>Guardar avaliação</value></data><data name="NoGrade"><value>Sem nota</value></data><data name="ConfigureScale"><value>Configurar avaliação</value></data><data name="ScaleMinimum"><value>Valor mínimo</value></data><data name="ScaleName"><value>Nome da escala</value></data><data name="Assessment"><value>Avaliação</value></data><data name="ScaleLocksOnPublish"><value>Defina a escala antes de publicar. Depois de publicada, a escala fica fixa.</value></data><data name="ConfirmClearGrade"><value>Retirar a nota anterior e guardar apenas o comentário?</value></data><data name="InvalidScale"><value>Verifique os limites, as casas decimais e as menções da escala.</value></data><data name="ScaleType"><value>Tipo de avaliação</value></data><data name="FeedbackOnly"><value>Apenas feedback</value></data><data name="ReloadAssessment"><value>Carregar dados atuais</value></data><data name="MyWork"><value>O meu trabalho</value></data><data name="Actions"><value>Ações da tarefa</value></data>  <data name="SearchTitle"><value>Pesquisar por título</value></data>
+  <data name="Status"><value>Estado</value></data>
+  <data name="AllStates"><value>Todos os estados</value></data>
+  <data name="PendingTasks"><value>Por entregar</value></data>
+  <data name="OverdueTasks"><value>Em atraso</value></data>
+  <data name="SubmittedTasks"><value>Entregues</value></data>
+  <data name="ApplyFilters"><value>Aplicar filtros</value></data>
+  <data name="NoFilterResults"><value>Não existem tarefas com estes filtros.</value></data>
+  <data name="Loading"><value>A carregar tarefas…</value></data>
+  <data name="EditTask"><value>Editar tarefa</value></data>
+  <data name="EditorClose"><value>Fechar</value></data>
+  <data name="EditorSaveChanges"><value>Guardar alterações</value></data>
+  <data name="EditorSaveDraft"><value>Guardar rascunho</value></data>
+  <data name="EditorRetrySave"><value>Confirmar gravação</value></data>
+  <data name="EditorPublish"><value>Publicar tarefa</value></data>
+  <data name="EditorRetryPublish"><value>Confirmar publicação</value></data>
+  <data name="EditorUnsaved"><value>Rascunho ainda não guardado</value></data>
+  <data name="EditorUnsavedChanges"><value>Existem alterações por guardar</value></data>
+  <data name="EditorPublished"><value>Tarefa publicada</value></data>
+  <data name="EditorSaved"><value>Rascunho guardado</value></data>
+  <data name="EditorDetails"><value>Detalhes</value></data>
+  <data name="EditorAttachment"><value>Anexo</value></data>
+  <data name="EditorDeadline"><value>Prazo de entrega</value></data>
+  <data name="EditorPublication"><value>Publicação</value></data>
+  <data name="EditorVisible"><value>A tarefa está disponível para os alunos autorizados da turma.</value></data>
+  <data name="EditorDraftPrivate"><value>O rascunho fica privado até publicar a tarefa.</value></data>
+  <data name="EditorSaveBeforePublish"><value>Guarde os detalhes antes de publicar ou preparar os restantes elementos.</value></data>
+  <data name="EditorSaveBeforeAttachment"><value>Guarde primeiro o rascunho para adicionar um anexo.</value></data>
+  <data name="EditorSaveBeforeScale"><value>Guarde o rascunho para escolher uma escala numérica ou por menções.</value></data>
+  <data name="EditorSaveScaleFirst"><value>Guarde ou cancele as alterações à avaliação antes de publicar.</value></data>
+  <data name="EditorPreview"><value>Como o aluno vai ver</value></data>
+  <data name="EditorPreviewTitle"><value>Título da tarefa</value></data>
+  <data name="EditorPreviewNote"><value>Pré-visualização do resumo. O aluno terá acesso depois da publicação.</value></data>
+  <data name="EditorLatePolicy"><value>As entregas após o prazo são aceites e assinaladas como atrasadas.</value></data>
+  <data name="EditorPublishPending"><value>A publicação ainda não foi confirmada. Use Confirmar publicação antes de sair.</value></data>
+  <data name="EditorConflict"><value>Esta tarefa foi alterada noutro separador. Carregue os dados atuais para rever as alterações antes de guardar ou publicar.</value></data>
+<data name="Class"><value>Turma</value></data>
+<data name="Subject"><value>Disciplina</value></data>
+<data name="AllClasses"><value>Todas as turmas</value></data>
+<data name="AllSubjects"><value>Todas as disciplinas</value></data>
+<data name="SearchAllYears"><value>Todos os anos letivos</value></data>
+<data name="AnyDeadline"><value>Qualquer prazo</value></data>
+<data name="ThisWeek"><value>Terminam esta semana</value></data>
+<data name="Upcoming"><value>Por terminar</value></data>
+<data name="DeadlinePassed"><value>Prazo terminado</value></data>
+<data name="UnifiedSearchHint"><value>Pesquisar por título, disciplina ou turma</value></data>
+<data name="TaskCount"><value>{0} tarefas</value></data>
+<data name="ReviewsPending"><value>Por corrigir</value></data>
+<data name="ReviewsInTasks"><value>em {0} tarefas</value></data>
+<data name="ActiveTasks"><value>A decorrer</value></data>
+<data name="Drafts"><value>Rascunhos</value></data>
+<data name="TaskEmptyHelp"><value>Não existem tarefas com esta pesquisa e estes filtros. Experimente remover filtros ou pesquisar em todos os anos letivos.</value></data>
+<data name="CreateQueryTask"><value>Criar tarefa «{0}»</value></data>
+</root>

@@ -5,6 +5,10 @@ namespace SchoolGether.Web.Support;
 public abstract class SupportView : ComponentBase, IDisposable
 {
     [Inject] protected IdentitySession Session { get; set; } = default!;
+    [Inject] protected SchoolGether.Web.Identity.AccountChangeGuard AccountGuard { get; set; } = default!;
+    private IDisposable? accountGuardRegistration;
+    protected virtual bool HasAccountDraft => false;
+    protected virtual bool HasPendingAccountWrite => false;
     protected CancellationTokenSource Lifetime { get; } = new();
     [Parameter] public EventCallback<bool> BusyChanged { get; set; }
     protected bool Disposed { get; private set; }
@@ -13,6 +17,8 @@ public abstract class SupportView : ComponentBase, IDisposable
     protected static string T(string key) => UiMessages.Get(key);
     protected static string Label(string value) => T("Support" + value);
     protected static string Date(DateTime value) => value.ToLocalTime().ToString("g", System.Globalization.CultureInfo.GetCultureInfo("pt-PT"));
+    protected override void OnInitialized()
+        => accountGuardRegistration = AccountGuard.Register(() => (Busy || HasPendingAccountWrite, HasAccountDraft));
     protected async Task<bool> RunAsync(Func<Task> action)
     {
         if (Busy || Disposed) return false;
@@ -35,5 +41,5 @@ public abstract class SupportView : ComponentBase, IDisposable
         HttpRequestException or OperationCanceledException => "NetworkError",
         _ => "ServiceError"
     });
-    public virtual void Dispose() { Disposed = true; Lifetime.Cancel(); Lifetime.Dispose(); }
+    public virtual void Dispose() { accountGuardRegistration?.Dispose(); Disposed = true; Lifetime.Cancel(); Lifetime.Dispose(); }
 }

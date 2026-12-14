@@ -3,22 +3,21 @@
 @using SchoolGether.Contracts.Billing
 @inherits InstitutionView
 @inject InstitutionApiClient Api
-<div class="institution-shell" @onkeydown="HandleKeyAsync">
+<div class="institution-shell teams-workspace" @onkeydown="HandleKeyAsync">
     <header class="institution-header">
-        <div class="institution-brand"><img src="images/schoolgether-logo.jpeg" alt="@T("LogoAlternative")" /><span>@T("InstitutionArea")</span></div>
-        <button class="menu-toggle" type="button" aria-expanded="@(menuOpen ? "true" : "false")" aria-controls="institution-navigation" @ref="menuToggle" @onclick="() => menuOpen = !menuOpen">@T(menuOpen ? "InstitutionCloseMenu" : "InstitutionOpenMenu")</button>
+        <a class="workspace-brand" href="../"><img src="images/schoolgether-badge.png" alt="SchoolGether" /><strong>@T("Brand")</strong></a>
+        <WorkspaceAccountMenu Name="@(Session.Account?.Name ?? "")" Role="@T("RoleInstitutionAdmin")" Busy="@Busy" ProfileRequested='() => NavigateAsync("InstitutionProfile")' SignOut="LeaveAsync" /><button class="menu-toggle" type="button" aria-expanded="@(menuOpen ? "true" : "false")" aria-controls="institution-navigation" @ref="menuToggle" @onclick="() => menuOpen = !menuOpen">@T(menuOpen ? "InstitutionCloseMenu" : "InstitutionOpenMenu")</button>
     </header>
     @if (Active)
     {
         <aside class="institution-sidebar @(menuOpen ? "menu-open" : "")" id="institution-navigation">
             @if (setup is not null) { <p class="sidebar-institution">@setup.Name</p> }
             <nav aria-label="@T("InstitutionAreas")">
-                @foreach (var item in Areas)
+                @foreach (var item in Areas.Where(item => item != "InstitutionProfile"))
                 {
-                    <button type="button" disabled="@(Busy || !CanNavigate(item))" aria-current="@(area == item ? "page" : null)" @onclick="() => NavigateAsync(item)">@T(item)</button>
+                    <button type="button" class="@(item is "Support" or "InstitutionSetup" ? "workspace-nav-divider" : null)" disabled="@(Busy || !CanNavigate(item))" title="@T(item)" aria-current="@(area == item ? "page" : null)" @onclick="() => NavigateAsync(item)"><WorkspaceIcon Name="@item" /><span>@T(item)</span></button>
                 }
             </nav>
-            <div class="sidebar-account"><span>@Session.Account?.Name</span><button type="button" @onclick="LeaveAsync">@T("SignOut")</button></div>
         </aside>
         <main class="institution-content @(area == "Support" ? "institution-support" : "")" aria-busy="@(Busy ? "true" : "false")">
             @if (Error is not null)
@@ -30,6 +29,7 @@
                 @if (Error is null) { <p class="loading-state-panel" role="status">@T("Loading")</p> }
             }
             else if (area == "Support") { <SchoolGether.Web.Support.SupportWorkspace /> }
+            else if (area == "Calendar") { <SchoolGether.Web.Calendar.SchoolCalendar @ref="calendar" /> }
             else if (area == "InstitutionSetup")
             {
                 @if (!setup.IsComplete) { <p class="institution-note">@T("InstitutionSetupFirst")</p> }
@@ -54,6 +54,7 @@
                 <p class="page-introduction">@T("InstitutionOverviewHelp")</p>
                 <section class="institution-overview" aria-labelledby="institution-name">
                     <div class="overview-details">
+                        <img class="overview-school-logo" src="images/schoolgether-badge.png" alt="" />
                         <h2 id="institution-name">@setup.Name</h2>
                         <dl class="institution-facts">
                             <div><dt>@T("InstitutionYear")</dt><dd>@(setup.AcademicYear ?? T("InstitutionPending"))</dd></div>
@@ -64,15 +65,16 @@
                         <h3>@T("InstitutionPlan")</h3>
                         <p class="plan-name">@(subscription.Plan?.Name ?? T("InstitutionNoSubscription"))</p>
                         <dl class="capacity-metrics">
-                            <div><dt>@T("InstitutionUsedAccounts")</dt><dd>@subscription.UsedAccounts</dd></div>
+                            <div><dt>@T(subscription.Plan?.CapacityUnit == "Teachers" ? "InstitutionUsedTeachers" : "InstitutionUsedAccounts")</dt><dd>@subscription.UsedAccounts</dd></div>
                             @if (subscription.Plan is { } plan)
                             {
-                                <div><dt>@T("InstitutionAvailableAccounts")</dt><dd>@Math.Max(0, plan.AccountLimit - subscription.UsedAccounts)</dd></div>
+                                <div><dt>@T("InstitutionPlanPrice")</dt><dd>@SchoolGether.Web.Public.PublicLanding.Price(plan) @SchoolGether.Web.Public.PublicLanding.Period(plan)</dd></div>
+                                <div><dt>@T(plan.CapacityUnit == "Teachers" ? "InstitutionAvailableTeachers" : "InstitutionAvailableAccounts")</dt><dd>@Math.Max(0, plan.AccountLimit - subscription.UsedAccounts)</dd></div>
                             }
                         </dl>
                         @if (subscription.Plan is { } currentPlan)
                         {
-                            <p class="capacity-help">@UiMessages.Format("InstitutionAccountLimit", currentPlan.AccountLimit)</p>
+                            <p class="capacity-help">@UiMessages.Format(currentPlan.CapacityUnit == "Teachers" ? "InstitutionTeacherLimit" : "InstitutionAccountLimit", currentPlan.AccountLimit)</p>
                             @if (subscription.UsedAccounts > currentPlan.AccountLimit) { <p class="capacity-warning">@T("InstitutionOverCapacity")</p> }
                         }
                         else { <p class="capacity-help">@T("InstitutionNoCapacity")</p> }
@@ -82,9 +84,10 @@
                 <section class="institution-shortcuts" aria-labelledby="shortcut-title">
                     <h2 id="shortcut-title">@T("InstitutionQuickAccess")</h2>
                     <div class="shortcut-list">
-                        <button type="button" @onclick='() => NavigateAsync("InstitutionMembers")'><strong>@T("InstitutionManageMembers")</strong><span>@T("InstitutionMembersHelp")</span></button>
-                        <button type="button" @onclick='() => NavigateAsync("Support")'><strong>@T("InstitutionOpenSupport")</strong><span>@T("InstitutionSupportHelp")</span></button>
-                        <button type="button" @onclick='() => NavigateAsync("InstitutionSetup")'><strong>@T("InstitutionEditData")</strong><span>@T("InstitutionEditDataHelp")</span></button>
+                        <button type="button" @onclick='() => NavigateAsync("Courses")'><WorkspaceIcon Name="Courses" /><strong>@T("Courses")</strong><span>@T("AcademicWorkspaceHelp")</span></button>
+                        <button type="button" @onclick='() => NavigateAsync("InstitutionMembers")'><WorkspaceIcon Name="InstitutionMembers" /><strong>@T("InstitutionManageMembers")</strong><span>@T("InstitutionMembersHelp")</span></button>
+                        <button type="button" @onclick='() => NavigateAsync("Support")'><WorkspaceIcon Name="Support" /><strong>@T("InstitutionOpenSupport")</strong><span>@T("InstitutionSupportHelp")</span></button>
+                        <button type="button" @onclick='() => NavigateAsync("InstitutionSetup")'><WorkspaceIcon Name="InstitutionSetup" /><strong>@T("InstitutionEditData")</strong><span>@T("InstitutionEditDataHelp")</span></button>
                     </div>
                 </section>
             }
@@ -93,11 +96,12 @@
 </div>
 @code {
     [Parameter] public EventCallback SignOut { get; set; }
-    private static readonly string[] Areas = ["InstitutionSummary", "Courses", "InstitutionMembers", "Support", "InstitutionSetup", "InstitutionProfile"];
+    private static readonly string[] Areas = ["InstitutionSummary", "Courses", "InstitutionMembers", "Calendar", "Support", "InstitutionSetup", "InstitutionProfile"];
     private InstitutionSetupResponse? setup;
     private InstitutionSubscriptionResponse? subscription;
     private string area = "InstitutionSummary";
     private string? notice;
+    private SchoolGether.Web.Calendar.SchoolCalendar? calendar;
     private ElementReference heading, menuToggle;
     private bool focusHeading, menuOpen, loadingSetup;
     private bool CanNavigate(string next) => setup is not null && subscription is not null && (setup.IsComplete || next is "InstitutionSetup" or "InstitutionProfile");
@@ -126,6 +130,8 @@
     private async Task NavigateAsync(string next)
     {
         if (!Active || Busy || !CanNavigate(next)) return;
+        if (area == "Calendar" && next != area && calendar is not null && !await calendar.ConfirmLeaveAsync()) return;
+        if (!Active || Busy) return;
         area = next; menuOpen = false; Error = null; notice = null; focusHeading = true;
         if (next == "InstitutionSetup") {
             loadingSetup = true; Busy = true;

@@ -93,6 +93,102 @@ namespace SchoolGether.Infrastructure.Persistence.Migrations
                     b.ToTable("user_token", (string)null);
                 });
 
+            modelBuilder.Entity("SchoolGether.Domain.Academic.AcademicAssignment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AcademicYear")
+                        .IsRequired()
+                        .HasMaxLength(9)
+                        .HasColumnType("varchar(9)")
+                        .HasColumnName("academic_year");
+
+                    b.Property<int?>("ActiveTeacherId")
+                        .HasColumnType("int")
+                        .HasColumnName("active_teacher_id");
+
+                    b.Property<int>("ClassId")
+                        .HasColumnType("int")
+                        .HasColumnName("class_id");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("client_id");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int")
+                        .HasColumnName("course_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("CreationFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("creation_fingerprint");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("int")
+                        .HasColumnName("institution_id");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_active");
+
+                    b.Property<long>("RowVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("row_version");
+
+                    b.Property<int>("StudyYear")
+                        .HasColumnType("int")
+                        .HasColumnName("study_year");
+
+                    b.Property<int>("TeacherId")
+                        .HasColumnType("int")
+                        .HasColumnName("teacher_id");
+
+                    b.Property<int>("UnitId")
+                        .HasColumnType("int")
+                        .HasColumnName("unit_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InstitutionId", "ClientId")
+                        .IsUnique();
+
+                    b.HasIndex("InstitutionId", "TeacherId");
+
+                    b.HasIndex("InstitutionId", "CourseId", "UnitId");
+
+                    b.HasIndex("InstitutionId", "ClassId", "UnitId", "TeacherId")
+                        .IsUnique();
+
+                    b.HasIndex("InstitutionId", "CourseId", "StudyYear", "AcademicYear", "ClassId");
+
+                    b.ToTable("academic_assignment", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_assignment_active_slot", "(is_active = 1 AND active_teacher_id IS NOT NULL AND active_teacher_id = teacher_id) OR (is_active = 0 AND active_teacher_id IS NULL)");
+                        });
+                });
+
             modelBuilder.Entity("SchoolGether.Domain.Academic.AcademicClass", b =>
                 {
                     b.Property<int>("Id")
@@ -234,6 +330,99 @@ namespace SchoolGether.Infrastructure.Persistence.Migrations
                     b.HasIndex("InstitutionId", "CourseId", "UnitId");
 
                     b.ToTable("academic_class_unit", (string)null);
+                });
+
+            modelBuilder.Entity("SchoolGether.Domain.Academic.AcademicEnrolment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AcademicYear")
+                        .IsRequired()
+                        .HasMaxLength(9)
+                        .HasColumnType("varchar(9)")
+                        .HasColumnName("academic_year");
+
+                    b.Property<int?>("ActiveStudentId")
+                        .HasColumnType("int")
+                        .HasColumnName("active_student_id");
+
+                    b.Property<int>("ClassId")
+                        .HasColumnType("int")
+                        .HasColumnName("class_id");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("client_id");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int")
+                        .HasColumnName("course_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("CreationFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("creation_fingerprint");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("int")
+                        .HasColumnName("institution_id");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_active");
+
+                    b.Property<long>("RowVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("row_version");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int")
+                        .HasColumnName("student_id");
+
+                    b.Property<int>("StudyYear")
+                        .HasColumnType("int")
+                        .HasColumnName("study_year");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InstitutionId", "ClientId")
+                        .IsUnique();
+
+                    b.HasIndex("InstitutionId", "StudentId");
+
+                    b.HasIndex("InstitutionId", "ClassId", "StudentId")
+                        .IsUnique();
+
+                    b.HasIndex("InstitutionId", "CourseId", "AcademicYear", "ActiveStudentId")
+                        .IsUnique();
+
+                    b.HasIndex("InstitutionId", "CourseId", "StudyYear", "AcademicYear", "ClassId");
+
+                    b.ToTable("academic_enrolment", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_enrolment_active_slot", "(is_active = 1 AND active_student_id IS NOT NULL AND active_student_id = student_id) OR (is_active = 0 AND active_student_id IS NULL)");
+                        });
                 });
 
             modelBuilder.Entity("SchoolGether.Domain.Academic.Course", b =>
@@ -472,6 +661,22 @@ namespace SchoolGether.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("account_limit");
 
+                    b.Property<string>("BillingPeriod")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)")
+                        .HasDefaultValue("Monthly")
+                        .HasColumnName("billing_period");
+
+                    b.Property<string>("CapacityUnit")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)")
+                        .HasDefaultValue("Accounts")
+                        .HasColumnName("capacity_unit");
+
                     b.Property<string>("CatalogVersion")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -500,11 +705,6 @@ namespace SchoolGether.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("institution_id");
 
-                    b.Property<decimal>("MonthlyPrice")
-                        .HasPrecision(10, 2)
-                        .HasColumnType("decimal(10,2)")
-                        .HasColumnName("monthly_price");
-
                     b.Property<string>("PlanId")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -516,6 +716,11 @@ namespace SchoolGether.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)")
                         .HasColumnName("plan_name_key");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)")
+                        .HasColumnName("price");
 
                     b.Property<long>("RowVersion")
                         .IsConcurrencyToken()
@@ -542,6 +747,423 @@ namespace SchoolGether.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("demonstration_subscription", (string)null);
+                });
+
+            modelBuilder.Entity("SchoolGether.Domain.Calendar.SchoolEvent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("client_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Details")
+                        .HasMaxLength(4000)
+                        .HasColumnType("varchar(4000)")
+                        .HasColumnName("details");
+
+                    b.Property<DateTime>("EndUtc")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("end_utc");
+
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("int")
+                        .HasColumnName("institution_id");
+
+                    b.Property<string>("Location")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("location");
+
+                    b.Property<long>("RowVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("row_version");
+
+                    b.Property<DateTime>("StartUtc")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("start_utc");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("title");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InstitutionId", "ClientId")
+                        .IsUnique();
+
+                    b.HasIndex("InstitutionId", "StartUtc");
+
+                    b.ToTable("calendar_event", (string)null);
+                });
+
+            modelBuilder.Entity("SchoolGether.Domain.Conversations.Conversation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("client_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int")
+                        .HasColumnName("created_by");
+
+                    b.Property<int>("FirstUserId")
+                        .HasColumnType("int")
+                        .HasColumnName("first_user_id");
+
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("int")
+                        .HasColumnName("institution_id");
+
+                    b.Property<int>("SecondUserId")
+                        .HasColumnType("int")
+                        .HasColumnName("second_user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InstitutionId", "CreatedBy", "ClientId")
+                        .IsUnique();
+
+                    b.HasIndex("InstitutionId", "FirstUserId", "SecondUserId")
+                        .IsUnique();
+
+                    b.ToTable("conversation", (string)null);
+                });
+
+            modelBuilder.Entity("SchoolGether.Domain.Conversations.ConversationMessage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<int>("AuthorId")
+                        .HasColumnType("int")
+                        .HasColumnName("author_id");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("client_id");
+
+                    b.Property<int>("ConversationId")
+                        .HasColumnType("int")
+                        .HasColumnName("conversation_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("int")
+                        .HasColumnName("institution_id");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(8000)
+                        .HasColumnType("text")
+                        .HasColumnName("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InstitutionId", "AuthorId", "ClientId")
+                        .IsUnique();
+
+                    b.HasIndex("InstitutionId", "ConversationId", "Id");
+
+                    b.ToTable("conversation_message", (string)null);
+                });
+
+            modelBuilder.Entity("SchoolGether.Domain.Conversations.ConversationOpenReceipt", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<int>("ActorId")
+                        .HasColumnType("int")
+                        .HasColumnName("actor_id");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("client_id");
+
+                    b.Property<int>("ConversationId")
+                        .HasColumnType("int")
+                        .HasColumnName("conversation_id");
+
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("int")
+                        .HasColumnName("institution_id");
+
+                    b.Property<int>("RecipientId")
+                        .HasColumnType("int")
+                        .HasColumnName("recipient_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InstitutionId", "ConversationId");
+
+                    b.HasIndex("InstitutionId", "ActorId", "ClientId")
+                        .IsUnique();
+
+                    b.ToTable("conversation_open_receipt", (string)null);
+                });
+
+            modelBuilder.Entity("SchoolGether.Domain.Coursework.CourseworkSubmission", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AssessmentLabel")
+                        .HasMaxLength(80)
+                        .HasColumnType("varchar(80)")
+                        .HasColumnName("assessment_label");
+
+                    b.Property<decimal?>("AssessmentNumber")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)")
+                        .HasColumnName("assessment_number");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Feedback")
+                        .HasMaxLength(8000)
+                        .HasColumnType("text")
+                        .HasColumnName("feedback");
+
+                    b.Property<Guid?>("FileClientId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("file_client_id");
+
+                    b.Property<string>("FileContentType")
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)")
+                        .HasColumnName("file_content_type");
+
+                    b.Property<string>("FileHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("file_hash");
+
+                    b.Property<string>("FileKey")
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("file_key");
+
+                    b.Property<string>("FileName")
+                        .HasMaxLength(180)
+                        .HasColumnType("varchar(180)")
+                        .HasColumnName("file_name");
+
+                    b.Property<long?>("FileSize")
+                        .HasColumnType("bigint")
+                        .HasColumnName("file_size");
+
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("int")
+                        .HasColumnName("institution_id");
+
+                    b.Property<bool>("IsLate")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_late");
+
+                    b.Property<long>("RowVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("row_version");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int")
+                        .HasColumnName("student_id");
+
+                    b.Property<Guid?>("SubmitClientId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("submit_client_id");
+
+                    b.Property<DateTime?>("SubmittedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("submitted_at");
+
+                    b.Property<int>("TaskId")
+                        .HasColumnType("int")
+                        .HasColumnName("task_id");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(8000)
+                        .HasColumnType("text")
+                        .HasColumnName("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InstitutionId", "TaskId", "StudentId")
+                        .IsUnique();
+
+                    b.ToTable("coursework_submission", (string)null);
+                });
+
+            modelBuilder.Entity("SchoolGether.Domain.Coursework.CourseworkTask", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AcademicYear")
+                        .IsRequired()
+                        .HasMaxLength(9)
+                        .HasColumnType("varchar(9)")
+                        .HasColumnName("academic_year");
+
+                    b.Property<string>("AssessmentScaleJson")
+                        .HasColumnType("text")
+                        .HasColumnName("assessment_scale_json");
+
+                    b.Property<int>("ClassId")
+                        .HasColumnType("int")
+                        .HasColumnName("class_id");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("client_id");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int")
+                        .HasColumnName("course_id");
+
+                    b.Property<string>("CreateHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("create_hash");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTime>("DueAtUtc")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("due_at_utc");
+
+                    b.Property<Guid?>("FileClientId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("file_client_id");
+
+                    b.Property<string>("FileContentType")
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)")
+                        .HasColumnName("file_content_type");
+
+                    b.Property<string>("FileHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("file_hash");
+
+                    b.Property<string>("FileKey")
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("file_key");
+
+                    b.Property<string>("FileName")
+                        .HasMaxLength(180)
+                        .HasColumnType("varchar(180)")
+                        .HasColumnName("file_name");
+
+                    b.Property<long?>("FileSize")
+                        .HasColumnType("bigint")
+                        .HasColumnName("file_size");
+
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("int")
+                        .HasColumnName("institution_id");
+
+                    b.Property<string>("Instructions")
+                        .IsRequired()
+                        .HasMaxLength(8000)
+                        .HasColumnType("text")
+                        .HasColumnName("instructions");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_archived");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_published");
+
+                    b.Property<long>("RowVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("row_version");
+
+                    b.Property<int>("TeacherId")
+                        .HasColumnType("int")
+                        .HasColumnName("teacher_id");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("title");
+
+                    b.Property<int>("UnitId")
+                        .HasColumnType("int")
+                        .HasColumnName("unit_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InstitutionId", "TeacherId", "ClientId")
+                        .IsUnique();
+
+                    b.HasIndex("InstitutionId", "AcademicYear", "CourseId", "ClassId", "UnitId");
+
+                    b.ToTable("coursework_task", (string)null);
                 });
 
             modelBuilder.Entity("SchoolGether.Domain.Identity.InstitutionMember", b =>
@@ -664,9 +1286,24 @@ namespace SchoolGether.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(20)")
                         .HasColumnName("academic_year");
 
+                    b.Property<string>("Address")
+                        .HasMaxLength(250)
+                        .HasColumnType("varchar(250)")
+                        .HasColumnName("address");
+
                     b.Property<DateTime?>("CompletedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("completed_at");
+
+                    b.Property<string>("ContactEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("varchar(256)")
+                        .HasColumnName("contact_email");
+
+                    b.Property<string>("ContactRole")
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("contact_role");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)")
@@ -679,6 +1316,10 @@ namespace SchoolGether.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("deleted_at");
+
+                    b.Property<int?>("ExpectedTeachers")
+                        .HasColumnType("int")
+                        .HasColumnName("expected_teachers");
 
                     b.Property<int>("InstitutionId")
                         .HasColumnType("int")
@@ -699,10 +1340,25 @@ namespace SchoolGether.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(100)")
                         .HasColumnName("locality");
 
+                    b.Property<string>("Phone")
+                        .HasMaxLength(25)
+                        .HasColumnType("varchar(25)")
+                        .HasColumnName("phone");
+
+                    b.Property<string>("PostalCode")
+                        .HasMaxLength(8)
+                        .HasColumnType("varchar(8)")
+                        .HasColumnName("postal_code");
+
                     b.Property<long>("RowVersion")
                         .IsConcurrencyToken()
                         .HasColumnType("bigint")
                         .HasColumnName("row_version");
+
+                    b.Property<string>("TaxNumber")
+                        .HasMaxLength(9)
+                        .HasColumnType("varchar(9)")
+                        .HasColumnName("tax_number");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime(6)")
@@ -714,6 +1370,224 @@ namespace SchoolGether.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("institution_profile", (string)null);
+                });
+
+            modelBuilder.Entity("SchoolGether.Domain.Learning.LearningMaterial", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AcademicYear")
+                        .IsRequired()
+                        .HasMaxLength(9)
+                        .HasColumnType("varchar(9)")
+                        .HasColumnName("academic_year");
+
+                    b.Property<int>("ClassId")
+                        .HasColumnType("int")
+                        .HasColumnName("class_id");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("client_id");
+
+                    b.Property<string>("Content")
+                        .HasMaxLength(8000)
+                        .HasColumnType("text")
+                        .HasColumnName("content");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int")
+                        .HasColumnName("course_id");
+
+                    b.Property<string>("CreateHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("create_hash");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("FileClientId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("file_client_id");
+
+                    b.Property<string>("FileContentType")
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)")
+                        .HasColumnName("file_content_type");
+
+                    b.Property<string>("FileHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("file_hash");
+
+                    b.Property<string>("FileKey")
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("file_key");
+
+                    b.Property<string>("FileName")
+                        .HasMaxLength(180)
+                        .HasColumnType("varchar(180)")
+                        .HasColumnName("file_name");
+
+                    b.Property<long?>("FileSize")
+                        .HasColumnType("bigint")
+                        .HasColumnName("file_size");
+
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("int")
+                        .HasColumnName("institution_id");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_archived");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_published");
+
+                    b.Property<long>("RowVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("row_version");
+
+                    b.Property<int>("TeacherId")
+                        .HasColumnType("int")
+                        .HasColumnName("teacher_id");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("title");
+
+                    b.Property<int>("UnitId")
+                        .HasColumnType("int")
+                        .HasColumnName("unit_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("Url")
+                        .HasMaxLength(2048)
+                        .HasColumnType("varchar(2048)")
+                        .HasColumnName("url");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InstitutionId", "TeacherId", "ClientId")
+                        .IsUnique();
+
+                    b.HasIndex("InstitutionId", "AcademicYear", "CourseId", "ClassId", "UnitId")
+                        .HasDatabaseName("IX_learning_material_context");
+
+                    b.ToTable("learning_material", (string)null);
+                });
+
+            modelBuilder.Entity("SchoolGether.Domain.Learning.LessonPlan", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AcademicYear")
+                        .IsRequired()
+                        .HasMaxLength(9)
+                        .HasColumnType("varchar(9)")
+                        .HasColumnName("academic_year");
+
+                    b.Property<int>("ClassId")
+                        .HasColumnType("int")
+                        .HasColumnName("class_id");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("client_id");
+
+                    b.Property<string>("Content")
+                        .HasMaxLength(8000)
+                        .HasColumnType("text")
+                        .HasColumnName("content");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int")
+                        .HasColumnName("course_id");
+
+                    b.Property<string>("CreateHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("create_hash");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("date")
+                        .HasColumnName("date");
+
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("int")
+                        .HasColumnName("institution_id");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_archived");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_published");
+
+                    b.Property<string>("Objectives")
+                        .HasMaxLength(4000)
+                        .HasColumnType("text")
+                        .HasColumnName("objectives");
+
+                    b.Property<string>("Resources")
+                        .HasMaxLength(4000)
+                        .HasColumnType("text")
+                        .HasColumnName("resources");
+
+                    b.Property<long>("RowVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("row_version");
+
+                    b.Property<int>("TeacherId")
+                        .HasColumnType("int")
+                        .HasColumnName("teacher_id");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("title");
+
+                    b.Property<int>("UnitId")
+                        .HasColumnType("int")
+                        .HasColumnName("unit_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InstitutionId", "TeacherId", "AcademicYear");
+
+                    b.HasIndex("InstitutionId", "TeacherId", "ClientId")
+                        .IsUnique();
+
+                    b.ToTable("learning_lesson_plan", (string)null);
                 });
 
             modelBuilder.Entity("SchoolGether.Domain.Support.SupportAttachment", b =>
@@ -1253,6 +2127,30 @@ namespace SchoolGether.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("SchoolGether.Domain.Academic.AcademicAssignment", b =>
+                {
+                    b.HasOne("SchoolGether.Domain.Identity.InstitutionMember", null)
+                        .WithMany()
+                        .HasForeignKey("InstitutionId", "TeacherId")
+                        .HasPrincipalKey("InstitutionId", "UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SchoolGether.Domain.Academic.CourseUnit", null)
+                        .WithMany()
+                        .HasForeignKey("InstitutionId", "CourseId", "UnitId")
+                        .HasPrincipalKey("InstitutionId", "CourseId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SchoolGether.Domain.Academic.AcademicClass", null)
+                        .WithMany()
+                        .HasForeignKey("InstitutionId", "CourseId", "StudyYear", "AcademicYear", "ClassId")
+                        .HasPrincipalKey("InstitutionId", "CourseId", "StudyYear", "AcademicYear", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SchoolGether.Domain.Academic.AcademicClass", b =>
                 {
                     b.HasOne("SchoolGether.Domain.Academic.Course", null)
@@ -1284,6 +2182,23 @@ namespace SchoolGether.Infrastructure.Persistence.Migrations
                     b.Navigation("Unit");
                 });
 
+            modelBuilder.Entity("SchoolGether.Domain.Academic.AcademicEnrolment", b =>
+                {
+                    b.HasOne("SchoolGether.Domain.Identity.InstitutionMember", null)
+                        .WithMany()
+                        .HasForeignKey("InstitutionId", "StudentId")
+                        .HasPrincipalKey("InstitutionId", "UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SchoolGether.Domain.Academic.AcademicClass", null)
+                        .WithMany()
+                        .HasForeignKey("InstitutionId", "CourseId", "StudyYear", "AcademicYear", "ClassId")
+                        .HasPrincipalKey("InstitutionId", "CourseId", "StudyYear", "AcademicYear", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SchoolGether.Domain.Academic.Course", b =>
                 {
                     b.HasOne("SchoolGether.Domain.Institutions.Institution", null)
@@ -1312,6 +2227,77 @@ namespace SchoolGether.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("SchoolGether.Domain.Calendar.SchoolEvent", b =>
+                {
+                    b.HasOne("SchoolGether.Domain.Institutions.Institution", null)
+                        .WithMany()
+                        .HasForeignKey("InstitutionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SchoolGether.Domain.Conversations.Conversation", b =>
+                {
+                    b.HasOne("SchoolGether.Domain.Institutions.Institution", null)
+                        .WithMany()
+                        .HasForeignKey("InstitutionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SchoolGether.Domain.Conversations.ConversationMessage", b =>
+                {
+                    b.HasOne("SchoolGether.Domain.Institutions.Institution", null)
+                        .WithMany()
+                        .HasForeignKey("InstitutionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SchoolGether.Domain.Conversations.Conversation", null)
+                        .WithMany()
+                        .HasForeignKey("InstitutionId", "ConversationId")
+                        .HasPrincipalKey("InstitutionId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SchoolGether.Domain.Conversations.ConversationOpenReceipt", b =>
+                {
+                    b.HasOne("SchoolGether.Domain.Conversations.Conversation", "Conversation")
+                        .WithMany()
+                        .HasForeignKey("InstitutionId", "ConversationId")
+                        .HasPrincipalKey("InstitutionId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Conversation");
+                });
+
+            modelBuilder.Entity("SchoolGether.Domain.Coursework.CourseworkSubmission", b =>
+                {
+                    b.HasOne("SchoolGether.Domain.Institutions.Institution", null)
+                        .WithMany()
+                        .HasForeignKey("InstitutionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SchoolGether.Domain.Coursework.CourseworkTask", null)
+                        .WithMany()
+                        .HasForeignKey("InstitutionId", "TaskId")
+                        .HasPrincipalKey("InstitutionId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SchoolGether.Domain.Coursework.CourseworkTask", b =>
+                {
+                    b.HasOne("SchoolGether.Domain.Institutions.Institution", null)
+                        .WithMany()
+                        .HasForeignKey("InstitutionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SchoolGether.Domain.Identity.InstitutionMember", b =>
                 {
                     b.HasOne("SchoolGether.Domain.Institutions.Institution", null)
@@ -1332,6 +2318,24 @@ namespace SchoolGether.Infrastructure.Persistence.Migrations
                     b.HasOne("SchoolGether.Domain.Institutions.Institution", null)
                         .WithOne()
                         .HasForeignKey("SchoolGether.Domain.Institutions.InstitutionProfile", "InstitutionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SchoolGether.Domain.Learning.LearningMaterial", b =>
+                {
+                    b.HasOne("SchoolGether.Domain.Institutions.Institution", null)
+                        .WithMany()
+                        .HasForeignKey("InstitutionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SchoolGether.Domain.Learning.LessonPlan", b =>
+                {
+                    b.HasOne("SchoolGether.Domain.Institutions.Institution", null)
+                        .WithMany()
+                        .HasForeignKey("InstitutionId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

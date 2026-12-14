@@ -1,0 +1,10 @@
+namespace SchoolGether.Contracts.Conversations;
+public sealed record RecipientResponse(int Id, string Name);
+public sealed record RecipientPageResponse(RecipientResponse[] Items, int Total, int Page, int PageSize);
+public sealed record ConversationResponse(int Id, int RecipientId, string RecipientName, DateTime CreatedAt);
+public sealed record ConversationPageResponse(ConversationResponse[] Items, int Total, int Page, int PageSize);
+public sealed record ConversationMessageResponse(int Id, int AuthorId, Guid ClientId, string Text, DateTime CreatedAt);
+public sealed record OpenConversationRequest(int RecipientId, Guid ClientId);
+public sealed record SendConversationMessageRequest(Guid ClientId, string Text);
+public sealed record OpenConversationResponse(int Id);
+public sealed record ConversationOperationStatusResponse(string Status);

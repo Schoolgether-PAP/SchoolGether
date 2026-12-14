@@ -1,0 +1,66 @@
+@using SchoolGether.Web.Learning
+@{ var renderedCycle = cycle; }
+<section class="activity-overview" aria-labelledby="activity-title">
+    <header class="activity-heading">
+        <div><h1 id="activity-title">@T("Title")</h1><p>@Today.ToString("dddd, d 'de' MMMM", Pt) · @T(Teacher ? "TeacherIntro" : "StudentIntro")</p></div>
+        <button type="button" @onclick="Refresh" disabled="@Busy">@T(Busy ? "Updating" : "Refresh")</button>
+    </header>
+    <div class="activity-toolbar"><label for="activity-year">@T("AcademicYear")</label><select id="activity-year" value="@year" @onchange="ChangeYear" disabled="@Busy">@foreach (var value in AcademicYearOptions.List(year, DateOnly.FromDateTime(Today))) { <option value="@value">@value</option> }</select><button type="button" @onclick="() => OpenTasks(renderedCycle)">@T("GoTasks")</button></div>
+    <div class="activity-layout">
+        <div class="activity-academic" aria-busy="@(tasksBusy ? "true" : "false")">
+            @if (tasksError is not null) { <p class="activity-error" role="alert">@tasksError @if (summary is not null) { <span>@T("PreviousData")</span> }</p> }
+            @if (summary is null)
+            {
+                @if (tasksBusy) { <p role="status">@T("LoadingTasks")</p> }
+            }
+            else
+            {
+                <section class="activity-group" aria-labelledby="activity-pending-title">
+                    <header><h2 id="activity-pending-title">@T(Teacher ? "Deadlines" : "Pending") <span class="activity-count">@summary.PendingCount</span></h2></header>
+                    @if (!Teacher && summary.OverdueCount > 0) { <p class="activity-overdue">@Format("OverdueCount", summary.OverdueCount)</p> }
+                    @if (summary.Pending.Count == 0) { <p class="activity-empty">@T(Teacher ? "NoDeadlines" : "NoPending")</p> }
+                    else { <ActivityTaskList @key="(renderedCycle, 1)" Items="summary.Pending" Mode="pending" Opened="item => OpenTask(item, renderedCycle)" Now="Clock.GetUtcNow().UtcDateTime" /> }
+                    @if (summary.PendingCount > summary.Pending.Count) { <p class="activity-limit">@Format("Showing", summary.Pending.Count, summary.PendingCount)</p> }
+                </section>
+                <section class="activity-group" aria-labelledby="activity-results-title">
+                    <header><h2 id="activity-results-title">@T(Teacher ? "Reviews" : "Results") <span class="activity-count">@(Teacher ? summary.ReviewCount : summary.ResultCount)</span></h2></header>
+                    @if (Teacher)
+                    {
+                        @if (summary.Reviews.Count == 0) { <p class="activity-empty">@T("NoReviews")</p> }
+                        else { <ActivityTaskList @key="(renderedCycle, 2)" Items="summary.Reviews" Mode="reviews" Opened="item => OpenTask(item, renderedCycle)" Now="Clock.GetUtcNow().UtcDateTime" /> }
+                        @if (summary.Reviews.Count == 6) { <p class="activity-limit">@T("ReviewLimit")</p> }
+                    }
+                    else
+                    {
+                        @if (summary.Results.Count == 0) { <p class="activity-empty">@T("NoResults")</p> }
+                        else { <ActivityTaskList @key="(renderedCycle, 3)" Items="summary.Results" Mode="results" Opened="item => OpenTask(item, renderedCycle)" Now="Clock.GetUtcNow().UtcDateTime" /> }
+                        @if (summary.ResultCount > summary.Results.Count) { <p class="activity-limit">@Format("Showing", summary.Results.Count, summary.ResultCount)</p> }
+                    }
+                </section>
+                <p class="activity-updated">@Format("Updated", Date(summary.GeneratedAtUtc))</p>
+            }
+        </div>
+        <aside class="activity-agenda" aria-labelledby="activity-events-title" aria-busy="@(eventsBusy ? "true" : "false")">
+            <header><h2 id="activity-events-title">@T("Events")</h2><button type="button" @onclick="() => OpenCalendar(renderedCycle)">@T("GoCalendar")</button></header>
+            @if (eventsError is not null) { <p class="activity-error" role="alert">@eventsError @if (events is not null) { <span>@T("PreviousData")</span> }</p> }
+            @if (events is null)
+            {
+                @if (eventsBusy) { <p role="status">@T("LoadingEvents")</p> }
+            }
+            else
+            {
+                <p class="activity-period">@eventsFrom.ToString("d MMM", Pt) – @eventsTo.AddDays(-1).ToString("d MMM", Pt)</p>
+                @if (events.Count == 0) { <p class="activity-empty">@T("NoEvents")</p> }
+                else
+                {
+                    <ul class="activity-event-list">@foreach (var item in events)
+                    {
+                        <li @key="(renderedCycle, item.Id)"><WorkspaceRow OnOpen="() => OpenEvent(item, renderedCycle)"><ChildContent><span class="activity-event-date" aria-hidden="true">@SchoolGether.Web.Calendar.CalendarLayout.Local(item.Start).ToString("dd", Pt)<small>@SchoolGether.Web.Calendar.CalendarLayout.Local(item.Start).ToString("MMM", Pt)</small></span><span class="activity-event-copy"><strong>@item.Title</strong><span>@EventDate(item)</span>@if (!string.IsNullOrWhiteSpace(item.Location)) { <span>@item.Location</span> }</span></ChildContent></WorkspaceRow></li>
+                    }</ul>
+                }
+                @if (eventsTotal > events.Count) { <p class="activity-limit">@Format("Showing", events.Count, eventsTotal)</p> }
+                @if (eventsUpdated is { } updated) { <p class="activity-updated">@Format("Updated", Date(updated.UtcDateTime))</p> }
+            }
+        </aside>
+    </div>
+</section>

@@ -39,6 +39,215 @@ public sealed class IdentitySessionTests
         Assert.Null(await fixture.Store.ReadAsync(default));
     }
 
+    // Adding rejected credentials must not end the already authenticated session.
+    [Fact]
+    public async Task RejectedAdditionalAccountPreservesCurrentSession()
+    {
+        using var fixture = new SessionTestFixture();
+        await fixture.Session.SignInAsync(SessionTestFixture.Credentials);
+        var generation = fixture.Session.Generation;
+        fixture.Respond = (_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.Unauthorized));
+
+        await Assert.ThrowsAsync<SessionExpiredException>(() => fixture.Session.AddAccountAsync(SessionTestFixture.Credentials));
+
+        Assert.Equal(SessionTestFixture.Profile, fixture.Session.Account);
+        Assert.Equal(generation, fixture.Session.Generation);
+        Assert.Equal(SessionTestFixture.FirstRefresh, await fixture.Store.ReadAsync(default));
+    }
+    [Fact]
+    public async Task AddingSecondAccountRetainsFirstAccountCredential()
+    {
+        var archive = new TestAccountArchive();
+        using var fixture = new SessionTestFixture(archive);
+        await fixture.Session.AddAccountAsync(SessionTestFixture.Credentials);
+        var second = new SchoolGether.Contracts.Identity.AccountResponse(8, "teacher@example.test", "Professora", "Teacher", 2);
+        fixture.Respond = (request, _) => Task.FromResult(request.Path.EndsWith("/login")
+            ? SessionTestFixture.Json(fixture.Tokens("access-2", SessionTestFixture.SecondRefresh))
+            : SessionTestFixture.Json(second));
+
+        await fixture.Session.AddAccountAsync(new("teacher@example.test", "test-password"));
+
+        Assert.Equal(SessionTestFixture.FirstRefresh, await archive.ReadAccountAsync(7, default));
+        Assert.Equal(SessionTestFixture.SecondRefresh, await archive.ReadAccountAsync(8, default));
+        Assert.Equal(second, fixture.Session.Account);
+    }
+    [Fact]
+    public async Task SwitchValidatesSavedAccountAndRejectsLateResponse()
+    {
+        var archive = new TestAccountArchive();
+        using var fixture = new SessionTestFixture(archive);
+        await fixture.Session.AddAccountAsync(SessionTestFixture.Credentials);
+        var second = new SchoolGether.Contracts.Identity.AccountResponse(8, "teacher@example.test", "Professora", "Teacher", 2);
+        fixture.Respond = (request, _) => Task.FromResult(request.Path.EndsWith("/login")
+            ? SessionTestFixture.Json(fixture.Tokens("access-2", SessionTestFixture.SecondRefresh))
+            : SessionTestFixture.Json(second));
+        await fixture.Session.AddAccountAsync(new("teacher@example.test", "test-password"));
+        var started = SessionTestFixture.NewSignal();
+        var release = SessionTestFixture.NewSignal();
+        var late = fixture.Session.ExecuteAuthorizedAsync(async (_, _) => { started.SetResult(); await release.Task; return 42; });
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        fixture.Respond = (request, _) => Task.FromResult(request.Path.EndsWith("/refresh")
+            ? SessionTestFixture.Json(fixture.Tokens("access-3", new string('c', 64)))
+            : SessionTestFixture.Json(SessionTestFixture.Profile));
+
+        await fixture.Session.SwitchAccountAsync(7);
+        release.SetResult();
+
+        await Assert.ThrowsAsync<SessionExpiredException>(() => late);
+        Assert.Equal(SessionTestFixture.Profile, fixture.Session.Account);
+        Assert.Equal(SessionTestFixture.SecondRefresh, await archive.ReadAccountAsync(8, default));
+        Assert.Equal(new string('c', 64), await archive.ReadAccountAsync(7, default));
+    }
+    [Fact]
+    public async Task SeparateSessionsReadRotatedCredentialUnderSharedLock()
+    {
+        var archive = new TestAccountArchive();
+        using var fixture = new SessionTestFixture(archive);
+        await fixture.Session.AddAccountAsync(SessionTestFixture.Credentials);
+        var other = new IdentitySession(new IdentityApiClient(fixture.Http), archive, fixture.Clock);
+        await other.SwitchAccountAsync(7);
+        fixture.Clock.Advance(TimeSpan.FromMinutes(6));
+        var expected = SessionTestFixture.SecondRefresh;
+        var counter = 0;
+        fixture.Respond = async (request, _) =>
+        {
+            if (!request.Path.EndsWith("/refresh")) return SessionTestFixture.Json(SessionTestFixture.Profile);
+            using var body = JsonDocument.Parse(request.Body!);
+            var supplied = body.RootElement.GetProperty("refreshToken").GetString();
+            await Task.Delay(50);
+            if (supplied != expected) return new HttpResponseMessage(HttpStatusCode.Unauthorized);
+            var next = new string((char)('c' + counter++), 64);
+            expected = next;
+            return SessionTestFixture.Json(fixture.Tokens("rotated", next));
+        };
+
+        var results = await Task.WhenAll(fixture.Session.GetProfileAsync(), other.GetProfileAsync());
+
+        Assert.Equal(2, results.Length);
+        Assert.Equal(expected, await archive.ReadAccountAsync(7, default));
+    }
+    [Fact]
+    public async Task RemovingAnotherAccountKeepsCurrentSessionAndRevokesOnlyThatAccount()
+    {
+        var archive = new TestAccountArchive();
+        using var fixture = new SessionTestFixture(archive);
+        await fixture.Session.AddAccountAsync(SessionTestFixture.Credentials);
+        var second = new SchoolGether.Contracts.Identity.AccountResponse(8, "teacher@example.test", "Professora", "Teacher", 2);
+        fixture.Respond = (request, _) => Task.FromResult(request.Path.EndsWith("/login")
+            ? SessionTestFixture.Json(fixture.Tokens("access-2", SessionTestFixture.SecondRefresh))
+            : request.Path.EndsWith("/logout") ? new HttpResponseMessage(HttpStatusCode.NoContent) : SessionTestFixture.Json(second));
+        await fixture.Session.AddAccountAsync(new("teacher@example.test", "test-password"));
+
+        Assert.True(await fixture.Session.RemoveAccountAsync(7));
+
+        Assert.Null(await archive.ReadAccountAsync(7, default));
+        Assert.Equal(SessionTestFixture.SecondRefresh, await archive.ReadAccountAsync(8, default));
+        Assert.Equal(second, fixture.Session.Account);
+    }
+    [Fact]
+    public async Task LogoutAllRemovesLocalAccountsEvenWhenServerUnavailable()
+    {
+        var archive = new TestAccountArchive();
+        using var fixture = new SessionTestFixture(archive);
+        await fixture.Session.AddAccountAsync(SessionTestFixture.Credentials);
+        var second = new SchoolGether.Contracts.Identity.AccountResponse(8, "teacher@example.test", "Professora", "Teacher", 2);
+        fixture.Respond = (request, _) => Task.FromResult(request.Path.EndsWith("/login")
+            ? SessionTestFixture.Json(fixture.Tokens("access-2", SessionTestFixture.SecondRefresh)) : SessionTestFixture.Json(second));
+        await fixture.Session.AddAccountAsync(new("teacher@example.test", "test-password"));
+        fixture.Respond = (_, _) => throw new HttpRequestException("offline");
+
+        Assert.False(await fixture.Session.SignOutAllAsync());
+
+        Assert.Empty(await archive.ListAccountsAsync(default));
+        Assert.Null(fixture.Session.Account);
+    }
+    [Fact]
+    public async Task LoginWithoutCrossTabLocksKeepsCredentialOnlyInMemory()
+    {
+        var archive = new TestAccountArchive { CoordinationAvailable = false };
+        using var fixture = new SessionTestFixture(archive);
+        await fixture.Session.SignInAsync(SessionTestFixture.Credentials);
+        fixture.Clock.Advance(TimeSpan.FromMinutes(6));
+
+        Assert.Equal(SessionTestFixture.Profile, await fixture.Session.GetProfileAsync());
+        Assert.Empty(await archive.ListAccountsAsync(default));
+        Assert.Null(await archive.ReadActiveAccountAsync(default));
+    }
+    [Fact]
+    public async Task LogoutWaitsForRotationAndRemovesTheNewestCredential()
+    {
+        var archive = new TestAccountArchive();
+        using var fixture = new SessionTestFixture(archive);
+        await fixture.Session.AddAccountAsync(SessionTestFixture.Credentials);
+        fixture.Clock.Advance(TimeSpan.FromMinutes(6));
+        var started = SessionTestFixture.NewSignal();
+        var release = SessionTestFixture.NewSignal();
+        fixture.Respond = async (request, _) =>
+        {
+            if (request.Path.EndsWith("/refresh")) { started.SetResult(); await release.Task; return SessionTestFixture.Json(fixture.Tokens("rotated", SessionTestFixture.SecondRefresh)); }
+            return new HttpResponseMessage(HttpStatusCode.NoContent);
+        };
+        var refresh = fixture.Session.GetProfileAsync();
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        var logout = fixture.Session.SignOutAsync();
+        release.SetResult();
+
+        Assert.True(await logout);
+        await Assert.ThrowsAsync<SessionExpiredException>(() => refresh);
+        Assert.Null(await archive.ReadAccountAsync(7, default));
+        var request = Assert.Single(fixture.Requests, item => item.Path.EndsWith("/logout"));
+        using var body = JsonDocument.Parse(request.Body!);
+        Assert.Equal(SessionTestFixture.SecondRefresh, body.RootElement.GetProperty("refreshToken").GetString());
+    }
+    [Fact]
+    public async Task RejectedActivationKeepsCurrentAccountAndRevokesNewCredential()
+    {
+        var archive = new TestAccountArchive();
+        using var fixture = new SessionTestFixture(archive);
+        await fixture.Session.AddAccountAsync(SessionTestFixture.Credentials);
+        var second = new SchoolGether.Contracts.Identity.AccountResponse(8, "teacher@example.test", "Professora", "Teacher", 2);
+        fixture.Respond = (request, _) => Task.FromResult(request.Path.EndsWith("/login")
+            ? SessionTestFixture.Json(fixture.Tokens("access-2", SessionTestFixture.SecondRefresh))
+            : request.Path.EndsWith("/logout") ? new HttpResponseMessage(HttpStatusCode.NoContent) : SessionTestFixture.Json(second));
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => fixture.Session.AddAccountAsync(new("teacher@example.test", "test-password"), () => Task.FromResult(false)));
+
+        Assert.Equal(SessionTestFixture.Profile, fixture.Session.Account);
+        Assert.Null(await archive.ReadAccountAsync(8, default));
+        var logout = Assert.Single(fixture.Requests, item => item.Path.EndsWith("/logout"));
+        using var body = JsonDocument.Parse(logout.Body!);
+        Assert.Equal(SessionTestFixture.SecondRefresh, body.RootElement.GetProperty("refreshToken").GetString());
+    }
+
+    [Fact]
+    public async Task AdditionRechecksDraftGuardAfterWaitingForAccountLock()
+    {
+        var archive = new TestAccountArchive();
+        using var fixture = new SessionTestFixture(archive);
+        await fixture.Session.AddAccountAsync(SessionTestFixture.Credentials);
+        var second = new SchoolGether.Contracts.Identity.AccountResponse(8, "teacher@example.test", "Professora", "Teacher", 2);
+        fixture.Respond = (request, _) => Task.FromResult(request.Path.EndsWith("/login")
+            ? SessionTestFixture.Json(fixture.Tokens("access-2", SessionTestFixture.SecondRefresh))
+            : request.Path.EndsWith("/logout") ? new HttpResponseMessage(HttpStatusCode.NoContent) : SessionTestFixture.Json(second));
+        var locked = SessionTestFixture.NewSignal();
+        var release = SessionTestFixture.NewSignal();
+        var holding = archive.WithAccountLockAsync(8, async () => { locked.SetResult(); await release.Task; return true; }, default);
+        await locked.Task;
+        var allowActivation = true;
+        var addition = fixture.Session.AddAccountAsync(new("teacher@example.test", "test-password"), () => Task.FromResult(allowActivation));
+        Assert.False(addition.IsCompleted);
+        allowActivation = false; // A save starts while the new login waits for another tab.
+        release.SetResult();
+        await holding;
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => addition);
+
+        Assert.Equal(SessionTestFixture.Profile, fixture.Session.Account);
+        Assert.Null(await archive.ReadAccountAsync(8, default));
+        var logout = Assert.Single(fixture.Requests, request => request.Path.EndsWith("/logout"));
+        using var body = JsonDocument.Parse(logout.Body!);
+        Assert.Equal(SessionTestFixture.SecondRefresh, body.RootElement.GetProperty("refreshToken").GetString());
+    }
     // Catches refreshing the same rotating token twice or using the expired access token.
     [Fact]
     public async Task ExpiredConcurrentRequestsRotateOnce()

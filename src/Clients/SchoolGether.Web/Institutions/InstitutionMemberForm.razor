@@ -15,6 +15,7 @@
 @code {
     [Parameter] public EventCallback Created { get; set; }
     private string name = "", email = "", password = "", role = "Teacher";
+    protected override bool HasAccountDraft => name.Length > 0 || email.Length > 0 || password.Length > 0 || role != "Teacher";
     private string? invalid;
     private bool created, focusInvalid;
     private ElementReference nameInput, emailInput, passwordInput;

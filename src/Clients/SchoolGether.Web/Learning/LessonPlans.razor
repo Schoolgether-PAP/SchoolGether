@@ -1,0 +1,147 @@
+@using SchoolGether.ApiClient.Learning
+@using SchoolGether.ApiClient.Identity
+@using SchoolGether.Contracts.Learning
+@using Microsoft.JSInterop
+@inject LessonPlansApiClient Api
+@inject LearningContextsApiClient ContextsApi
+@inject IdentitySession Session
+@inject PendingLearningCreation<CreateLessonPlanRequest> Creation
+@inject SchoolGether.Web.Identity.AccountChangeGuard AccountGuard
+@inject IJSRuntime JS
+@implements IDisposable
+<NavigationLock ConfirmExternalNavigation="@(busy || editing || Pending)" OnBeforeInternalNavigation="BeforeNavigation" />
+<section class="lesson-plans" aria-labelledby="plans-title" aria-busy="@(busy ? "true" : "false")">
+ <header class="plans-heading"><div><h1 id="plans-title" tabindex="-1" @ref="heading">@(editing ? T(selected is null ? "New" : "Edit") : selected?.Title ?? T("Title"))</h1><p>@T(Teacher ? "TeacherIntro" : "StudentIntro")</p></div>
+ @if (!editing && selected is null && Teacher) { <button type="button" class="task-primary" @onclick="New" disabled="@(busy || loadedYear != year || contexts.Length == 0)">@T("New")</button> }
+ </header>
+ @if (!Allowed) { <p>@T("Denied")</p> }
+ else {
+ @if (error is not null) { <p class="plans-feedback" role="alert">@error</p> }
+ @if (busy) { <p role="status">@T("Loading")</p> }
+ @if (editing) {
+ <form class="plan-editor" @onsubmit="Save" @onsubmit:preventDefault>
+ <fieldset disabled="@(busy || Pending)">
+ <legend>@T("PlanFields")</legend>
+ <div class="plan-form-grid"><label>@T("Context")<select required @bind="contextKey" disabled="@(selected is not null)"><option value="">@T("Choose")</option>@foreach(var context in contexts) { <option value="@ContextKey(context)">@context.ClassName · @context.UnitName · @context.AcademicYear</option> }</select></label>
+ <label>@T("Date")<input type="date" required @bind="date" /></label></div>
+ <label>@T("Name")<input required maxlength="200" @bind="title" @bind:event="oninput" /></label>
+ <label>@T("Objectives")<textarea rows="4" maxlength="4000" @bind="objectives" @bind:event="oninput"></textarea></label>
+ <label>@T("Content")<textarea rows="7" maxlength="8000" @bind="content" @bind:event="oninput"></textarea></label>
+ <label>@T("Resources")<textarea rows="4" maxlength="4000" @bind="resources" @bind:event="oninput"></textarea></label>
+ <label class="plan-publication"><input type="checkbox" @bind="published" /><span>@T("PublishChoice")<small>@T("PublishHelp")</small></span></label>
+ </fieldset>
+ @if (Pending) { <p role="status">@T("Pending")</p> }
+ @if (conflict) { <button type="button" @onclick="ReviewVersion" disabled="@busy">@T("ReviewVersion")</button> }
+ @if (latest is not null) { <aside class="plan-conflict"><h2>@T("CurrentVersion")</h2><strong>@latest.Title</strong><p>@latest.Date.ToString("dd/MM/yyyy") · @T(latest.IsPublished ? "Published" : "Private")</p><p>@latest.Objectives</p><p>@latest.Content</p><p>@latest.Resources</p><button type="button" @onclick="AcceptVersion" disabled="@busy">@T("AcceptVersion")</button></aside> }
+ <div class="plan-actions"><button type="submit" class="task-primary" disabled="@(busy || conflict)">@T(Pending ? "Retry" : "Save")</button><button type="button" @onclick="Cancel" disabled="@(busy || Pending)">@T("Cancel")</button></div>
+ </form>
+ }
+ else if (selected is { } plan) {
+ <div class="plan-actions"><button type="button" @onclick="Back" disabled="@busy">@T("Back")</button>@if (Teacher) { <button type="button" @onclick="() => Edit(plan)" disabled="@busy">@T("Edit")</button><button type="button" @onclick="() => Publish(plan)" disabled="@busy">@T(plan.IsPublished ? "Unpublish" : "Publish")</button><button type="button" @onclick="() => Archive(plan)" disabled="@busy">@T("Archive")</button> }</div>
+ <article class="plan-detail"><div class="plan-meta"><span class="plan-status">@T(plan.IsPublished ? "Published" : "Private")</span><span>@plan.Date.ToString("dd/MM/yyyy")</span><span>@ContextName(plan)</span><span>@plan.AcademicYear</span></div>
+ <h2>@T("Objectives")</h2><p>@Text(plan.Objectives)</p><h2>@T("Content")</h2><p>@Text(plan.Content)</p><h2>@T("Resources")</h2><p>@Text(plan.Resources)</p></article>
+ }
+ else {
+ <WorkspaceSearch @bind-Value="search" Label="@T("Search")" Placeholder="@T("SearchContexts")" Busy="@busy" SearchRequested="_ => Search()" ClearSearch="ClearSearchAsync" Suggestions="SearchSuggestions" SuggestionSelected="SelectSuggestion" TotalResults="@(loadedYear.Length == 0 ? null : total)" Chips="FilterChips" RemoveFilter="RemoveFilter" ClearFilters="ClearFiltersAsync"><Filters>
+ <WorkspaceFilter Label="@T("Year")" Value="@(allYears ? "" : year)" Options="YearOptions" ValueChanged="ChangeYear" Disabled="@busy" />
+ <WorkspaceFilter Label="@T("Class")" Value="@classFilter" Options="ClassOptions" ValueChanged="ChangeClass" Disabled="@busy" />
+ <WorkspaceFilter Label="@T("Subject")" Value="@unitFilter" Options="UnitOptions" ValueChanged="ChangeUnit" Disabled="@busy" />
+ @if(Teacher){<WorkspaceFilter Label="@T("Publication")" Value="@publicationFilter" Options="StateOptions" ValueChanged="ChangeState" Disabled="@busy" />}
+ </Filters></WorkspaceSearch>
+ @if (!busy && loaded && rows.Count == 0) { <WorkspaceSearchEmpty Query="@appliedSearch" Detail="@T("Empty")" ClearFilters="ClearAllAsync" AllYears="SearchAllYears" Create="@(Teacher && contexts.Length > 0 ? EventCallback.Factory.Create(this, CreateFromSearch) : default)" CreateLabel="@T("New")" /> }
+ @if (loaded && rows.Count > 0) { <p class="plans-count">@string.Format(T("Results"), total)</p> }
+ <ul class="plan-list">@foreach(var row in rows) { <li @key="row.Id"><WorkspaceRow OnOpen="() => Open(row)" Disabled="@busy"><ChildContent><span class="plan-subject">@SubjectName(row)</span><span class="plan-summary"><strong><SearchHighlight Text="@row.Title" Query="@appliedSearch" /></strong><span>@ContextName(row) · @row.Date.ToString("dd/MM/yyyy")</span></span><span class="plan-status">@T(row.IsPublished ? "Published" : "Private")</span></ChildContent><Actions>@if (Teacher) { <details class="plan-menu"><summary aria-label="@T("Actions")">⋯</summary><div><button type="button" @onclick="() => Edit(row)" disabled="@busy">@T("Edit")</button><button type="button" @onclick="() => Publish(row)" disabled="@busy">@T(row.IsPublished ? "Unpublish" : "Publish")</button><button type="button" @onclick="() => Archive(row)" disabled="@busy">@T("Archive")</button></div></details> }</Actions></WorkspaceRow></li> }</ul>
+ @if (loaded && total > 30) { <nav class="plans-pagination" aria-label="@T("Pagination")"><button type="button" @onclick="Previous" disabled="@(busy || page == 1)">@T("Previous")</button><span>@string.Format(T("Page"),page,(total + 29)/30)</span><button type="button" @onclick="Next" disabled="@(busy || page * 30 >= total)">@T("Next")</button></nav> }
+ }
+ }
+</section>
+@code {
+ bool allYears, searchQueued;
+ IReadOnlyList<WorkspaceFilterOption> YearOptions => [new("", T("AllYears")), ..Enumerable.Range(DateTime.Today.Year-6,13).Reverse().Select(y=>new WorkspaceFilterOption($"{y}/{y+1}",$"{y}/{y+1}")), ..contexts.Select(c=>c.AcademicYear).Distinct().Where(y=>!Enumerable.Range(DateTime.Today.Year-6,13).Any(n=>$"{n}/{n+1}"==y)).Select(y=>new WorkspaceFilterOption(y,y))];
+ IReadOnlyList<WorkspaceFilterOption> ClassOptions => [new("", T("AllClasses")), ..contexts.DistinctBy(c=>c.ClassId).Select(c=>new WorkspaceFilterOption(c.ClassId.ToString(),$"{c.CourseName} · {c.ClassName}"))];
+ IReadOnlyList<WorkspaceFilterOption> UnitOptions => [new("", T("AllSubjects")), ..contexts.DistinctBy(c=>c.UnitId).Select(c=>new WorkspaceFilterOption(c.UnitId.ToString(),c.UnitName))];
+ IReadOnlyList<WorkspaceFilterOption> StateOptions => [new("",T("AllStates")),new("true",T("Published")),new("false",T("Private"))];
+ IReadOnlyList<WorkspaceSearchSuggestion> SearchSuggestions => busy ? [] : rows.Select(x=>new WorkspaceSearchSuggestion(x.Id.ToString(),x.Title,ContextName(x),x.AcademicYear)).ToArray();
+ IReadOnlyList<WorkspaceSearchChip> FilterChips => [new("year",allYears?T("AllYears"):year), ..(int.TryParse(classFilter, out var cl) ? new[] {new WorkspaceSearchChip("class", contexts.FirstOrDefault(c=>c.ClassId==cl)?.ClassName ?? cl.ToString())}:[]), ..(int.TryParse(unitFilter, out var un) ? new[] {new WorkspaceSearchChip("unit",contexts.FirstOrDefault(c=>c.UnitId==un)?.UnitName ?? un.ToString())}:[]), ..(publicationFilter.Length>0 ? new[] {new WorkspaceSearchChip("state",T(publicationFilter=="true"?"Published":"Private"))}:[])];
+ Task ChangeYear(string value){allYears=value.Length==0;if(!allYears)year=value;classFilter=unitFilter="";return Search();}
+ Task ChangeClass(string value){classFilter=value;return Search();}
+ Task ChangeUnit(string value){unitFilter=value;return Search();}
+ Task ChangeState(string value){publicationFilter=value;return Search();}
+ Task RemoveFilter(string key){if(key=="year")allYears=true;if(key=="class")classFilter="";if(key=="unit")unitFilter="";if(key=="state")publicationFilter="";return Search();}
+ Task ClearFiltersAsync(){allYears=false;year=DefaultYear();classFilter=unitFilter=publicationFilter="";return Search();}
+ Task ClearSearchAsync(){search="";return Search();}
+ async Task ClearAllAsync(){search="";await ClearFiltersAsync();}
+ Task SearchAllYears(){allYears=true;return Search();}
+ void CreateFromSearch(){var query=search.Trim();New();if(editing)title=query;}
+ Task SelectSuggestion(WorkspaceSearchSuggestion suggestion){var item=rows.FirstOrDefault(x=>x.Id.ToString()==suggestion.Key);return item is null?Task.CompletedTask:Open(item);}
+
+ [Parameter] public LearningContextResponse? PreferredContext { get; set; }
+ IDisposable? guardRegistration;
+ (int? Id, int? Institution, string? Role) identity;
+ (int?, int?, string?) CurrentIdentity() => (Session.Account?.Id, Session.Account?.InstitutionId, Session.Account?.Role);
+ CancellationTokenSource lifetime = new(); long generation; bool busy, editing, loaded, published, conflict, focusHeading;
+ string year = DefaultYear(), title = "", objectives = "", content = "", resources = "", search = "", classFilter = "", unitFilter = "", publicationFilter = "";
+ string appliedSearch = "", appliedClass = "", appliedUnit = "", appliedPublication = "";
+ DateOnly date = DateOnly.FromDateTime(DateTime.Today); string? error; string contextKey = "", loadedYear = ""; int page = 1, total;
+ ElementReference heading;
+ UpdateLessonPlanRequest? pendingUpdate;
+ bool Pending => pending is not null || pendingUpdate is not null;
+ LessonPlanResponse? selected, latest; CreateLessonPlanRequest? pending => Creation.Request; LearningContextResponse[] contexts = []; IReadOnlyList<LessonPlanResponse> rows = [];
+ bool Teacher => Session.Account?.Role == "Teacher";
+ bool Allowed => Session.Account?.Role is "Teacher" or "Student";
+ bool Active => !lifetime.IsCancellationRequested && generation == Session.Generation && Allowed;
+ static string DefaultYear() { var start = DateTime.Today.Month >= 9 ? DateTime.Today.Year : DateTime.Today.Year - 1; return $"{start}/{start + 1}"; }
+ static string ContextKey(LearningContextResponse c) => $"{c.CourseId}:{c.ClassId}:{c.UnitId}";
+ static string T(string key) => LessonPlanMessages.Get(key);
+ static string Text(string? value) => string.IsNullOrWhiteSpace(value) ? T("NotProvided") : value;
+ string ContextName(LessonPlanResponse p) { var c=contexts.FirstOrDefault(c=>c.CourseId==p.CourseId && c.ClassId==p.ClassId && c.UnitId==p.UnitId); return c is null ? p.AcademicYear : $"{c.ClassName} · {c.UnitName}"; }
+ string SubjectName(LessonPlanResponse p) => contexts.FirstOrDefault(c=>c.CourseId==p.CourseId && c.ClassId==p.ClassId && c.UnitId==p.UnitId)?.UnitName ?? T("Subject");
+ protected override async Task OnInitializedAsync() {
+  guardRegistration = AccountGuard.Register(() => (busy || Pending, editing)); generation=Session.Generation; identity=CurrentIdentity(); Session.Changed+=SessionChanged;
+  if (!Allowed) return;
+  if (pending is { } draft) { year=draft.AcademicYear; contextKey=$"{draft.CourseId}:{draft.ClassId}:{draft.UnitId}"; title=draft.Title; date=draft.Date; objectives=draft.Objectives??""; content=draft.Content??""; resources=draft.Resources??""; published=draft.IsPublished; editing=true; }
+  else if (PreferredContext is { } preferred) { year=preferred.AcademicYear; classFilter=appliedClass=preferred.ClassId.ToString(); unitFilter=appliedUnit=preferred.UnitId.ToString(); }
+  await Load(1);
+ }
+ protected override async Task OnAfterRenderAsync(bool firstRender) { if (focusHeading) { focusHeading=false; await heading.FocusAsync(); } }
+ void SessionChanged() { if (generation==Session.Generation && identity==CurrentIdentity()) return; identity=CurrentIdentity(); lifetime.Cancel(); lifetime.Dispose(); lifetime=new(); generation=Session.Generation; rows=[]; contexts=[]; selected=latest=null; pendingUpdate=null; editing=busy=loaded=searchQueued=false; title=objectives=content=resources=""; error=null; _=InvokeAsync(StateHasChanged); }
+ async Task Load(int targetPage) {
+  if (!Active) return; var g=generation; var token=lifetime.Token; var targetYear=year; var targetAllYears=allYears; busy=true; error=null; loaded=false; rows=[];
+  try { var c=await ContextsApi.ListAsync(targetYear,token,targetAllYears); var p=await Api.ListAsync(targetYear,targetPage,token,appliedSearch,int.TryParse(appliedClass,out var cl)?cl:null,int.TryParse(appliedUnit,out var un)?un:null,bool.TryParse(appliedPublication,out var pub)?pub:null,targetAllYears); if (Active && g==generation) { contexts=c; rows=p.Items; total=p.Total; loadedYear=targetYear; page=targetPage; loaded=true; } }
+  catch { if (Active && g==generation) error=T("Failure"); } finally { if (Active && g==generation) busy=false; }
+  if(searchQueued && Active){searchQueued=false;await Search();}
+ }
+ async Task Search() { if (editing || Pending) return; if(busy){searchQueued=true;return;} appliedSearch=search; appliedClass=classFilter; appliedUnit=unitFilter; appliedPublication=publicationFilter; await Load(1); }
+ Task Previous() => busy || editing || Pending || year!=loadedYear || page<=1 ? Task.CompletedTask : Load(page-1);
+ Task Next() => busy || editing || Pending || year!=loadedYear || page*30>=total ? Task.CompletedTask : Load(page+1);
+ void New() { if (!Active || !Teacher || busy || editing || pending is not null || loadedYear!=year) return; selected=latest=null; editing=true; conflict=false; contextKey=PreferredContext is { } preferred && preferred.AcademicYear==loadedYear && contexts.Any(c=>ContextKey(c)==ContextKey(preferred))?ContextKey(preferred):""; title=objectives=content=resources=""; date=DateOnly.FromDateTime(DateTime.Today); published=false; error=null; focusHeading=true; }
+ async Task Open(LessonPlanResponse p) { if (!Active || busy || editing) return; var g=generation; busy=true; error=null; try { var result=await Api.GetAsync(p.Id,lifetime.Token); if (Active && g==generation) { selected=result; focusHeading=true; } } catch { if(Active && g==generation) error=T("Failure"); } finally { if(Active && g==generation) busy=false; }  if(searchQueued && Active && selected is null){searchQueued=false;await Search();} }
+ void Edit(LessonPlanResponse p) { if (!Active || !Teacher || busy || editing || pending is not null) return; selected=p; latest=null; editing=true; conflict=false; contextKey=$"{p.CourseId}:{p.ClassId}:{p.UnitId}"; title=p.Title; date=p.Date; objectives=p.Objectives??""; content=p.Content??""; resources=p.Resources??""; published=p.IsPublished; error=null; focusHeading=true; }
+ public async Task<bool> ConfirmLeaveAsync() { if (busy || Pending) { error=T("Pending"); return false; } return !editing || await JS.InvokeAsync<bool>("confirm",T("DiscardConfirm")); }
+ async Task Cancel() { if (!await ConfirmLeaveAsync()) return; editing=false; conflict=false; latest=null; error=null; focusHeading=true; }
+ async Task Back() { if(busy || Pending)return; selected=null; error=null; focusHeading=true; if(searchQueued){searchQueued=false;await Search();} }
+ async Task Save() {
+  if (!Active || !Teacher || busy || conflict) return; var context=contexts.FirstOrDefault(x=>ContextKey(x)==contextKey); if(context is null && pending is null) { error=T("Choose"); return; }
+  var g=generation; var reconciling=pendingUpdate is not null; busy=true; error=null;
+  try { LessonPlanResponse saved; if(selected is null) { var request=pending??Creation.Begin(new(Guid.NewGuid(),context!.CourseId,context.ClassId,context.UnitId,context.AcademicYear,title,date,objectives,content,resources,published)); saved=await Api.CreateAsync(request,lifetime.Token); if (!Active || g!=generation) return; Creation.Complete(request); } else {
+    var request=pendingUpdate??new(selected.RowVersion,title,date,objectives,content,resources,published);
+    if(pendingUpdate is not null) {
+     var current=await Api.GetAsync(selected.Id,lifetime.Token); if(!Active || g!=generation)return;
+     if(current.RowVersion==request.RowVersion+1 && Matches(current,request)) { pendingUpdate=null; saved=current; await Complete(saved); return; }
+     if(current.RowVersion!=request.RowVersion) { pendingUpdate=null; latest=current; conflict=true; error=T("Conflict"); return; }
+    }
+    pendingUpdate=request; saved=await Api.UpdateAsync(selected.Id,request,lifetime.Token);
+   }
+   if(Active && g==generation) { pendingUpdate=null; await Complete(saved); }
+  } catch(IdentityApiException ex) { if(Active && g==generation) { if(selected is null)Creation.Fail((int)ex.StatusCode.GetValueOrDefault()); else if(!reconciling && (int)ex.StatusCode.GetValueOrDefault() is >=400 and <500 && ex.StatusCode!=System.Net.HttpStatusCode.RequestTimeout && ex.StatusCode!=System.Net.HttpStatusCode.TooManyRequests)pendingUpdate=null; conflict=pendingUpdate is null && selected is not null && (int)ex.StatusCode.GetValueOrDefault()==409; error=T(conflict?"Conflict":"Failure"); } }
+  catch { if(Active && g==generation) { if(selected is null)Creation.MarkUncertain(); error=T("Failure"); } } finally { if(Active && g==generation)busy=false; }
+ }
+ static bool Matches(LessonPlanResponse p,UpdateLessonPlanRequest r) => p.Title==r.Title.Trim() && p.Date==r.Date && p.Objectives==r.Objectives?.Trim() && p.Content==r.Content?.Trim() && p.Resources==r.Resources?.Trim() && p.IsPublished==r.IsPublished;
+ async Task Complete(LessonPlanResponse saved) { editing=false; selected=saved; latest=null; conflict=false; focusHeading=true; await Load(1); }
+ async Task ReviewVersion() { if(busy || selected is null)return; var g=generation; busy=true; try { var current=await Api.GetAsync(selected.Id,lifetime.Token); if(Active && g==generation)latest=current; } catch { if(Active && g==generation)error=T("Failure"); } finally { if(Active && g==generation)busy=false; } }
+ void AcceptVersion() { if(busy || latest is null)return; selected=latest; latest=null; conflict=false; error=T("VersionAccepted"); }
+ async Task BeforeNavigation(Microsoft.AspNetCore.Components.Routing.LocationChangingContext context) { if(!await ConfirmLeaveAsync())context.PreventNavigation(); }
+ async Task Publish(LessonPlanResponse p) { if(!Active || !Teacher || busy || editing || Pending)return; Edit(p); published=!p.IsPublished; await Save(); }
+ async Task Archive(LessonPlanResponse p) { if(!Active || !Teacher || busy || editing)return; var g=generation; if(!await JS.InvokeAsync<bool>("confirm",T("ArchiveConfirm")) || !Active || g!=generation)return; busy=true; error=null; try { await Api.ArchiveAsync(p.Id,p.RowVersion,lifetime.Token); if(Active && g==generation) { selected=null; await Load(1); focusHeading=true; } } catch { if(Active && g==generation)error=T("Conflict"); } finally { if(Active && g==generation)busy=false; } }
+ public void Dispose() { guardRegistration?.Dispose(); Creation.MarkUncertain(); Session.Changed-=SessionChanged; lifetime.Cancel(); lifetime.Dispose(); }
+}

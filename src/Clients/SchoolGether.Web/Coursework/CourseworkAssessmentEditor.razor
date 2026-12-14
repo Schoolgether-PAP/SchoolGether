@@ -1,0 +1,73 @@
+@using System.Net
+@using Microsoft.JSInterop
+@using SchoolGether.ApiClient.Coursework
+@using SchoolGether.Contracts.Coursework
+@inject CourseworkApiClient Api
+@inject IdentitySession Session
+@inject AccountChangeGuard AccountGuard
+@inject IJSRuntime JS
+@implements IDisposable
+<fieldset class="assessment-editor" disabled="@(Disabled || busy)">
+ <legend>@T("Assessment")</legend>
+ @if(Scale?.Kind=="Numeric") { <label>@Scale.Name <input type="text" inputmode="decimal" value="@numberText" @oninput="NumberChanged" disabled="@(pending is not null)" /></label> }
+ else if(Scale?.Kind=="Qualitative") { <label>@Scale.Name <select value="@label" @onchange="LabelChanged" disabled="@(pending is not null)"><option value="">@T("NoGrade")</option>@foreach(var item in Scale.Labels ?? []) { <option value="@item">@item</option> }</select></label> }
+ <label>@T("Feedback") <textarea maxlength="8000" value="@feedbackText" @oninput="FeedbackChanged" disabled="@(pending is not null)"></textarea></label>
+ @if(error is not null) { <p role="alert">@error</p> }
+ @if(pending is not null) { <p role="status">@T("AssessmentPending")</p> }
+ <button type="button" @onclick="Save" disabled="@conflict">@T(pending is null ? "SaveAssessment" : "ConfirmAssessment")</button>
+ <button type="button" @onclick="Cancel" disabled="@(pending is not null)">@T("Cancel")</button>
+ @if(conflict) { <button type="button" @onclick="Reload">@T("ReloadAssessment")</button> }
+ @if(current?.AssessmentNumber is not null || current?.AssessmentLabel is not null || !string.IsNullOrEmpty(current?.Feedback)) { <button type="button" @onclick="Remove" disabled="@(pending is not null || conflict)">@T("RemoveAssessment")</button> }
+</fieldset>
+@code {
+ [Parameter] public int TaskId{get;set;}
+ [Parameter] public CourseworkScaleResponse? Scale{get;set;}
+ [Parameter] public CourseworkSubmissionResponse Submission{get;set;}=default!;
+ [Parameter] public bool Disabled{get;set;}
+ [Parameter] public EventCallback<CourseworkSubmissionResponse> Updated{get;set;}
+ [Parameter] public EventCallback<bool> BlockingChanged{get;set;}
+ [Parameter] public EventCallback<bool> DirtyChanged{get;set;}
+ CourseworkSubmissionResponse? current;string numberText="",label="",feedbackText="";string? error;bool busy,conflict,removing;long generation;
+ CourseworkAssessmentRequest? pending;IDisposable? guard;readonly CancellationTokenSource lifetime=new();
+ bool Active=>!lifetime.IsCancellationRequested && generation==Session.Generation;
+ bool Dirty=>current is not null && (numberText!=AssessmentValues.Number(current.AssessmentNumber) || label!=(current.AssessmentLabel ?? "") || feedbackText!=(current.Feedback ?? ""));
+ static string T(string k)=>CourseworkMessages.Get(k);
+ protected override void OnInitialized(){generation=Session.Generation;guard=AccountGuard.Register(()=>(busy || pending is not null,Dirty));}
+ protected override void OnParametersSet(){if(current is null || current.RowVersion!=Submission.RowVersion && !Dirty && pending is null){current=Submission;Reset();}}
+ void Reset(){numberText=AssessmentValues.Number(current?.AssessmentNumber);label=current?.AssessmentLabel ?? "";feedbackText=current?.Feedback ?? "";error=null;conflict=false;}
+ async Task Notify(){await BlockingChanged.InvokeAsync(busy || pending is not null);await DirtyChanged.InvokeAsync(Dirty);}
+ async Task NumberChanged(ChangeEventArgs e){numberText=e.Value?.ToString() ?? "";await Notify();}
+ async Task LabelChanged(ChangeEventArgs e){label=e.Value?.ToString() ?? "";await Notify();}
+ async Task FeedbackChanged(ChangeEventArgs e){feedbackText=e.Value?.ToString() ?? "";await Notify();}
+ async Task Cancel(){if(busy || pending is not null)return;Reset();await Notify();}
+ async Task Save()
+ {
+  if(!Active || busy || Disabled || conflict || current is null)return;
+  if(pending is null){
+   decimal? number=null;if(!string.IsNullOrWhiteSpace(numberText)){if(!AssessmentValues.TryNumber(numberText,out var parsed)){error=T("InvalidAssessment");return;}number=parsed;}
+   var mention=string.IsNullOrWhiteSpace(label)?null:label;var text=string.IsNullOrWhiteSpace(feedbackText)?null:feedbackText.Trim();
+   if(number is null && mention is null && text is null){error=T("InvalidAssessment");return;}
+   if((current.AssessmentNumber is not null || current.AssessmentLabel is not null) && number is null && mention is null && !await JS.InvokeAsync<bool>("confirm",T("ConfirmClearGrade")))return;
+   pending=new(current.RowVersion,number,mention,text);removing=false;
+  }
+  await Send();
+ }
+ async Task Remove(){if(!Active || busy || Disabled || pending is not null || current is null || !await JS.InvokeAsync<bool>("confirm",T("ConfirmRemoveAssessment")))return;pending=new(current.RowVersion,null,null,null);removing=true;await Send();}
+ async Task Send()
+ {
+  if(pending is not { } request || current is null)return;busy=true;error=null;await Notify();
+  try{
+   var latest=await Api.GetAssessmentAsync(TaskId,current.StudentId,lifetime.Token);if(!Active)return;
+   if(latest.RowVersion==request.RowVersion+1 && latest.AssessmentNumber==request.Number && latest.AssessmentLabel==request.Label && latest.Feedback==request.Feedback){await Complete(latest);return;}
+   if(latest.RowVersion!=request.RowVersion){conflict=true;pending=null;error=T("Conflict");return;}
+   var result=removing ? await Api.RemoveAssessmentAsync(TaskId,current.StudentId,request.RowVersion,lifetime.Token) : await Api.AssessAsync(TaskId,current.StudentId,request,lifetime.Token);if(Active)await Complete(result);
+  }
+  catch(IdentityApiException ex){if(Active){error=ex.Message;if(ex.StatusCode==HttpStatusCode.Conflict){conflict=true;pending=null;}else if((int)ex.StatusCode.GetValueOrDefault() is >=400 and <500 && ex.StatusCode!=HttpStatusCode.TooManyRequests)pending=null;}}
+  catch(Exception ex) when(ex is HttpRequestException or OperationCanceledException or SessionExpiredException){if(Active)error=T("AssessmentPending");}
+  finally{if(Active){busy=false;await Notify();}}
+ }
+ async Task Complete(CourseworkSubmissionResponse result){current=result with{StudentName=Submission.StudentName};pending=null;removing=false;Reset();await Updated.InvokeAsync(current);}
+ async Task Reload(){if(!Active || busy || pending is not null || current is null || Dirty && !await JS.InvokeAsync<bool>("confirm",T("Discard")))return;busy=true;try{var latest=await Api.GetAssessmentAsync(TaskId,current.StudentId,lifetime.Token);if(Active){current=latest with{StudentName=Submission.StudentName};Reset();await Updated.InvokeAsync(current);}}catch{if(Active)error=T("Failure");}finally{if(Active){busy=false;await Notify();}}}
+ async Task BeforeNavigation(LocationChangingContext context){if(busy || pending is not null || Dirty && !await JS.InvokeAsync<bool>("confirm",T("Discard")))context.PreventNavigation();}
+ public void Dispose(){guard?.Dispose();lifetime.Cancel();lifetime.Dispose();}
+}

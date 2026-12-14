@@ -1,0 +1,205 @@
+@implements IDisposable
+@implements IAsyncDisposable
+@using Microsoft.JSInterop
+
+<section class="workspace-search" aria-label="@Label">
+    <div class="search-line">
+        <div class="search-field">
+            <WorkspaceIcon Name="Search" />
+            <input @ref="input" id="@id" type="search" role="combobox" autocomplete="off" value="@inputValue" placeholder="@Placeholder" aria-label="@Label"
+                   aria-autocomplete="list" aria-expanded="@(ShowSuggestions ? "true" : "false")" aria-controls="@(id + "-suggestions")"
+                   aria-activedescendant="@ActiveOption" aria-describedby="@(id + "-help")" aria-busy="@(Busy ? "true" : "false")"
+                   disabled="@Disabled" @oninput="OnInput" @onkeydown="OnKeyDown" @onfocus="OnFocus" @onblur="OnBlur" />
+            @if (!string.IsNullOrEmpty(inputValue))
+            {
+                <button type="button" class="search-clear" disabled="@Disabled" aria-label="@SearchMessages.Get("ClearSearch")" @onclick="ClearAsync">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+                </button>
+            }
+            @if (ShowSuggestions)
+            {
+                <ul id="@(id + "-suggestions")" role="listbox" aria-label="@SearchMessages.Get("Suggestions")" class="search-suggestions">
+                    @for (var index = 0; index < Suggestions.Count; index++)
+                    {
+                        var suggestion = Suggestions[index];
+                        var optionIndex = index;
+                        <li id="@(id + "-option-" + index)" role="option" aria-selected="@(activeIndex == index ? "true" : "false")" @key="suggestion.Key">
+                            <button type="button" tabindex="-1" @onmousedown:preventDefault @onclick="() => SelectAsync(optionIndex)">
+                                <span class="suggestion-copy"><span><SearchHighlight Text="@suggestion.Label" Query="@inputValue" /></span>
+                                    @if (!string.IsNullOrEmpty(suggestion.Description)) { <small><SearchHighlight Text="@suggestion.Description" Query="@inputValue" /></small> }
+                                </span>
+                                @if (!string.IsNullOrEmpty(suggestion.Badge)) { <small class="suggestion-badge">@suggestion.Badge</small> }
+                            </button>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+        @if (Filters is not null)
+        {
+            <div class="search-filters" aria-label="@SearchMessages.Get("Filters")">@Filters</div>
+        }
+    </div>
+    <span id="@(id + "-help")" class="search-sr-only">@SearchMessages.Get("KeyboardHelp")</span>
+    @if (Chips.Count > 0)
+    {
+        <div class="search-chips" aria-label="@SearchMessages.Get("ActiveFilters")">
+            @foreach (var chip in Chips)
+            {
+                <button type="button" class="search-chip" @key="chip.Key" aria-label="@string.Format(SearchMessages.Get("RemoveFilter"), chip.Label)" @onclick="() => RemoveFilter.InvokeAsync(chip.Key)">
+                    @chip.Label <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+                </button>
+            }
+            @if (ClearFilters.HasDelegate) { <button type="button" class="search-clear-filters" @onclick="ClearFilters">@SearchMessages.Get("ClearAll")</button> }
+        </div>
+    }
+    <div class="search-status" role="status" aria-live="polite">
+        @if (Busy) { <span>@SearchMessages.Get("Searching")</span> }
+        else if (TotalResults.HasValue) { <span>@(TotalResults == 1 ? SearchMessages.Get("OneResult") : string.Format(SearchMessages.Get("ResultCount"), TotalResults.Value))</span> }
+        @if (ViewResults.HasDelegate) { <button type="button" @onclick="ViewAsync">@SearchMessages.Get("ViewResults")</button> }
+    </div>
+</section>
+
+@code {
+    [Parameter] public string Value { get; set; } = "";
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public EventCallback<string> SearchRequested { get; set; }
+    [Parameter] public IReadOnlyList<WorkspaceSearchSuggestion> Suggestions { get; set; } = [];
+    [Parameter] public EventCallback<WorkspaceSearchSuggestion> SuggestionSelected { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public string Placeholder { get; set; } = SearchMessages.Get("Placeholder");
+    [Parameter] public string Label { get; set; } = SearchMessages.Get("Search");
+    [Parameter] public RenderFragment? Filters { get; set; }
+    [Parameter] public IReadOnlyList<WorkspaceSearchChip> Chips { get; set; } = [];
+    [Parameter] public EventCallback<string> RemoveFilter { get; set; }
+    [Parameter] public EventCallback ClearFilters { get; set; }
+    [Parameter] public EventCallback ClearSearch { get; set; }
+    [Parameter] public int? TotalResults { get; set; }
+    [Parameter] public EventCallback ViewResults { get; set; }
+    [Inject] private IJSRuntime? JavaScript { get; set; }
+
+    private readonly string id = "workspace-search-" + Guid.NewGuid().ToString("N");
+    private ElementReference input;
+    private IJSObjectReference? module;
+    private IReadOnlyList<WorkspaceSearchSuggestion>? previousSuggestions;
+    private string inputValue = "";
+    private string? lastParameterValue;
+    private CancellationTokenSource? debounce;
+    private long revision;
+    private int activeIndex = -1;
+    private bool open;
+    private bool disposed;
+    private bool ShowSuggestions => open && !string.IsNullOrWhiteSpace(inputValue) && Suggestions.Count > 0;
+    private string? ActiveOption => ShowSuggestions && activeIndex >= 0 && activeIndex < Suggestions.Count ? id + "-option-" + activeIndex : null;
+
+    protected override void OnParametersSet()
+    {
+        if (lastParameterValue != Value)
+        {
+            if (inputValue != (Value ?? "")) CancelPending();
+            inputValue = Value ?? "";
+            lastParameterValue = Value;
+            activeIndex = -1;
+        }
+        if (!ReferenceEquals(previousSuggestions, Suggestions)) activeIndex = -1;
+        previousSuggestions = Suggestions;
+        if (activeIndex >= Suggestions.Count) activeIndex = -1;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || JavaScript is null || disposed) return;
+        try
+        {
+            var imported = await JavaScript.InvokeAsync<IJSObjectReference?>("import", "./workspace-search.js");
+            if (imported is null) return;
+            if (disposed) { await imported.DisposeAsync(); return; }
+            module = imported;
+            await module.InvokeVoidAsync("attach", input);
+        }
+        catch (Exception exception) when (exception is JSException or OperationCanceledException)
+        {
+            // Keyboard event handling remains available without the optional native-key enhancement.
+        }
+    }
+
+    private async Task OnInput(ChangeEventArgs args)
+    {
+        if (disposed || Disabled) return;
+        CancelPending();
+        var currentRevision = revision;
+        var value = args.Value?.ToString() ?? "";
+        inputValue = value;
+        activeIndex = -1;
+        open = true;
+        using var pending = new CancellationTokenSource();
+        debounce = pending;
+        try
+        {
+            await ValueChanged.InvokeAsync(value);
+            await Task.Delay(250, pending.Token);
+            if (!disposed && !pending.IsCancellationRequested && revision == currentRevision)
+                await SearchRequested.InvokeAsync(value);
+        }
+        catch (OperationCanceledException) when (pending.IsCancellationRequested) { }
+        finally { if (ReferenceEquals(debounce, pending)) debounce = null; }
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs args)
+    {
+        if (disposed || Disabled || args.AltKey || args.CtrlKey || args.MetaKey) return;
+        switch (args.Key)
+        {
+            case "ArrowDown":
+                open = true;
+                if (ShowSuggestions) activeIndex = (activeIndex + 1) % Suggestions.Count;
+                break;
+            case "ArrowUp":
+                open = true;
+                if (ShowSuggestions) activeIndex = activeIndex <= 0 ? Suggestions.Count - 1 : activeIndex - 1;
+                break;
+            case "Escape": open = false; activeIndex = -1; break;
+            case "Enter":
+                if (ShowSuggestions && activeIndex >= 0) await SelectAsync(activeIndex);
+                else { CancelPending(); open = false; await SearchRequested.InvokeAsync(inputValue); }
+                break;
+        }
+    }
+
+    private void OnFocus() { if (!disposed) open = true; }
+    private void OnBlur() { open = false; activeIndex = -1; }
+    private async Task SelectAsync(int index)
+    {
+        if (disposed || Disabled || index < 0 || index >= Suggestions.Count) return;
+        var selected = Suggestions[index];
+        CancelPending();
+        open = false;
+        activeIndex = -1;
+        await SuggestionSelected.InvokeAsync(selected);
+    }
+    private async Task ClearAsync()
+    {
+        if (disposed || Disabled) return;
+        CancelPending();
+        inputValue = "";
+        open = false;
+        activeIndex = -1;
+        await ValueChanged.InvokeAsync("");
+        if (disposed) return;
+        await ClearSearch.InvokeAsync();
+        if (!disposed) await SearchRequested.InvokeAsync("");
+    }
+    private async Task ViewAsync() { CancelPending(); open = false; await ViewResults.InvokeAsync(); }
+    public ValueTask FocusAsync() => disposed ? ValueTask.CompletedTask : input.FocusAsync();
+    private void CancelPending() { revision++; debounce?.Cancel(); debounce = null; }
+    public void Dispose() { disposed = true; CancelPending(); }
+    public async ValueTask DisposeAsync()
+    {
+        Dispose();
+        if (module is null) return;
+        try { await module.InvokeVoidAsync("detach", input); await module.DisposeAsync(); }
+        catch (Exception exception) when (exception is JSException or OperationCanceledException) { }
+        module = null;
+    }
+}

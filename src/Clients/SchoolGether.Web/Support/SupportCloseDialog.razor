@@ -13,7 +13,7 @@
     private string summary = "";
     private bool conflict;
     private long version;
-    protected override void OnInitialized() => version = Ticket.RowVersion;
+    protected override void OnInitialized() { base.OnInitialized(); version = Ticket.RowVersion; }
     private Task CloseAsync() => RunAsync(async () => { if (conflict || string.IsNullOrWhiteSpace(summary)) return; try { await Api.CloseAsync(Ticket.Id, new(version, summary), Lifetime.Token); } catch (IdentityApiException ex) when (ex.StatusCode == System.Net.HttpStatusCode.Conflict) { conflict = true; throw; } await Closed.InvokeAsync(); });
     private Task ReviewAsync() => RunAsync(async () => { var latest = await Api.GetAsync(Ticket.Id, Lifetime.Token); version = latest.RowVersion; if (latest.Status == "Closed") await Closed.InvokeAsync(); else conflict = false; });
 }

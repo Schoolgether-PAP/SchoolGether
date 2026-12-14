@@ -5,11 +5,11 @@
 
 <section class="class-picker" aria-busy="@(Busy ? "true" : "false")" aria-label="@T("ClassPickUnits")">
     <h3>@UiMessages.Format("ClassPickerYear", StudyYear)</h3><p>@T("ClassPickerHelp")</p>
-    <div class="picker-search"><label for="picker-search">@T("CourseSearch")</label><div><input id="picker-search" maxlength="150" @bind="search" disabled="@(Busy || Disabled)" @onkeydown="SearchKeyAsync" /><button type="button" disabled="@(Busy || Disabled)" @onclick="SearchAsync">@T("CourseSearchAction")</button></div></div>
+    <WorkspaceSearch @bind-Value="search" Label="@T("CourseSearch")" Placeholder="@T("CourseSearch")" SearchRequested="_ => SearchAsync()" ClearSearch="ClearSearchAsync" Busy="@(Busy || Disabled)" Suggestions="SearchSuggestions" SuggestionSelected="SelectSuggestion" TotalResults="@units?.Total"></WorkspaceSearch>
     @if (Error is not null) { <p role="alert">@Error</p><button type="button" disabled="@(Busy || Disabled)" @onclick="() => LoadAsync(retryPage)">@T("Retry")</button> }
     @if (Busy) { <p role="status">@T("Loading")</p> }
     else if (units is not null) {
-        @if (units.Items.Count == 0) { <p>@T("ClassPickerEmpty")</p> }
+        @if (units.Items.Count == 0) { <WorkspaceSearchEmpty Query="@appliedSearch" Detail="@T("ClassPickerEmpty")" ClearFilters="ClearSearchAndFiltersAsync" /> }
         @foreach (var unit in units.Items) {
             <div class="picker-unit" @key="unit.Id"><label><input type="checkbox" checked="@SelectedIds.Contains(unit.Id)" disabled="@(Disabled || (!SelectedIds.Contains(unit.Id) && SelectedIds.Count >= 100))" @onchange="() => ToggleAsync(unit)" /><span><strong>@unit.Code · @unit.Name</strong><span>@UiMessages.Format("StudyYearValue", unit.StudyYear.GetValueOrDefault())</span></span></label>@if (!string.IsNullOrWhiteSpace(unit.Syllabus)) { <details><summary>@T("UnitSyllabus")</summary><p>@unit.Syllabus</p></details> }</div>
         }
@@ -18,6 +18,13 @@
 </section>
 
 @code {
+    private bool searchQueued;
+    private async Task ClearSearchAndFiltersAsync() { search = ""; await SearchAsync(); }
+
+    private IReadOnlyList<WorkspaceSearchSuggestion> SearchSuggestions => Busy ? [] : units?.Items.Select(x => new WorkspaceSearchSuggestion(x.Id.ToString(), x.Name)).ToArray() ?? [];
+    private Task ClearSearchAsync() { search = ""; return SearchAsync(); }
+    private Task SelectSuggestion(WorkspaceSearchSuggestion suggestion) { var item = units?.Items.FirstOrDefault(x => x.Id.ToString() == suggestion.Key); return item is null ? Task.CompletedTask : ToggleAsync(item); }
+
     [Parameter] public int CourseId { get; set; }
     [Parameter] public int StudyYear { get; set; }
     [Parameter] public bool Disabled { get; set; }
@@ -40,8 +47,9 @@
         }
         catch (Exception e) { if (Active) units = null; RequestFailed(e); }
         finally { Busy = false; }
+        if (searchQueued && Active) { searchQueued = false; await SearchAsync(); }
     }
-    private Task SearchAsync() { if (Busy || Disabled || !Active) return Task.CompletedTask; appliedSearch = search.Trim(); return LoadAsync(1); }
+    private Task SearchAsync() { if (Disabled || !Active) return Task.CompletedTask; if (Busy) { searchQueued = true; return Task.CompletedTask; } appliedSearch = search.Trim(); return LoadAsync(1); }
     private Task SearchKeyAsync(KeyboardEventArgs args) => args.Key == "Enter" ? SearchAsync() : Task.CompletedTask;
     private Task ToggleAsync(CourseUnitResponse unit) => !Active || Busy || Disabled || unit.CourseId != CourseId || unit.StudyYear != StudyYear || !unit.IsActive ? Task.CompletedTask : Toggle.InvokeAsync(new AcademicClassUnitResponse(unit.Id, unit.Code, unit.Name, StudyYear, true));
 }

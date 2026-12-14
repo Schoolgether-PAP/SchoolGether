@@ -1,3 +1,30 @@
+# Publicação atual — 01/12/2026
+
+- Web publicada a partir de `20319c72ed8dee2a84fe0e6008546c4c7d91b811`, com CI aprovado e revisão independente sem bloqueadores. GitHub Pages atualizado de `19c2e69` para `c79af97`, preservando a história.
+- Job Pages `46765891118` concluído com sucesso. Manifesto público, script Test-PublicDeployment, recursos do layout/login/logótipo e igualdade SHA-256 do WASM com o pacote confirmados.
+- O endereço continua https://schoolgether-pap.github.io/SchoolGether/. O botão do README já estava correto; o ramo de artefactos é que permanecia na publicação de novembro. Fazer push/merge de código não atualiza automaticamente gh-pages.
+- API e TiDB não foram alterados nesta entrega. API permanece na publicação de 27/11; health/ready 200 e CORS permite o domínio público.
+- As correções posteriores ao merge #24 estão no PR #25. Registo: ../colaboracao-ia/registos/2026-12-01-publicacao-modelo-5-codex.md.
+
+## Publicação anterior — 27/11/2026
+
+- API e Web publicadas a partir de 8309e21596979546c860407f6d86bd7564328468. API autocontida win-x86, hosting inprocess; comparar sempre runtimeTarget da cópia atual e do pacote antes de transferir. Não assumir win-x64.
+- GitHub Pages serve a raiz de gh-pages, agora 19c2e69. O merge #21 no código-fonte não publicou automaticamente. Job Pages 45973713729 concluído com sucesso.
+- TiDB: 17 migrações EF, com calendário, inscrições, planificações, materiais e contactos. Antes da migração: cópia privada da API e SQL cifrado/verificado; API parada durante a exportação, devido à incompatibilidade SAVEPOINT no mysqldump single-transaction. 2 instituições e 7 contas preservadas.
+- Health/ready 200; três perfis existentes verificados com login, leitura, recusa de operações globais e logout. Contactos inválidos rejeitados, sem criação de contas novas.
+- Site público: bordas pretas uniformes, mensagem antiga removida, recursos da adesão de cinco passos e WASM idêntico ao pacote preparado. Inspeção visual online não repetida devido ao bloqueio da extensão; não confundir esta evidência HTTP com um ensaio de interface.
+- Registo operacional: ../colaboracao-ia/registos/2026-11-27-publicacao-adesao-codex.md. Backups e perfis de publicação permanecem fora do GitHub.
+
+Após cada publicação, executar:
+
+    ./scripts/Test-PublicDeployment.ps1 -ExpectedSourceCommit <SHA completo do código empacotado>
+
+A verificação falha se o manifesto, os planos, os recursos da adesão ou a prontidão não corresponderem. Publicar primeiro migrações/API e só depois os artefactos Web. Preservar história de gh-pages e bytes dos recursos, sem force push. Pagamentos continuam simulados; não há cobrança, cartão, fatura ou renovação real.
+
+---
+
+## Histórico anterior (não representa a versão atual)
+
 # Publicação de demonstração
 
 ## Endereços

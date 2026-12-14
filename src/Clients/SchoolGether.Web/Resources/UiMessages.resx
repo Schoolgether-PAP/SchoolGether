@@ -470,52 +470,52 @@
 <data name="PublicNavigationPlatform" xml:space="preserve"><value>Plataforma</value></data>
 <data name="PublicNavigationPlans" xml:space="preserve"><value>Planos</value></data>
 <data name="PublicNavigationAbout" xml:space="preserve"><value>Sobre nós</value></data>
-<data name="PublicHeroTitle" xml:space="preserve"><value>Uma escola ligada. Mais espaço para aprender.</value></data>
-<data name="PublicHeroIntroduction" xml:space="preserve"><value>O SchoolGether aproxima instituições, professores e alunos num só lugar. Organiza a tua comunidade e acompanha cada passo da aprendizagem.</value></data>
+<data name="PublicHeroTitle" xml:space="preserve"><value>Mais tempo para ensinar. Mais clareza para aprender.</value></data>
+<data name="PublicHeroIntroduction" xml:space="preserve"><value>A SchoolGether está a ser desenvolvida para apoiar a planificação de aulas, os materiais dos professores e o acompanhamento dos alunos, com organização partilhada pela escola.</value></data>
 <data name="PublicExplorePlans" xml:space="preserve"><value>Conhecer os planos</value></data>
 <data name="PublicExplorePlatform" xml:space="preserve"><value>Explorar a plataforma</value></data>
-<data name="PublicProductStage" xml:space="preserve"><value>Uma plataforma educativa em desenvolvimento, feita para aprender em conjunto.</value></data>
+<data name="PublicProductStage" xml:space="preserve"><value>Consulta as ferramentas e organiza o trabalho da tua escola.</value></data>
 <data name="PublicInstitutionPerspective" xml:space="preserve"><value>A tua instituição</value></data>
 <data name="PublicInstitutionPurpose" xml:space="preserve"><value>Organizar e acompanhar</value></data>
 <data name="PublicTeacherPerspective" xml:space="preserve"><value>Os teus professores</value></data>
-<data name="PublicTeacherPurpose" xml:space="preserve"><value>Ensinar e partilhar</value></data>
+<data name="PublicTeacherPurpose" xml:space="preserve"><value>Planificar, avaliar e acompanhar</value></data>
 <data name="PublicStudentPerspective" xml:space="preserve"><value>Os teus alunos</value></data>
 <data name="PublicStudentPurpose" xml:space="preserve"><value>Aprender e crescer</value></data>
-<data name="PublicCompanyMission" xml:space="preserve"><value>Na SaguiLearn, criamos tecnologia para simplificar a educação e tornar o conhecimento mais acessível e colaborativo.</value></data>
+<data name="PublicCompanyMission" xml:space="preserve"><value>Na SaguiLearn, desenvolvemos ferramentas para simplificar o trabalho dos professores e apoiar a aprendizagem dos alunos.</value></data>
 <data name="PublicCompanyMotto" xml:space="preserve"><value>Aprende. Partilha. Cresce.</value></data>
-<data name="PublicCommunityTitleFirst" xml:space="preserve"><value>Uma comunidade.</value></data>
-<data name="PublicCommunityTitleSecond" xml:space="preserve"><value>Três formas de participar.</value></data>
+<data name="PublicCommunityTitleFirst" xml:space="preserve"><value>O professor no centro.</value></data>
+<data name="PublicCommunityTitleSecond" xml:space="preserve"><value>A escola a colaborar.</value></data>
 <data name="PublicCommunityIntroduction" xml:space="preserve"><value>Cada pessoa encontra o seu espaço, com ferramentas e permissões adequadas ao seu papel.</value></data>
 <data name="PublicInstitutionsTitle" xml:space="preserve"><value>Instituições</value></data>
-<data name="PublicInstitutionsDescription" xml:space="preserve"><value>Configurar a escola, organizar a equipa e acompanhar as contas da comunidade.</value></data>
-<data name="PublicInstitutionsStatus" xml:space="preserve"><value>Configuração e gestão inicial de utilizadores disponíveis</value></data>
+<data name="PublicInstitutionsDescription" xml:space="preserve"><value>Organizar cursos, disciplinas, turmas e utilizadores. O calendário partilhado será desenvolvido numa próxima entrega.</value></data>
+<data name="PublicInstitutionsStatus" xml:space="preserve"><value>Gestão institucional e catálogo académico disponíveis</value></data>
 <data name="PublicTeachersTitle" xml:space="preserve"><value>Professores</value></data>
-<data name="PublicTeachersDescription" xml:space="preserve"><value>Partilhar materiais, preparar atividades e acompanhar a aprendizagem dos alunos.</value></data>
-<data name="PublicTeachersStatus" xml:space="preserve"><value>Funcionalidades educativas em desenvolvimento</value></data>
+<data name="PublicTeachersDescription" xml:space="preserve"><value>Organizar turmas, preparar planificações privadas e publicar materiais de texto e ligações para os alunos.</value></data>
+<data name="PublicTeachersStatus" xml:space="preserve"><value>Planificações e materiais disponíveis</value></data>
 <data name="PublicStudentsTitle" xml:space="preserve"><value>Alunos</value></data>
-<data name="PublicStudentsDescription" xml:space="preserve"><value>Encontrar materiais, realizar atividades e acompanhar o próprio progresso.</value></data>
-<data name="PublicStudentsStatus" xml:space="preserve"><value>Área do aluno em desenvolvimento</value></data>
+<data name="PublicStudentsDescription" xml:space="preserve"><value>Consultar as turmas, os materiais publicados pelos professores e os eventos da escola.</value></data>
+<data name="PublicStudentsStatus" xml:space="preserve"><value>Turmas, materiais e calendário disponíveis</value></data>
 <data name="PublicPlansTitleFirst" xml:space="preserve"><value>Um plano para</value></data>
 <data name="PublicPlansTitleSecond" xml:space="preserve"><value>a tua comunidade.</value></data>
-<data name="PublicPlansIntroduction" xml:space="preserve"><value>Escolhe a dimensão que faz sentido para a instituição. Todos os valores desta proposta são fictícios, para demonstração.</value></data>
-<data name="PublicPlansNotice" xml:space="preserve"><value>Preços e limites escolhidos para a demonstração. Cada conta institucional ocupa uma vaga, incluindo o responsável. Não existe pagamento real.</value></data>
+<data name="PublicPlansIntroduction" xml:space="preserve"><value>Anuidades por instituição, dimensionadas pela equipa docente.</value></data>
+<data name="PublicPlansNotice" xml:space="preserve"><value>Nos planos anuais, só os professores ocupam os lugares indicados. Alunos estão incluídos. Consulta os limites e as condições na adesão.</value></data>
 <data name="PublicJourneyTitleFirst" xml:space="preserve"><value>Da escolha do plano</value></data>
 <data name="PublicJourneyTitleSecond" xml:space="preserve"><value>à tua instituição.</value></data>
 <data name="PublicJourneyPlanTitle" xml:space="preserve"><value>Escolhe o plano</value></data>
-<data name="PublicJourneyPlanDescription" xml:space="preserve"><value>Compara as opções e seleciona a dimensão da comunidade.</value></data>
+<data name="PublicJourneyPlanDescription" xml:space="preserve"><value>Seleciona a anuidade adequada à dimensão da equipa docente.</value></data>
 <data name="PublicJourneyOwnerTitle" xml:space="preserve"><value>Cria a tua conta</value></data>
 <data name="PublicJourneyOwnerDescription" xml:space="preserve"><value>Define as credenciais do primeiro responsável pela instituição.</value></data>
 <data name="PublicJourneyInstitutionTitle" xml:space="preserve"><value>Regista a instituição</value></data>
-<data name="PublicJourneyInstitutionDescription" xml:space="preserve"><value>Preenche os dados e confirma a adesão simulada.</value></data>
+<data name="PublicJourneyInstitutionDescription" xml:space="preserve"><value>Preenche os dados e cria o espaço da tua instituição.</value></data>
 <data name="PublicJourneySetupTitle" xml:space="preserve"><value>Prepara a escola</value></data>
 <data name="PublicJourneySetupDescription" xml:space="preserve"><value>Configura a instituição e começa a organizar a tua equipa.</value></data>
 <data name="PublicAboutTitleFirst" xml:space="preserve"><value>Tecnologia com</value></data>
 <data name="PublicAboutTitleSecond" xml:space="preserve"><value>um propósito educativo.</value></data>
 <data name="PublicAboutCompany" xml:space="preserve"><value>A SaguiLearn é a empresa responsável pelo SchoolGether, uma plataforma digital dedicada à comunidade educativa.</value></data>
-<data name="PublicAboutProject" xml:space="preserve"><value>O SchoolGether está a ser desenvolvido por uma equipa de três estudantes no âmbito da Prova de Aptidão Profissional. Concretiza a nossa proposta de unir gestão educativa, partilha de conhecimento e acompanhamento da aprendizagem.</value></data>
+<data name="PublicAboutProject" xml:space="preserve"><value>A SaguiLearn desenvolve a SchoolGether para apoiar os professores, facilitar a organização pedagógica e aproximar a comunidade escolar.</value></data>
 <data name="PublicStartInstitution" xml:space="preserve"><value>Começar com a minha instituição</value></data>
 <data name="PublicFooterBrand" xml:space="preserve"><value>SchoolGether, uma solução SaguiLearn.</value></data>
-<data name="PublicFooterStage" xml:space="preserve"><value>Projeto de demonstração educativa.</value></data>
+<data name="PublicFooterStage" xml:space="preserve"><value>Tecnologia ao serviço da educação.</value></data>
 <data name="PublicBack" xml:space="preserve"><value>Voltar à apresentação</value></data>
 <data name="PublicNavigation" xml:space="preserve"><value>Navegação principal</value></data>
 <data name="MyArea" xml:space="preserve"><value>A minha área</value></data>
@@ -526,7 +526,7 @@
 <data name="PlanAccounts" xml:space="preserve"><value>Até {0} contas</value></data>
 <data name="OneInstitution" xml:space="preserve"><value>Uma instituição</value></data>
 <data name="AccountManagement" xml:space="preserve"><value>Gestão de contas e perfis</value></data>
-<data name="PendingSupport" xml:space="preserve"><value>Suporte integrado em desenvolvimento</value></data>
+<data name="PendingSupport" xml:space="preserve"><value>Suporte personalizado por pacotes de horas em preparação</value></data>
 <data name="RegistrationDisabled" xml:space="preserve"><value>Adesão temporariamente indisponível.</value></data>
 <data name="ChoosePlan" xml:space="preserve"><value>Escolher {0}</value></data>
 <data name="PlanDescription_essential" xml:space="preserve"><value>Para começar com uma equipa pequena.</value></data>
@@ -538,14 +538,14 @@
   <data name="RegistrationContinueTitle" xml:space="preserve"><value>Continuar com a tua conta</value></data>
   <data name="RegistrationSteps" xml:space="preserve"><value>Etapas da adesão</value></data>
   <data name="JoinStep0" xml:space="preserve"><value>Plano</value></data>
-  <data name="JoinStep1" xml:space="preserve"><value>Responsável</value></data>
-  <data name="JoinStep2" xml:space="preserve"><value>Instituição</value></data>
-  <data name="JoinStep3" xml:space="preserve"><value>Confirmar</value></data>
+  <data name="JoinStep1" xml:space="preserve"><value>Instituição</value></data>
+  <data name="JoinStep2" xml:space="preserve"><value>Responsável</value></data>
+  <data name="JoinStep3" xml:space="preserve"><value>Pagamento</value></data>
   <data name="JoinTitle0" xml:space="preserve"><value>Escolhe o teu plano</value></data>
-  <data name="JoinTitle1" xml:space="preserve"><value>Cria a tua conta de responsável</value></data>
-  <data name="JoinTitle2" xml:space="preserve"><value>Apresenta a tua instituição</value></data>
-  <data name="JoinTitle3" xml:space="preserve"><value>Está tudo preparado?</value></data>
-  <data name="ExampleDataNotice" xml:space="preserve"><value>Ambiente de demonstração. Usa dados de exemplo. O e-mail não é verificado nesta entrega.</value></data>
+  <data name="JoinTitle1" xml:space="preserve"><value>Apresenta a tua instituição</value></data>
+  <data name="JoinTitle2" xml:space="preserve"><value>Cria a conta de administração</value></data>
+  <data name="JoinTitle3" xml:space="preserve"><value>Escolhe como pretendes pagar</value></data>
+  <data name="ExampleDataNotice" xml:space="preserve"><value>A verificação automática por e-mail ainda não está disponível.</value></data>
   <data name="ChoosePlanPrompt" xml:space="preserve"><value>Seleciona um plano do catálogo.</value></data>
   <data name="Month" xml:space="preserve"><value>mês</value></data>
   <data name="OwnerName" xml:space="preserve"><value>Nome completo</value></data>
@@ -560,17 +560,17 @@
   <data name="InstitutionType_TrainingCenter" xml:space="preserve"><value>Centro de formação</value></data>
   <data name="InstitutionType_Other" xml:space="preserve"><value>Outro</value></data>
   <data name="LocalityOptional" xml:space="preserve"><value>Localidade (opcional)</value></data>
-  <data name="CreationNotice" xml:space="preserve"><value>Serão criadas uma conta e uma instituição neste ambiente de demonstração. Não existe cobrança. Não é solicitado cartão e esta ação não constitui uma entidade jurídica.</value></data>
-  <data name="DemonstrationConsent" xml:space="preserve"><value>Compreendo e aceito que a adesão e o plano são de demonstração, sem pagamento real.</value></data>
+  <data name="CreationNotice" xml:space="preserve"><value>Serão criadas a instituição, a conta de administração e as condições do plano selecionado.</value></data>
+  <data name="DemonstrationConsent" xml:space="preserve"><value>Confirmo os dados e compreendo que não será efetuada qualquer cobrança nem renovação automática.</value></data>
   <data name="Back" xml:space="preserve"><value>Voltar</value></data>
   <data name="Continue" xml:space="preserve"><value>Continuar</value></data>
   <data name="Registering" xml:space="preserve"><value>A criar e a entrar…</value></data>
-  <data name="ConfirmRegistration" xml:space="preserve"><value>Confirmar adesão simulada</value></data>
+  <data name="ConfirmRegistration" xml:space="preserve"><value>Criar instituição</value></data>
   <data name="OwnerRequired" xml:space="preserve"><value>Preenche o nome do responsável, até 150 caracteres.</value></data>
   <data name="PasswordMismatch" xml:space="preserve"><value>Confirma a mesma palavra-passe.</value></data>
   <data name="InstitutionRequired" xml:space="preserve"><value>Preenche o nome da instituição, até 200 caracteres.</value></data>
   <data name="LocalityTooLong" xml:space="preserve"><value>A localidade pode ter até 100 caracteres.</value></data>
-  <data name="ConsentRequired" xml:space="preserve"><value>Confirma que compreendes as condições da demonstração.</value></data>
+  <data name="ConsentRequired" xml:space="preserve"><value>Confirma os dados e as condições da adesão.</value></data>
   <data name="CreatedLoginRequired" xml:space="preserve"><value>Conta criada; entra para continuar. Não voltes a enviar a adesão.</value></data>
   <data name="CatalogChanged" xml:space="preserve"><value>Os planos foram atualizados. Revê o novo resumo e confirma novamente.</value></data>
   <data name="RegistrationConflict" xml:space="preserve"><value>Não foi possível concluir a adesão com este e-mail. Experimenta Entrar.</value></data>
@@ -594,9 +594,9 @@
 <data name="InstitutionNoSubscription" xml:space="preserve"><value>Sem subscrição</value></data>
 <data name="InstitutionOccupancy" xml:space="preserve"><value>{0} de {1} contas</value></data>
 <data name="InstitutionLegacyOccupancy" xml:space="preserve"><value>{0} contas existentes</value></data>
-<data name="InstitutionDemonstration" xml:space="preserve"><value>Plano de demonstração: sem cobrança, fatura ou contrato real.</value></data>
+<data name="InstitutionDemonstration" xml:space="preserve"><value>Condições do plano associado à sua instituição.</value></data>
 <data name="InstitutionFuture" xml:space="preserve"><value>Cursos, turmas, disciplinas e outras funcionalidades académicas serão disponibilizados numa entrega futura.</value></data>
-<data name="InstitutionYearHelp" xml:space="preserve"><value>Formato AAAA/AAAA, por exemplo 2026/2027. É um rótulo de configuração; não cria cursos ou inscrições.</value></data>
+<data name="InstitutionYearHelp" xml:space="preserve"><value>Define o ano letivo de trabalho da instituição, por exemplo 2026/2027.</value></data>
 <data name="InstitutionSaveSetup" xml:space="preserve"><value>Guardar configuração</value></data>
 <data name="InstitutionSaving" xml:space="preserve"><value>A guardar…</value></data>
 <data name="InstitutionReloadSetup" xml:space="preserve"><value>Recarregar configuração</value></data>
@@ -734,7 +734,7 @@
 <data name="InstitutionUsedAccounts" xml:space="preserve"><value>Contas utilizadas</value></data>
 <data name="InstitutionAvailableAccounts" xml:space="preserve"><value>Vagas disponíveis</value></data>
 <data name="InstitutionAccountLimit" xml:space="preserve"><value>Capacidade do plano: {0} contas.</value></data>
-<data name="InstitutionOverCapacity" xml:space="preserve"><value>A utilização atual ultrapassa a capacidade do plano.</value></data>
+<data name="InstitutionOverCapacity" xml:space="preserve"><value>A ocupação ultrapassa o limite contratado. Contacta o responsável pela plataforma antes de criar novos professores.</value></data>
 <data name="InstitutionNoCapacity" xml:space="preserve"><value>Sem plano associado. A capacidade disponível não está definida.</value></data>
 <data name="InstitutionQuickAccess" xml:space="preserve"><value>Acessos rápidos</value></data>
 <data name="InstitutionManageMembers" xml:space="preserve"><value>Gerir utilizadores</value></data>
@@ -882,4 +882,205 @@
   <data name="ClassDuplicate" xml:space="preserve"><value>Não foi possível guardar. Verifique se o código já existe neste ano e reveja a disponibilidade das disciplinas.</value></data>
   <data name="ClassForbidden" xml:space="preserve"><value>Não tem permissão para gerir as turmas desta instituição.</value></data>
   <data name="ClassNotFound" xml:space="preserve"><value>A turma ou o curso já não está disponível.</value></data>
+<data name="PerYear" xml:space="preserve"><value>/ ano</value></data>
+<data name="PlanTeachers" xml:space="preserve"><value>Até {0} professores</value></data>
+<data name="StudentsIncluded" xml:space="preserve"><value>Acesso dos alunos incluído</value></data>
+<data name="PublicRoadmapTitle" xml:space="preserve"><value>O que estamos a desenvolver</value></data>
+<data name="PublicPlanningTitle" xml:space="preserve"><value>Preparação de aulas e materiais</value></data>
+<data name="PublicPlanningDescription" xml:space="preserve"><value>Planificações reutilizáveis e materiais adicionados pelos professores, organizados por curso, ano e disciplina. Sem catálogo de livros da plataforma.</value></data>
+<data name="PublicCalendarTitle" xml:space="preserve"><value>Calendário da escola</value></data>
+<data name="PublicCalendarDescription" xml:space="preserve"><value>Eventos publicados pela direção e funcionários autorizados. Os professores poderão propor eventos para aprovação.</value></data>
+<data name="PublicMaintenanceTitle" xml:space="preserve"><value>Manutenção como módulo adicional</value></data>
+<data name="PublicMaintenanceDescription" xml:space="preserve"><value>Pedidos de avaria encaminhados à manutenção da escola, com equipamento, localização e acompanhamento. Contratação adicional em preparação; reparações não incluídas.</value></data>
+<data name="PublicHoursNotice" xml:space="preserve"><value>Formação, configuração e assistência personalizada serão disponibilizadas através de pacotes de horas. A correção de falhas da aplicação não consome esses pacotes. Preços e contratação ainda por definir.</value></data>
+<data name="DevelopmentStatus" xml:space="preserve"><value>Em desenvolvimento</value></data>
+<data name="InstitutionUsedTeachers" xml:space="preserve"><value>Lugares docentes utilizados</value></data>
+<data name="InstitutionAvailableTeachers" xml:space="preserve"><value>Lugares docentes disponíveis</value></data>
+<data name="InstitutionTeacherLimit" xml:space="preserve"><value>O plano inclui até {0} professores. Alunos e responsáveis não ocupam lugares docentes; professores desativados continuam a ocupar lugar.</value></data>
+<data name="InstitutionPlanPrice" xml:space="preserve"><value>Valor do plano</value></data>
+<data name="NoMatchingAreas" xml:space="preserve"><value>Nenhuma área encontrada. Altera a pesquisa.</value></data>
+<data name="SavedNavigation" xml:space="preserve"><value>Favoritos e recentes</value></data>
+<data name="DashboardIndicators" xml:space="preserve"><value>Resumo da plataforma</value></data>
+<data name="ViewInstitutions" xml:space="preserve"><value>Consultar instituições</value></data>
+<data name="AcademicWorkspaceHelp" xml:space="preserve"><value>Organiza cursos, disciplinas e turmas.</value></data>
+<data name="MemberWorkspaceHelp" xml:space="preserve"><value>Consulta os dados da tua conta e os serviços disponíveis.</value></data>
+<data name="AccountWorkspace" xml:space="preserve"><value>Área da conta</value></data>
+<data name="ClearAreaSearch" xml:space="preserve"><value>Limpar pesquisa</value></data>
+  <data name="SignupBillingSummary" xml:space="preserve"><value>Resumo do plano</value></data>
+  <data name="SignupPlanAmount" xml:space="preserve"><value>Preço do plano</value></data>
+  <data name="SignupAmountDue" xml:space="preserve"><value>A pagar nesta adesão</value></data>
+  <data name="SignupNoAmountDue" xml:space="preserve"><value>0 € — sem cobrança</value></data>
+  <data name="SignupBillingHelp" xml:space="preserve"><value>Não são recolhidos dados bancários nem de cartão.</value></data>
+  <data name="Calendar" xml:space="preserve"><value>Calendário</value></data>
+<data name="Enrolments" xml:space="preserve"><value>Inscrições</value></data>
+<data name="EnrolmentClassNamed" xml:space="preserve"><value>Inscrições de {0}</value></data>
+<data name="EnrolmentBack" xml:space="preserve"><value>Voltar às turmas</value></data>
+<data name="EnrolmentContext" xml:space="preserve"><value>{0}.º ano curricular · Ano letivo {1}</value></data>
+<data name="EnrolmentNew" xml:space="preserve"><value>Nova inscrição</value></data>
+<data name="EnrolmentCreate" xml:space="preserve"><value>Inscrever aluno</value></data>
+<data name="EnrolmentActive" xml:space="preserve"><value>Ativas</value></data>
+<data name="EnrolmentCancelled" xml:space="preserve"><value>Canceladas</value></data>
+<data name="EnrolmentActiveSingle" xml:space="preserve"><value>Inscrição ativa</value></data>
+<data name="EnrolmentCancelledSingle" xml:space="preserve"><value>Inscrição cancelada</value></data>
+<data name="EnrolmentSearch" xml:space="preserve"><value>Pesquisar por nome ou e-mail</value></data>
+<data name="EnrolmentEmpty" xml:space="preserve"><value>Nenhuma inscrição nesta lista. Altere a pesquisa ou o estado para consultar outras inscrições.</value></data>
+<data name="EnrolmentHistory" xml:space="preserve"><value>Histórico e ações</value></data>
+<data name="EnrolmentOpenNamed" xml:space="preserve"><value>Histórico e ações de {0}</value></data>
+<data name="EnrolmentStudentId" xml:space="preserve"><value>Aluno #{0}</value></data>
+<data name="EnrolmentStudent" xml:space="preserve"><value>Aluno</value></data>
+<data name="EnrolmentUnavailable" xml:space="preserve"><value>Aluno indisponível</value></data>
+<data name="EnrolmentUnavailableHelp" xml:space="preserve"><value>Este aluno está indisponível. Pode consultar o histórico e cancelar uma inscrição ativa. A reativação exige uma conta de aluno disponível.</value></data>
+<data name="EnrolmentCreated" xml:space="preserve"><value>Criada em {0}</value></data>
+<data name="EnrolmentCreatedLabel" xml:space="preserve"><value>Criação</value></data>
+<data name="EnrolmentUpdated" xml:space="preserve"><value>Última alteração</value></data>
+<data name="EnrolmentPage" xml:space="preserve"><value>Página {0} de {1} · {2} inscrições</value></data>
+<data name="EnrolmentStudentPage" xml:space="preserve"><value>Página {0} de {1} · {2} alunos elegíveis</value></data>
+<data name="EnrolmentChoose" xml:space="preserve"><value>Escolher um aluno</value></data>
+<data name="EnrolmentPickerHelp" xml:space="preserve"><value>Cada aluno pode ter uma turma ativa por curso e ano letivo. A lista exclui alunos já inscritos noutra turma desse curso e ano, e alunos com histórico nesta turma. Para estes últimos, reative a inscrição em Canceladas.</value></data>
+<data name="EnrolmentPickerEmpty" xml:space="preserve"><value>Nenhum aluno elegível nesta pesquisa. Consulte também as inscrições canceladas.</value></data>
+<data name="EnrolmentSelected" xml:space="preserve"><value>Aluno selecionado</value></data>
+<data name="EnrolmentArchivedHelp" xml:space="preserve"><value>O curso ou a turma está arquivado. Pode consultar o histórico e cancelar inscrições ativas. Novas inscrições e reativações exigem curso e turma ativos.</value></data>
+<data name="EnrolmentCancel" xml:space="preserve"><value>Cancelar inscrição</value></data>
+<data name="EnrolmentCancelHelp" xml:space="preserve"><value>Confirma o cancelamento da inscrição? O histórico será conservado e o lugar neste curso e ano letivo ficará livre.</value></data>
+<data name="EnrolmentConfirmCancel" xml:space="preserve"><value>Confirmar cancelamento</value></data>
+<data name="EnrolmentKeep" xml:space="preserve"><value>Manter inscrição</value></data>
+<data name="EnrolmentRestore" xml:space="preserve"><value>Reativar inscrição</value></data>
+<data name="EnrolmentRestoreHelp" xml:space="preserve"><value>A reativação volta a ocupar o lugar neste curso e ano letivo. A disponibilidade será verificada ao guardar.</value></data>
+<data name="EnrolmentConflict" xml:space="preserve"><value>Rever a inscrição</value></data>
+<data name="EnrolmentConflictHelp" xml:space="preserve"><value>A inscrição, o aluno ou a turma mudou, ou o aluno já ocupa uma vaga neste curso e ano. A seleção foi conservada. Reveja o estado atual antes de tentar novamente.</value></data>
+<data name="EnrolmentReviewHelp" xml:space="preserve"><value>A revisão conserva a seleção e não altera a inscrição. Depois de aceitar esta versão, confirme novamente a ação; o servidor verificará a disponibilidade atual.</value></data>
+<data name="EnrolmentParentsActive" xml:space="preserve"><value>Curso e turma ativos.</value></data>
+<data name="EnrolmentStudentAvailable" xml:space="preserve"><value>Aluno disponível</value></data>
+<data name="EnrolmentUncertainHelp" xml:space="preserve"><value>A criação pode ter sido concluída. O aluno e o pedido estão fixos até obter uma resposta. Repita a mesma inscrição para recuperar o resultado, mesmo que entretanto tenha sido cancelada.</value></data>
+<data name="EnrolmentRetryIdentical" xml:space="preserve"><value>Repetir a mesma inscrição</value></data>
+<data name="EnrolmentAbandon" xml:space="preserve"><value>Abandonar tentativa</value></data>
+<data name="EnrolmentAbandonedHelp" xml:space="preserve"><value>Tentativa abandonada. A inscrição anterior pode existir; consulte as listas antes de escolher outro aluno. Uma nova escolha usa um pedido novo.</value></data>
+<data name="EnrolmentSavedActive" xml:space="preserve"><value>Inscrição ativa confirmada.</value></data>
+<data name="EnrolmentSavedCancelled" xml:space="preserve"><value>O resultado é uma inscrição cancelada. Consulte o histórico para a reativar, se estiver disponível.</value></data>
+<data name="EnrolmentForbidden" xml:space="preserve"><value>Não tem permissão para gerir as inscrições desta instituição.</value></data>
+<data name="EnrolmentNotFound" xml:space="preserve"><value>A inscrição, o aluno ou a turma já não está disponível neste contexto.</value></data>
+<data name="EnrolmentInvalid" xml:space="preserve"><value>Verifique o aluno selecionado e os dados da inscrição.</value></data>
+<data name="Assignments" xml:space="preserve"><value>Atribuições</value></data>
+<data name="AssignmentClassNamed" xml:space="preserve"><value>Atribuições de {0}</value></data>
+<data name="AssignmentBack" xml:space="preserve"><value>Voltar às turmas</value></data>
+<data name="AssignmentContext" xml:space="preserve"><value>{0}.º ano curricular · Ano letivo {1}</value></data>
+<data name="AssignmentNew" xml:space="preserve"><value>Atribuir professor</value></data>
+<data name="AssignmentCreate" xml:space="preserve"><value>Confirmar atribuição</value></data>
+<data name="AssignmentActive" xml:space="preserve"><value>Ativas</value></data>
+<data name="AssignmentCancelled" xml:space="preserve"><value>Canceladas</value></data>
+<data name="AssignmentActiveSingle" xml:space="preserve"><value>Atribuição ativa</value></data>
+<data name="AssignmentCancelledSingle" xml:space="preserve"><value>Atribuição cancelada</value></data>
+<data name="AssignmentSearch" xml:space="preserve"><value>Pesquisar por nome ou e-mail</value></data>
+<data name="AssignmentEmpty" xml:space="preserve"><value>Nenhuma atribuição nesta lista. Altere a pesquisa ou o estado para consultar outras atribuições.</value></data>
+<data name="AssignmentHistory" xml:space="preserve"><value>Histórico e ações</value></data>
+<data name="AssignmentOpenNamed" xml:space="preserve"><value>Histórico e ações de {0}</value></data>
+<data name="AssignmentTeacherId" xml:space="preserve"><value>Professor #{0}</value></data>
+<data name="AssignmentTeacher" xml:space="preserve"><value>Professor</value></data>
+<data name="AssignmentUnavailable" xml:space="preserve"><value>Professor indisponível</value></data>
+<data name="AssignmentUnavailableHelp" xml:space="preserve"><value>Este professor está indisponível. Pode consultar o histórico e cancelar uma atribuição ativa. A reativação exige uma conta de professor disponível.</value></data>
+<data name="AssignmentCreated" xml:space="preserve"><value>Criada em {0}</value></data>
+<data name="AssignmentCreatedLabel" xml:space="preserve"><value>Criação</value></data>
+<data name="AssignmentUpdated" xml:space="preserve"><value>Última alteração</value></data>
+<data name="AssignmentPage" xml:space="preserve"><value>Página {0} de {1} · {2} atribuições</value></data>
+<data name="AssignmentTeacherPage" xml:space="preserve"><value>Página {0} de {1} · {2} professores elegíveis</value></data>
+<data name="AssignmentChoose" xml:space="preserve"><value>Escolher um professor</value></data>
+<data name="AssignmentPickerHelp" xml:space="preserve"><value>Escolha um professor ativo desta instituição. A disciplina deve pertencer à turma.</value></data>
+<data name="AssignmentPickerEmpty" xml:space="preserve"><value>Nenhum professor elegível nesta pesquisa. Consulte também as atribuições canceladas.</value></data>
+<data name="AssignmentSelected" xml:space="preserve"><value>Professor selecionado</value></data>
+<data name="AssignmentArchivedHelp" xml:space="preserve"><value>O curso ou a turma está arquivado. Pode consultar o histórico e cancelar atribuições ativas. Novas atribuições e reativações exigem curso e turma ativos.</value></data>
+<data name="AssignmentCancel" xml:space="preserve"><value>Cancelar atribuição</value></data>
+<data name="AssignmentCancelHelp" xml:space="preserve"><value>Confirma o cancelamento da atribuição? O histórico será conservado e o lugar neste curso e ano letivo ficará livre.</value></data>
+<data name="AssignmentConfirmCancel" xml:space="preserve"><value>Confirmar cancelamento</value></data>
+<data name="AssignmentKeep" xml:space="preserve"><value>Manter atribuição</value></data>
+<data name="AssignmentRestore" xml:space="preserve"><value>Reativar atribuição</value></data>
+<data name="AssignmentRestoreHelp" xml:space="preserve"><value>Restaurar esta atribuição conserva o professor, a turma e a disciplina originais.</value></data>
+<data name="AssignmentConflict" xml:space="preserve"><value>Rever a atribuição</value></data>
+<data name="AssignmentConflictHelp" xml:space="preserve"><value>A atribuição, o professor ou a turma mudou, ou o professor já ocupa uma vaga neste curso e ano. A seleção foi conservada. Reveja o estado atual antes de tentar novamente.</value></data>
+<data name="AssignmentReviewHelp" xml:space="preserve"><value>A revisão conserva a seleção e não altera a atribuição. Depois de aceitar esta versão, confirme novamente a ação; o servidor verificará a disponibilidade atual.</value></data>
+<data name="AssignmentParentsActive" xml:space="preserve"><value>Curso e turma ativos.</value></data>
+<data name="AssignmentTeacherAvailable" xml:space="preserve"><value>Professor disponível</value></data>
+<data name="AssignmentUncertainHelp" xml:space="preserve"><value>A criação pode ter sido concluída. O professor e o pedido estão fixos até obter uma resposta. Repita a mesma atribuição para recuperar o resultado, mesmo que entretanto tenha sido cancelada.</value></data>
+<data name="AssignmentRetryIdentical" xml:space="preserve"><value>Repetir a mesma atribuição</value></data>
+<data name="AssignmentAbandon" xml:space="preserve"><value>Abandonar tentativa</value></data>
+<data name="AssignmentAbandonedHelp" xml:space="preserve"><value>Tentativa abandonada. A atribuição anterior pode existir; consulte as listas antes de escolher outro professor. Uma nova escolha usa um pedido novo.</value></data>
+<data name="AssignmentSavedActive" xml:space="preserve"><value>Atribuição ativa confirmada.</value></data>
+<data name="AssignmentSavedCancelled" xml:space="preserve"><value>O resultado é uma atribuição cancelada. Consulte o histórico para a reativar, se estiver disponível.</value></data>
+<data name="AssignmentForbidden" xml:space="preserve"><value>Não tem permissão para gerir as atribuições desta instituição.</value></data>
+<data name="AssignmentNotFound" xml:space="preserve"><value>A atribuição, o professor ou a turma já não está disponível neste contexto.</value></data>
+<data name="AssignmentInvalid" xml:space="preserve"><value>Verifique o professor selecionado e os dados da atribuição.</value></data>
+<data name="AssignmentUnit" xml:space="preserve"><value>Disciplina da turma</value></data>
+<data name="AssignmentChooseUnit" xml:space="preserve"><value>Escolher disciplina</value></data>
+<data name="AssignmentUnitId" xml:space="preserve"><value>Disciplina #{0}</value></data>
+  <data name="MemberClasses" xml:space="preserve"><value>As minhas turmas</value></data>
+  <data name="LessonPlans" xml:space="preserve"><value>Planificações</value></data>
+  <data name="TeachingMaterials" xml:space="preserve"><value>Materiais</value></data>
+  <data name="JoinStep4" xml:space="preserve"><value>Confirmar</value></data>
+  <data name="JoinTitle4" xml:space="preserve"><value>Revê e cria a tua instituição</value></data>
+  <data name="SignupStepHelp0" xml:space="preserve"><value>Uma anuidade por instituição. Escolhe o plano adequado à tua equipa docente.</value></data>
+  <data name="SignupStepHelp1" xml:space="preserve"><value>Estes dados identificam a escola e preparam o seu espaço de trabalho.</value></data>
+  <data name="SignupStepHelp2" xml:space="preserve"><value>Esta será a primeira conta de administração da instituição.</value></data>
+  <data name="SignupStepHelp3" xml:space="preserve"><value>Confirma a preferência de pagamento e consulta as condições antes de continuar.</value></data>
+  <data name="SignupStepHelp4" xml:space="preserve"><value>Confirma os dados. A instituição e a conta só serão criadas no passo final.</value></data>
+  <data name="SignupContactEmail" xml:space="preserve"><value>E-mail institucional</value></data>
+  <data name="SignupContactRole" xml:space="preserve"><value>Função na instituição</value></data>
+  <data name="SignupChooseRole" xml:space="preserve"><value>Seleciona a tua função na instituição.</value></data>
+  <data name="SignupRoleDirection" xml:space="preserve"><value>Direção</value></data>
+  <data name="SignupRoleIT" xml:space="preserve"><value>Informática / apoio tecnológico</value></data>
+  <data name="SignupRoleSecretary" xml:space="preserve"><value>Secretaria</value></data>
+  <data name="SignupRoleAdministration" xml:space="preserve"><value>Administração</value></data>
+  <data name="SignupRoleOther" xml:space="preserve"><value>Outra função autorizada</value></data>
+  <data name="SignupLoginEmail" xml:space="preserve"><value>E-mail de acesso</value></data>
+  <data name="SignupEmailVerification" xml:space="preserve"><value>Usa um endereço a que tenhas acesso. A verificação automática por e-mail ainda não está disponível.</value></data>
+  <data name="SignupExpectedTeachers" xml:space="preserve"><value>Número previsto de professores</value></data>
+  <data name="SignupTeachersHelp" xml:space="preserve"><value>Uma estimativa para dimensionar o plano. Não cria contas automaticamente.</value></data>
+  <data name="SignupTeachersInvalid" xml:space="preserve"><value>Indica um número de professores entre 1 e 10 000.</value></data>
+  <data name="SignupPhone" xml:space="preserve"><value>Telefone institucional (opcional)</value></data>
+  <data name="SignupPhoneInvalid" xml:space="preserve"><value>Indica um telefone com 9 a 15 algarismos; podes incluir +, espaços, parênteses e hífen.</value></data>
+  <data name="SignupAddress" xml:space="preserve"><value>Morada (opcional)</value></data>
+  <data name="SignupAddressInvalid" xml:space="preserve"><value>A morada pode ter até 250 caracteres.</value></data>
+  <data name="SignupPostalCode" xml:space="preserve"><value>Código postal (opcional)</value></data>
+  <data name="SignupPostalInvalid" xml:space="preserve"><value>Usa o formato de código postal 0000-000.</value></data>
+  <data name="SignupTaxNumber" xml:space="preserve"><value>NIPC / NIF da instituição (opcional)</value></data>
+  <data name="SignupTaxHelp" xml:space="preserve"><value>Apenas identificação institucional. Não será emitida uma fatura.</value></data>
+  <data name="SignupTaxInvalid" xml:space="preserve"><value>O NIPC / NIF deve ter 9 algarismos.</value></data>
+  <data name="SignupOptionalIdentity" xml:space="preserve"><value>Adicionar morada e identificação fiscal (opcional)</value></data>
+  <data name="SignupCapacityWarning" xml:space="preserve"><value>O plano permite até {0} professores. A tua estimativa é superior: revê o plano antes de criar contas. As quotas não serão alteradas automaticamente.</value></data>
+  <data name="SignupReviewPlan" xml:space="preserve"><value>Rever plano</value></data>
+  <data name="SignupPaymentMethod" xml:space="preserve"><value>Método de pagamento</value></data>
+  <data name="SignupSimulation" xml:space="preserve"><value>Pagamento simulado</value></data>
+  <data name="SignupPaymentNotice" xml:space="preserve"><value>Os pagamentos reais ainda não estão disponíveis. Podes concluir a adesão sem cobrança e sem renovação automática.</value></data>
+  <data name="SignupPayReference" xml:space="preserve"><value>Referência de pagamento</value></data>
+  <data name="SignupPayTransfer" xml:space="preserve"><value>Transferência bancária</value></data>
+  <data name="SignupReferenceHelp" xml:space="preserve"><value>Pré-visualização do método. Não é gerada uma referência pagável.</value></data>
+  <data name="SignupTransferHelp" xml:space="preserve"><value>Pré-visualização do método. Não é indicado um IBAN nem feita uma transferência.</value></data>
+  <data name="SignupNoBankDetails" xml:space="preserve"><value>Não introduzas dados bancários ou de cartão. Esta escolha não executa uma operação financeira.</value></data>
+  <data name="SignupPaymentRequired" xml:space="preserve"><value>Seleciona um método de pagamento para continuar.</value></data>
+  <data name="SignupReviewRegistration" xml:space="preserve"><value>Rever adesão</value></data>
+  <data name="SignupOrderSummary" xml:space="preserve"><value>O teu plano</value></data>
+  <data name="SignupBillingPeriod" xml:space="preserve"><value>Periodicidade</value></data>
+  <data name="SignupAnnual" xml:space="preserve"><value>Anual</value></data>
+  <data name="SignupSummaryHelp" xml:space="preserve"><value>Apoio aos professores, alunos e organização da escola.</value></data>
+  <data name="SignupAuthorization" xml:space="preserve"><value>Declaro que tenho autorização para criar e administrar a conta desta instituição.</value></data>
+  <data name="SignupAuthorizationRequired" xml:space="preserve"><value>Confirma que tens autorização para representar a instituição.</value></data>
+  <data name="SignupSavedContacts" xml:space="preserve"><value>Contactos indicados na adesão</value></data>
+  <data name="SignupFeatureAvailable" xml:space="preserve"><value>Disponível na plataforma</value></data>
+  <data name="SignupEdit" xml:space="preserve"><value>Editar</value></data>
+  <data name="SignupExcludesTax" xml:space="preserve"><value>Preço base, acrescido de IVA.</value></data>
+  <data name="LoginEyebrow" xml:space="preserve"><value>A tua comunidade escolar</value></data>
+  <data name="LoginStoryTitle" xml:space="preserve"><value>O teu dia na escola, num só lugar.</value></data>
+  <data name="LoginStoryDescription" xml:space="preserve"><value>Entra no teu espaço para preparar aulas, partilhar conhecimento e acompanhar a vida da escola.</value></data>
+  <data name="LoginClasses" xml:space="preserve"><value>As tuas turmas e disciplinas</value></data>
+  <data name="LoginMaterials" xml:space="preserve"><value>Materiais sempre organizados</value></data>
+  <data name="LoginCalendar" xml:space="preserve"><value>O calendário da tua escola</value></data>
+  <data name="AccountDiscardConfirm" xml:space="preserve"><value>Há alterações por guardar. Queres descartá-las e mudar de conta?</value></data>
+  <data name="AccountsTitle" xml:space="preserve"><value>Contas neste navegador</value></data>
+  <data name="AccountActive" xml:space="preserve"><value>Conta ativa</value></data>
+  <data name="AccountSwitch" xml:space="preserve"><value>Trocar</value></data>
+  <data name="AccountAdd" xml:space="preserve"><value>Adicionar conta</value></data>
+  <data name="AccountRemove" xml:space="preserve"><value>Terminar sessão desta conta</value></data>
+  <data name="AccountSignOutAll" xml:space="preserve"><value>Terminar todas as sessões</value></data>
+  <data name="AccountReauthenticate" xml:space="preserve"><value>Entrar novamente</value></data>
+  <data name="AccountChangeBlocked" xml:space="preserve"><value>Conclui a gravação ou resolve o pedido pendente antes de trocar de conta.</value></data>
+  <data name="AccountChangeError" xml:space="preserve"><value>Não foi possível alterar a conta. Verifica os dados e tenta novamente.</value></data>
+  <data name="AccountRevocationUnconfirmed" xml:space="preserve"><value>A sessão local terminou, mas não foi possível confirmar a saída no servidor.</value></data>
 </root>

@@ -1,0 +1,32 @@
+@foreach (var part in Parts())
+{
+    if (part.Match)
+    {
+        <mark>@part.Text</mark>
+    }
+    else
+    {
+        @part.Text
+    }
+}
+
+@code {
+    [Parameter] public string Text { get; set; } = "";
+    [Parameter] public string Query { get; set; } = "";
+
+    private IEnumerable<(string Text, bool Match)> Parts()
+    {
+        var text = Text ?? "";
+        var query = (Query ?? "").Trim();
+        if (query.Length == 0) { yield return (text, false); yield break; }
+        var offset = 0;
+        while (offset < text.Length)
+        {
+            var index = text.IndexOf(query, offset, StringComparison.OrdinalIgnoreCase);
+            if (index < 0) { yield return (text[offset..], false); yield break; }
+            if (index > offset) yield return (text[offset..index], false);
+            yield return (text.Substring(index, query.Length), true);
+            offset = index + query.Length;
+        }
+    }
+}

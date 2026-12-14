@@ -9,87 +9,89 @@
 
 @if (Session.Account?.Role == "PlatformAdmin")
 {
-    <SchoolGether.Web.Platform.PlatformPanel @key="Session.Account.Id" SignOut="SignOutAsync" />
+    <SchoolGether.Web.Platform.PlatformPanel @key="(Session.Account.Id, Session.Generation)" SignOut="SignOutAsync" />
 }
 else if (Session.Account?.Role == "InstitutionAdmin")
 {
-    <SchoolGether.Web.Institutions.InstitutionPanel @key="Session.Account.Id" SignOut="SignOutAsync" />
+    <SchoolGether.Web.Institutions.InstitutionPanel @key="(Session.Account.Id, Session.Generation)" SignOut="SignOutAsync" />
 }
-else if (Session.Account?.Role == "Teacher" && showSupport)
+else if (Session.Account is { } member)
 {
-    <div class="teacher-support-shell"><header><img src="images/schoolgether-logo.jpeg" alt="@T("LogoAlternative")" /><button type="button" @onclick="BackToProfile">@T("SupportProfile")</button><button type="button" disabled="@busy" @onclick="SignOutAsync">@T("SignOut")</button></header><main><SchoolGether.Web.Support.SupportWorkspace @key="Session.Account.Id" /></main></div>
+    <MemberWorkspace @key="(member.Id, Session.Generation)" Account="member" SignOut="SignOutAsync" Refresh="RefreshProfileAsync" Busy="busy" Feedback="@message" IsError="isError" />
 }
 else
 {
 <div class="identity-layout">
     <section class="brand-panel" aria-label="@T("Brand")">
-        <div>
-            <img class="brand-logo" src="images/schoolgether-logo.jpeg" alt="@T("LogoAlternative")" />
-            <h2>@T("Brand")</h2>
-            <p>@T("BrandTagline")</p>
+        <div class="login-story">
+            <div class="login-brand">
+                <img class="brand-logo" src="images/schoolgether-badge.png" alt="@T("LogoAlternative")" />
+                <span>@T("Brand")</span>
+            </div>
+            <h2>@T("LoginStoryTitle")</h2>
+            <p class="login-description">@T("LoginStoryDescription")</p>
+            <ul class="login-benefits">
+                <li><WorkspaceIcon Name="Classrooms" /><span>@T("LoginClasses")</span></li>
+                <li><WorkspaceIcon Name="Materials" /><span>@T("LoginMaterials")</span></li>
+                <li><WorkspaceIcon Name="Calendar" /><span>@T("LoginCalendar")</span></li>
+            </ul>
+            <p class="login-signature">@T("BrandTagline")</p>
         </div>
     </section>
     <section class="account-panel">
         <div class="account-content">
-            @if (Session.Account is { } profile)
-            {
-                <h1 tabindex="-1" @ref="heading">@T("ProfileTitle")</h1>
-                <p class="introduction">@T("ProfileIntroduction")</p>
-                <dl class="profile-details">
-                    <div><dt>@T("Name")</dt><dd>@profile.Name</dd></div>
-                    <div><dt>@T("Email")</dt><dd>@profile.Email</dd></div>
-                    <div><dt>@T("Role")</dt><dd>@RoleLabel(profile.Role)</dd></div>
-                    <div><dt>@T("Institution")</dt><dd>@InstitutionLabel(profile)</dd></div>
-                </dl>
-                <div class="profile-actions" aria-busy="@(busy ? "true" : "false")">
-                    @if (profile.Role == "Teacher") { <button class="primary-action" type="button" @onclick="() => showSupport = true">@T("Support")</button> }
-                    <button class="primary-action" type="button" disabled="@busy" @onclick="RefreshProfileAsync">
-                        @T(busyAction == "refresh" ? "RefreshingProfile" : "RefreshProfile")
-                    </button>
-                    <button class="secondary-action" type="button" disabled="@busy" @onclick="SignOutAsync">
-                        @T(busyAction == "logout" ? "SigningOut" : "SignOut")
-                    </button>
-                </div>
-            }
-            else
-            {
-                <h1 tabindex="-1" @ref="heading">@T("LoginTitle")</h1>
-                <p class="introduction">@T("LoginIntroduction")</p>
-                <form @onsubmit="SignInAsync" @onsubmit:preventDefault novalidate aria-busy="@(busy ? "true" : "false")">
-                    <fieldset disabled="@(busy || !Configuration.IsConfigured)">
-                        <div class="field">
-                            <label for="email">@T("Email")</label>
-                            <input id="email" name="email" type="email" autocomplete="username" inputmode="email"
-                                   maxlength="256" required placeholder="@T("EmailPlaceholder")"
-                                   @bind="email" @bind:event="oninput" aria-invalid="@(emailError is not null ? "true" : "false")"
-                                   aria-describedby="email-error" @ref="emailInput" />
-                            @if (emailError is not null)
-                            {
-                                <p class="field-error" id="email-error">@emailError</p>
-                            }
+            <h1 tabindex="-1" @ref="heading">@T("LoginTitle")</h1>
+            <p class="introduction">@T("LoginIntroduction")</p>
+            <form @onsubmit="SignInAsync" @onsubmit:preventDefault novalidate aria-busy="@(busy ? "true" : "false")">
+                <fieldset disabled="@(busy || !Configuration.IsConfigured)">
+                    <div class="field">
+                        <label for="email">@T("Email")</label>
+                        <input id="email" name="email" type="email" autocomplete="username" inputmode="email"
+                               maxlength="256" required placeholder="@T("EmailPlaceholder")"
+                               @bind="email" @bind:event="oninput" aria-invalid="@(emailError is not null ? "true" : "false")"
+                               aria-describedby="email-error" @ref="emailInput" />
+                        @if (emailError is not null)
+                        {
+                            <p class="field-error" id="email-error">@emailError</p>
+                        }
+                    </div>
+                    <div class="field">
+                        <label for="password">@T("Password")</label>
+                        <div class="password-field">
+                            <input id="password" name="password" type="@(showPassword ? "text" : "password")"
+                                   autocomplete="current-password" maxlength="128" required
+                                   placeholder="@T("PasswordPlaceholder")" @bind="password" @bind:event="oninput"
+                                   aria-invalid="@(passwordError is not null ? "true" : "false")" aria-describedby="password-error" />
+                            <button class="password-toggle" type="button" aria-controls="password"
+                                    aria-pressed="@(showPassword ? "true" : "false")" @onclick="TogglePassword">
+                                @T(showPassword ? "HidePassword" : "ShowPassword")
+                            </button>
                         </div>
-                        <div class="field">
-                            <label for="password">@T("Password")</label>
-                            <div class="password-field">
-                                <input id="password" name="password" type="@(showPassword ? "text" : "password")"
-                                       autocomplete="current-password" maxlength="128" required
-                                       placeholder="@T("PasswordPlaceholder")" @bind="password" @bind:event="oninput"
-                                       aria-invalid="@(passwordError is not null ? "true" : "false")" aria-describedby="password-error" />
-                                <button class="password-toggle" type="button" aria-controls="password"
-                                        aria-pressed="@(showPassword ? "true" : "false")" @onclick="TogglePassword">
-                                    @T(showPassword ? "HidePassword" : "ShowPassword")
-                                </button>
-                            </div>
-                            @if (passwordError is not null)
-                            {
-                                <p class="field-error" id="password-error">@passwordError</p>
-                            }
-                        </div>
-                        <button class="primary-action" type="submit">@T(busyAction == "logout" ? "SigningOut" : busyAction == "login" ? "SigningIn" : "SignIn")</button>
-                    </fieldset>
-                </form>
-                <p class="account-help">@T("AccountHelp")<br /><strong>@T("AccessHelp")</strong></p>
+                        @if (passwordError is not null)
+                        {
+                            <p class="field-error" id="password-error">@passwordError</p>
+                        }
+                    </div>
+                    <button class="primary-action" type="submit">@T(busyAction == "logout" ? "SigningOut" : busyAction == "login" ? "SigningIn" : "SignIn")</button>
+                </fieldset>
+            </form>
+            @if (savedAccounts.Count > 0)
+            {
+                <section class="saved-accounts" aria-labelledby="saved-accounts-title" aria-busy="@(busy ? "true" : "false")">
+                    <h2 id="saved-accounts-title">@T("AccountsTitle")</h2>
+                    <ul>
+                        @foreach (var saved in savedAccounts)
+                        {
+                            <li @key="saved.Account.Id"><div class="saved-account-details"><strong>@saved.Account.Name</strong>
+                            @if (!string.Equals(saved.Account.Name, saved.Account.Email, StringComparison.OrdinalIgnoreCase)) { <span>@saved.Account.Email</span> }
+                            <span>@AccountRole(saved.Account.Role)</span></div>
+                            @if (saved.NeedsSignIn) { <button class="saved-account-action" type="button" disabled="@busy" @onclick="() => Reenter(saved.Account.Email)">@T("AccountReauthenticate")</button> }
+                            else { <button class="saved-account-action" type="button" disabled="@busy" @onclick="() => SwitchAsync(saved.Account.Id)">@T("AccountSwitch")</button> }</li>
+                        }
+                    </ul>
+                </section>
             }
+            <p class="account-help">@T("AccountHelp")<br /><strong>@T("AccessHelp")</strong></p>
             @if (!Configuration.IsConfigured)
             {
                 <p class="feedback error-message" role="alert">@T("ConfigurationError")</p>
@@ -105,6 +107,8 @@ else
 }
 @code {
     private readonly CancellationTokenSource lifetime = new();
+    private IReadOnlyList<SavedAccount> savedAccounts = [];
+    private long accountsLoadVersion;
     private string email = "";
     private string password = "";
     private string? emailError;
@@ -116,8 +120,8 @@ else
     private bool isError;
     private bool focusHeading = true;
     private bool focusEmail;
-    private bool showSupport;
-    private void BackToProfile() { showSupport = false; focusHeading = true; }
+
+
     private ElementReference heading;
     private ElementReference emailInput;
 
@@ -125,7 +129,13 @@ else
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (focusHeading && Session.Account?.Role is not ("PlatformAdmin" or "InstitutionAdmin"))
+        if (firstRender && Configuration.IsConfigured && Session.Account is null)
+        {
+            try { await Session.RestoreAsync(lifetime.Token); } catch (SessionExpiredException) { } catch { SetMessage("NetworkError", true); }
+            await LoadAccountsAsync();
+            await InvokeAsync(StateHasChanged);
+        }
+        if (focusHeading && Session.Account is null)
         {
             focusHeading = false;
             await heading.FocusAsync();
@@ -138,17 +148,39 @@ else
     }
 
     protected override void OnInitialized() => Session.Changed += SessionChanged;
-    private void SessionChanged() => _ = InvokeAsync(() =>
+    private void SessionChanged() => _ = InvokeAsync(async () =>
     {
         if (Session.Account is null && busyAction is not ("login" or "logout"))
         {
-            SetMessage("SessionExpired", true);
+            SetMessage(Session.RevocationUnconfirmed ? "LocalSignOut" : "SessionExpired", true);
             focusEmail = true;
         }
-        if (Session.Account is null) showSupport = false;
+
+        if (Session.Account is null) await LoadAccountsAsync();
         StateHasChanged();
     });
 
+    private static string AccountRole(string role) => UiMessages.Get(role switch { "Teacher" => "RoleTeacher", "Student" => "RoleStudent", "InstitutionAdmin" => "RoleInstitutionAdmin", _ => "RolePlatformAdmin" });
+    private async Task LoadAccountsAsync()
+    {
+        var version = ++accountsLoadVersion;
+        try
+        {
+            var loaded = await Session.ListAccountsAsync(lifetime.Token);
+            if (version == accountsLoadVersion && !lifetime.IsCancellationRequested) savedAccounts = loaded;
+        }
+        catch { if (version == accountsLoadVersion) savedAccounts = []; }
+    }
+    private void Reenter(string address) { if (busy) return; email = address; password = ""; focusEmail = true; }
+    private async Task SwitchAsync(int id)
+    {
+        if (busy) return;
+        BeginAction("login");
+        try { await Session.SwitchAccountAsync(id, lifetime.Token); }
+        catch (SessionExpiredException) { SetMessage("SessionExpired", true); await LoadAccountsAsync(); }
+        catch (Exception exception) { SetRequestError(exception); }
+        finally { EndAction(); }
+    }
     private void TogglePassword() => showPassword = !showPassword;
 
     private async Task SignInAsync()
@@ -199,7 +231,7 @@ else
         }
         catch (SessionExpiredException)
         {
-            SetMessage("SessionExpired", true);
+            SetMessage(Session.RevocationUnconfirmed ? "LocalSignOut" : "SessionExpired", true);
             focusEmail = true;
         }
         catch (Exception exception)
@@ -234,6 +266,7 @@ else
             passwordError = null;
             showPassword = false;
             focusEmail = true;
+            await LoadAccountsAsync();
             EndAction();
         }
     }
@@ -268,20 +301,6 @@ else
         };
         SetMessage(key, true);
     }
-
-    private static string RoleLabel(string role) => T(role switch
-    {
-        "Student" => "RoleStudent",
-        "Teacher" => "RoleTeacher",
-        "InstitutionAdmin" => "RoleInstitutionAdmin",
-        "PlatformAdmin" => "RolePlatformAdmin",
-        _ => "RoleUnknown"
-    });
-
-    private static string InstitutionLabel(AccountResponse profile)
-        => profile.Role == "PlatformAdmin" ? T("PlatformAdministration")
-            : profile.InstitutionId is { } id ? UiMessages.Format("InstitutionNumber", id)
-            : T("InstitutionUnavailable");
 
     public void Dispose()
     {

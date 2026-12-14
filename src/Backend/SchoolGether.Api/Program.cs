@@ -1,3 +1,8 @@
+using SchoolGether.Infrastructure.Coursework;
+using SchoolGether.Infrastructure.Conversations;
+using SchoolGether.Infrastructure.Learning;
+using SchoolGether.Infrastructure.Calendar;
+using SchoolGether.Api.Calendar;
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -17,7 +22,19 @@ using SchoolGether.Infrastructure.Academic;
 var bootstrap = args.Contains("--bootstrap-admin");
 var setupKey = args.Contains("--setup-identity-key");
 var promoteMaster = args.Contains("--promote-master");
-var builder = WebApplication.CreateBuilder(args.Where(arg => arg is not ("--bootstrap-admin" or "--setup-identity-key" or "--promote-master")).ToArray());
+var reconcileLearningFiles = args.Contains("--reconcile-learning-files");
+var builder = WebApplication.CreateBuilder(args.Where(arg => arg is not ("--bootstrap-admin" or "--setup-identity-key" or "--promote-master" or "--reconcile-learning-files")).ToArray());
+
+if (builder.Configuration.GetValue<bool>("LearningFiles:Enabled"))
+{
+    var fileRoot = builder.Configuration["LearningFiles:Root"];
+    if (string.IsNullOrWhiteSpace(fileRoot) || !Path.IsPathFullyQualified(fileRoot)) throw new InvalidOperationException("LearningFiles:Root exige uma pasta privada absoluta.");
+    var privateRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(fileRoot));
+    var publicRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(builder.Environment.WebRootPath ?? Path.Combine(builder.Environment.ContentRootPath, "wwwroot")));
+    var applicationRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(builder.Environment.ContentRootPath));
+    if (privateRoot.Equals(publicRoot, StringComparison.OrdinalIgnoreCase) || privateRoot.StartsWith(publicRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) || privateRoot.Equals(applicationRoot, StringComparison.OrdinalIgnoreCase) || privateRoot.StartsWith(applicationRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) || privateRoot == Path.GetPathRoot(privateRoot))
+        throw new InvalidOperationException("LearningFiles:Root deve ficar fora da aplicação e da raiz pública e não pode ser a raiz do volume.");
+}
 
 builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 builder.Services.AddControllers(options => { options.Filters.Add<AdministrativeValidationAuditFilter>(); options.Filters.Add<AcademicValidationAuditFilter>(); }).ConfigureApiBehaviorOptions(options =>
@@ -51,6 +68,14 @@ builder.Services.AddBillingModule();
 builder.Services.AddApiOnboarding();
 builder.Services.AddApiSupport();
 builder.Services.AddAcademicModule();
+builder.Services.AddCalendarModule();
+builder.Services.AddLearningPlans();
+builder.Services.AddLearningMaterials();
+builder.Services.AddConversations();
+builder.Services.AddCoursework();
+builder.Services.AddExceptionHandler<SchoolGether.Api.Coursework.CourseworkExceptionHandler>();
+builder.Services.AddExceptionHandler<SchoolGether.Api.Learning.LearningMaterialExceptionHandler>();
+builder.Services.AddExceptionHandler<CalendarExceptionHandler>();
 builder.Services.AddScoped<AcademicRefusalAudit>();
 builder.Services.AddExceptionHandler<AcademicExceptionHandler>();
 builder.Services.AddProblemDetails(options =>
@@ -66,7 +91,7 @@ builder.Services.AddProblemDetails(options =>
             StatusCodes.Status405MethodNotAllowed => messages["MethodNotAllowed"],
             StatusCodes.Status500InternalServerError => messages["UnexpectedError"],
             StatusCodes.Status429TooManyRequests => messages["TooManyRequests"],
-            StatusCodes.Status413PayloadTooLarge => messages["SignupBodyTooLarge"],
+            StatusCodes.Status413PayloadTooLarge when context.ProblemDetails.Title is null => messages["SignupBodyTooLarge"],
             StatusCodes.Status401Unauthorized when context.ProblemDetails.Title is null or "Unauthorized" => messages["InvalidSession"],
             StatusCodes.Status403Forbidden when context.ProblemDetails.Title is null or "Forbidden" => messages["Forbidden"],
             _ => context.ProblemDetails.Title
@@ -84,6 +109,14 @@ builder.Services.AddOptions<CorsOptions>().Configure<IConfiguration>((options, c
         .AllowAnyHeader().AllowAnyMethod()));
 
 var app = builder.Build();
+
+if (reconcileLearningFiles)
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var removed = await scope.ServiceProvider.GetRequiredService<LearningFileCleanup>().RunOnceAsync(CancellationToken.None);
+    Console.WriteLine($"Ficheiros sem referência removidos: {removed}");
+    return;
+}
 
 if (promoteMaster)
 {

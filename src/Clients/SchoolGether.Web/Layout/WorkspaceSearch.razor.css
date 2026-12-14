@@ -1,0 +1,30 @@
+.workspace-search {position:relative;min-width:0;color:var(--text);font:inherit;margin-bottom:1.25rem}
+.search-line,.search-filters,.search-chips {display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.search-field {display:flex;align-items:center;position:relative;flex:1 1 24rem;min-width:0;gap:.65rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:0 .8rem}
+.search-field:focus-within {outline:2px solid var(--brand-ink);outline-offset:2px}
+.search-field ::deep .workspace-icon {width:20px;height:20px;flex-shrink:0}
+.search-field input {flex:1;width:100%;min-width:0;min-height:44px;background:transparent;color:var(--text);border:0;box-shadow:none;padding:.6rem 0;border-radius:0;font:inherit;caret-color:var(--brand-ink)}
+.search-field input:focus {outline:0;box-shadow:none}
+.search-field input::placeholder {color:var(--text-secondary);opacity:1}
+.search-field input::-webkit-search-cancel-button {display:none}
+.workspace-search button {font:inherit;cursor:pointer;color:var(--text);min-height:44px}
+.search-clear {border:0;background:transparent;padding:.65rem;display:grid;place-items:center;flex-shrink:0}
+.search-clear svg,.search-chip svg {width:18px;height:18px;flex-shrink:0}
+.search-suggestions {position:absolute;z-index:20;left:0;right:0;top:calc(100% + .4rem);max-height:22rem;overflow:auto;list-style:none;padding:.3rem;margin:0;background:var(--surface);border:1px solid var(--border);border-radius:8px;scrollbar-color:var(--brand-ink) var(--surface)}
+.search-suggestions li {margin:0;padding:0}
+.search-suggestions button {display:flex;align-items:center;gap:1rem;text-align:left;width:100%;padding:.7rem;border:0;border-radius:5px;background:transparent;box-shadow:none}
+.search-suggestions li[aria-selected="true"] button,.search-suggestions button:hover {background:var(--active)}
+.suggestion-copy {display:flex;flex-direction:column;gap:.2rem;flex:1;min-width:0;overflow-wrap:anywhere}
+.suggestion-copy small,.suggestion-badge {color:var(--text-secondary);font-size:.875rem}
+.suggestion-badge {flex-shrink:0}
+.search-chips {margin-top:.65rem}
+.search-chip {display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--border);border-radius:6px;padding:.3rem .6rem;background:var(--surface);overflow-wrap:anywhere;max-width:100%}
+.search-clear-filters,.search-status button {border:0;background:transparent;text-decoration:underline;text-underline-offset:.2em;padding:.35rem .65rem}
+.search-status {display:flex;align-items:center;justify-content:space-between;gap:.5rem;font-size:.875rem;color:var(--text-secondary)}
+.search-status:empty {display:none}
+.workspace-search button:focus-visible {outline:2px solid var(--brand-ink);outline-offset:2px}
+.search-sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#app .teams-workspace .search-field input {border:0;background:transparent;box-shadow:none}
+#app .teams-workspace .search-clear,#app .teams-workspace .search-clear-filters,#app .teams-workspace .search-status button {background:transparent;box-shadow:none}
+#app .teams-workspace .search-suggestions li[aria-selected="true"] button,#app .teams-workspace .search-suggestions button:hover {background:var(--active)}
+@media(max-width:600px) {.search-field {flex-basis:100%}.search-filters {width:100%}.suggestion-badge {max-width:35%;white-space:normal;overflow-wrap:anywhere}}

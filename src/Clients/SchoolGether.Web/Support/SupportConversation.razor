@@ -45,11 +45,14 @@ else
     private int? assignee;
     private long version;
     private bool closing, conflict, focus, composing;
+    protected override bool HasAccountDraft => State.Ticket is { CanManage: true } ticket
+        && (status != ticket.Status || priority != ticket.Priority || assignee != ticket.AssigneeId);
+    protected override bool HasPendingAccountWrite => composing || State.IsSending || State.DeliveryUncertain;
     private int loadedId;
     private ElementReference heading;
     private string AssigneeLabel(SupportTicketResponse ticket) => ticket.AssigneeId is null ? T("SupportUnassigned") :
         ticket.AssigneeAvailable ? ticket.AssigneeName ?? $"#{ticket.AssigneeId}" : UiMessages.Format("SupportAssigneeUnavailable", ticket.AssigneeName ?? $"#{ticket.AssigneeId}");
-    protected override void OnInitialized() { State.Changed += Changed; Live.ConnectionStateChanged += ConnectionChanged; }
+    protected override void OnInitialized() { base.OnInitialized(); State.Changed += Changed; Live.ConnectionStateChanged += ConnectionChanged; }
     protected override async Task OnParametersSetAsync()
     {
         if (loadedId == TicketId) return; loadedId = TicketId; conflict = false;

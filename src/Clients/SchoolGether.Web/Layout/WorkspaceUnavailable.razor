@@ -1,0 +1,7 @@
+<section class="workspace-unavailable" aria-labelledby="unavailable-heading">
+    <span class="workspace-unavailable-icon"><WorkspaceIcon Name="@Feature" /></span>
+    <h2 id="unavailable-heading">@WorkspaceMessages.Get(Feature)</h2>
+    <p class="availability-label">@WorkspaceMessages.Get("Unavailable")</p>
+    <p>@WorkspaceMessages.Get(Feature + "Help")</p>
+</section>
+@code { [Parameter, EditorRequired] public string Feature { get; set; } = "Chat"; }
