@@ -69,6 +69,35 @@ public sealed class ClassroomTaskNavigationTests
         Assert.Contains("já não está disponível", r.Text);
     }
 
+    [Fact]
+    public async Task Class_task_destination_receives_actual_academic_year()
+    {
+        await using var f = new Fixture(); await using var r = new TestRenderer(f.Services);
+        await f.Open(r); await OpenClassTasks(r);
+        Assert.Equal("2026/2027", r.Find<CourseworkWorkspace>().InitialAcademicYear);
+    }
+
+    [Fact]
+    public async Task Student_navigation_excludes_planning_and_names_enrolled_classes()
+    {
+        await using var f = new Fixture { Role = "Student" }; await using var r = new TestRenderer(f.Services);
+        await f.Open(r);
+        Assert.Contains("Turmas inscritas", r.Text);
+        Assert.DoesNotContain("Planificações", r.Text);
+        await r.Dispatcher.InvokeAsync(async () => { await Call(r.Find<MemberWorkspace>(), "Navigate", "plans"); await r.Refresh(); });
+        Assert.NotNull(r.Find<ClassroomOverview>());
+    }
+
+    [Theory]
+    [InlineData("Teacher")]
+    [InlineData("Student")]
+    public async Task Account_controls_are_inside_sidebar_for_each_member_role(string role)
+    {
+        await using var f = new Fixture { Role = role }; await using var r = new TestRenderer(f.Services);
+        await f.Open(r);
+        Assert.True(r.AccountControlsInsideSidebar());
+    }
+
     static async Task OpenClassTasks(TestRenderer r)
     {
         var classes = r.Find<ClassroomOverview>();
@@ -83,6 +112,13 @@ public sealed class ClassroomTaskNavigationTests
         int root; public override Dispatcher Dispatcher { get; } = Dispatcher.CreateDefault();
         public Task Open(IComponent c, ParameterView parameters) => RenderRootComponentAsync(root = AssignRootComponentId(c), parameters);
         public Task Refresh() => RenderRootComponentAsync(root);
+        public bool AccountControlsInsideSidebar()
+        {
+            var frames = GetCurrentRenderTreeFrames(root);
+            var aside = Array.FindIndex(frames.Array, 0, frames.Count, f => f.FrameType == RenderTreeFrameType.Element && f.ElementName == "aside");
+            return aside >= 0 && frames.Array.Skip(aside + 1).Take(frames.Array[aside].ElementSubtreeLength - 1)
+                .Any(f => f.FrameType == RenderTreeFrameType.Component && f.ComponentType == typeof(SchoolGether.Web.Layout.WorkspaceAccountMenu));
+        }
         IEnumerable<(int Id, IComponent Component)> Components(int id)
         {
             foreach (var frame in GetCurrentRenderTreeFrames(id).Array.Take(GetCurrentRenderTreeFrames(id).Count))
@@ -104,7 +140,7 @@ public sealed class ClassroomTaskNavigationTests
         readonly ServiceProvider services; public IServiceProvider Services => services;
         public readonly TestJsRuntime Js = new();
         public LearningContextResponse[] Contexts = [new(1,"Informática",2,"12.º A",3,"Programação",3,"2026/2027"),new(1,"Informática",9,"12.º B",4,"Bases de dados",3,"2026/2027")];
-        public string LastQuery = "";
+        public string LastQuery = ""; public string Role = "Teacher";
         public Fixture()
         {
             var s = new ServiceCollection(); s.AddMemoryIdentitySession("https://example.test/",false);
@@ -122,7 +158,7 @@ public sealed class ClassroomTaskNavigationTests
         }
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
-            var path=request.RequestUri!.AbsolutePath; var account=new AccountResponse(7,"teacher@example.test","Professor","Teacher",2);
+            var path=request.RequestUri!.AbsolutePath; var account=new AccountResponse(7,"teacher@example.test","Professor",Role,2);
             if(path.EndsWith("/login"))return Json(new TokenResponse("token",DateTime.UtcNow.AddHours(1),new string('a',64),DateTime.UtcNow.AddDays(1),account));
             if(path.EndsWith("/me"))return Json(account);
             if(path.EndsWith("/contexts"))return Json(Contexts);

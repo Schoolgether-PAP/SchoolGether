@@ -1,6 +1,6 @@
 @inject IdentitySession Session
 @inject SchoolGether.Web.Identity.AccountChangeGuard AccountGuard
-<div class="account-actions" @onkeydown="HandleKeyAsync">
+<div class="account-actions" @onkeydown="HandleKeyAsync" @onkeydown:stopPropagation>
     @if (profileOpen || settingsOpen)
     {
         <button class="account-menu-dismiss" type="button" tabindex="-1" aria-label="@WorkspaceMessages.Get("CloseMenu")" @onclick="Close" />
@@ -12,8 +12,9 @@
         @if (profileOpen)
         {
             <div class="account-popover" id="workspace-profile-menu">
-                <div class="account-menu-heading"><strong>@Name</strong><span>@Role</span></div>
-                <h2>@UiMessages.Get("AccountsTitle")</h2>
+                <button type="button" class="account-menu-action" @onclick="OpenProfileAsync"><WorkspaceIcon Name="Profile" />@UiMessages.Get("ProfileTitle")</button>
+                <details class="account-management">
+                <summary>@UiMessages.Get("AccountsTitle")</summary>
                 @foreach (var saved in accounts)
                 {
                     <div class="account-menu-heading" @key="saved.Account.Id">
@@ -21,7 +22,7 @@
                         @if (saved.Account.Id == Session.Account?.Id) { <span>@UiMessages.Get("AccountActive")</span> }
                         else if (saved.NeedsSignIn) { <button type="button" disabled="@(Busy || accountBusy)" @onclick="() => Reauthenticate(saved.Account.Email)">@UiMessages.Get("AccountReauthenticate")</button> }
                         else { <button type="button" disabled="@(Busy || accountBusy)" @onclick="() => SwitchAsync(saved.Account.Id)">@UiMessages.Get("AccountSwitch")</button> }
-                        <button type="button" disabled="@(Busy || accountBusy)" @onclick="() => RemoveAsync(saved.Account.Id)">@UiMessages.Get("AccountRemove")</button>
+                        @if (saved.Account.Id != Session.Account?.Id) { <button type="button" disabled="@(Busy || accountBusy)" @onclick="() => RemoveAsync(saved.Account.Id)">@UiMessages.Get("AccountRemove")</button> }
                     </div>
                 }
                 <button type="button" class="account-menu-action" disabled="@(Busy || accountBusy)" @onclick="StartAdd">@UiMessages.Get("AccountAdd")</button>
@@ -34,8 +35,8 @@
                     </form>
                 }
                 <button type="button" class="account-menu-action" disabled="@(Busy || accountBusy)" @onclick="RemoveAllAsync">@UiMessages.Get("AccountSignOutAll")</button>
+                </details>
                 @if (accountMessage is not null) { <p role="alert">@accountMessage</p> }
-                <button type="button" class="account-menu-action" @onclick="OpenProfileAsync"><WorkspaceIcon Name="Profile" />@UiMessages.Get("ProfileTitle")</button>
                 <button type="button" class="account-menu-action" disabled="@Busy" @onclick="SignOutAsync"><WorkspaceIcon Name="Exit" />@UiMessages.Get("SignOut")</button>
             </div>
         }

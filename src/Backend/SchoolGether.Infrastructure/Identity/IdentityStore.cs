@@ -43,7 +43,8 @@ internal sealed class IdentityStore(UserManager<ApplicationUser> users, SchoolGe
         if (member is null) return null;
         // A desativação da instituição também impede entrar e renovar a sessão.
         if (!await institutions.ExistsAsync(member.InstitutionId, cancellationToken)) return null;
-        return new Account(user.Id, user.Email!, member.Name, member.Role, member.InstitutionId, user.SecurityStamp!);
+        var institutionName = await institutions.GetActiveNameAsync(member.InstitutionId, cancellationToken);
+        return new Account(user.Id, user.Email!, member.Name, member.Role, member.InstitutionId, user.SecurityStamp!, institutionName);
     }
 
     public async Task<Account> CreateAsync(CreateAccount account, int createdBy, CancellationToken cancellationToken)
@@ -76,7 +77,7 @@ internal sealed class IdentityStore(UserManager<ApplicationUser> users, SchoolGe
             (member, user) => new { Member = member, User = user });
         var total = await query.CountAsync(cancellationToken);
         var members = await query.OrderBy(x => x.User.Id).Skip((page - 1) * pageSize).Take(pageSize)
-            .Select(x => new Account(x.User.Id, x.User.Email!, x.Member.Name, x.Member.Role, x.Member.InstitutionId, string.Empty))
+            .Select(x => new Account(x.User.Id, x.User.Email!, x.Member.Name, x.Member.Role, x.Member.InstitutionId, string.Empty, null))
             .ToListAsync(cancellationToken);
         return new MemberPage(members, total, page, pageSize);
     }

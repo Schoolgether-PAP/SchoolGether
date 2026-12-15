@@ -8,6 +8,18 @@ namespace SchoolGether.Web.Coursework;
 
 public partial class CourseworkWorkspace
 {
+    string TaskView => Teacher ? status : status == "submitted" ? "completed" : status == "overdue" ? "overdue" : status == "pending" && deadlineFilter == "upcoming" ? "future" : "all";
+    IReadOnlyList<WorkspaceFilterOption> TaskViews => Teacher
+        ? [new("all",T("AllStates")), new("published",T("Published")), new("draft",T("Drafts"))]
+        : [new("future",T("FutureTasks")), new("overdue",T("OverdueTasks")), new("completed",T("CompletedTasks")), new("all",T("AllStates"))];
+    async Task SelectTaskView(string value)
+    {
+        if (!Active || SearchControlsDisabled) return;
+        status = Teacher ? value : value switch { "future" => "pending", "overdue" => "overdue", "completed" => "submitted", _ => "all" };
+        deadlineFilter = !Teacher && value == "future" ? "upcoming" : "any";
+        await Load(1);
+    }
+    string ListState(CourseworkResponse task) => Teacher ? T(task.IsPublished ? "Published" : "Draft") : task.StudentStatus == "assessed" ? T("AssessedShort") : task.StudentStatus == "submitted" || appliedStatus == "submitted" ? T("SubmittedShort") : appliedStatus == "overdue" || task.DueAtUtc < DateTime.UtcNow && appliedStatus == "pending" ? T("OverdueTasks") : appliedStatus == "pending" ? T("PendingTasks") : T("ViewTaskState");
     bool allYears, appliedAllYears, listLoading;
     int? classFilterId;
     string deadlineFilter = "any", appliedDeadline = "any";
@@ -35,8 +47,8 @@ public partial class CourseworkWorkspace
             if (!allYears) chips.Add(new("year", T("Year") + ": " + year));
             if (classFilterId is int c) chips.Add(new("class", T("Class") + ": " + (searchContexts.FirstOrDefault(x=>x.ClassId==c)?.ClassName ?? c.ToString(CultureInfo.InvariantCulture))));
             if (unitId is int u) chips.Add(new("unit", T("Subject") + ": " + (searchContexts.FirstOrDefault(x=>x.UnitId==u)?.UnitName ?? u.ToString(CultureInfo.InvariantCulture))));
-            if (status!="all") chips.Add(new("status",T("Status") + ": " + TaskStatusOptions.FirstOrDefault(x=>x.Value==status)?.Label));
-            if (deadlineFilter!="any") chips.Add(new("deadline",T("Due") + ": " + TaskDeadlineOptions.FirstOrDefault(x=>x.Value==deadlineFilter)?.Label));
+            if (status!="all" && TaskView=="all") chips.Add(new("status",T("Status") + ": " + TaskStatusOptions.FirstOrDefault(x=>x.Value==status)?.Label));
+            if (deadlineFilter!="any" && TaskView!="future") chips.Add(new("deadline",T("Due") + ": " + TaskDeadlineOptions.FirstOrDefault(x=>x.Value==deadlineFilter)?.Label));
             return chips;
         }
     }

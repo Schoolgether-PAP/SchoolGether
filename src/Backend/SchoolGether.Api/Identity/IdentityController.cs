@@ -48,7 +48,7 @@ public sealed class IdentityController(IdentityService identity) : ControllerBas
     }
 
     private static AccountResponse Map(Account account) => new(account.Id, account.Email, account.Name,
-        account.Role.ToString(), account.InstitutionId);
+        account.Role.ToString(), account.InstitutionId, account.InstitutionName);
     private static TokenResponse Map(Tokens tokens) => new(tokens.Access.Value, tokens.Access.ExpiresAt,
         tokens.Refresh, tokens.RefreshExpiresAt, Map(tokens.Account));
 }

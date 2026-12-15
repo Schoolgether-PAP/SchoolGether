@@ -5,7 +5,7 @@
 @implements IDisposable
 
 <section class="classroom-overview" aria-labelledby="classrooms-heading" aria-busy="@(busy ? "true" : "false")">
- <div class="classrooms-heading"><div><h1 id="classrooms-heading" tabindex="-1" @ref="heading">@(directory.Selected?.ClassName ?? T("Title"))</h1><p>@T(Session.Account?.Role == "Teacher" ? "TeacherIntro" : "StudentIntro")</p></div></div>
+ <div class="classrooms-heading"><div><h1 id="classrooms-heading" tabindex="-1" @ref="heading">@(directory.Selected?.ClassName ?? T(Session.Account?.Role == "Teacher" ? "Title" : "StudentTitle"))</h1><p>@T(Session.Account?.Role == "Teacher" ? "TeacherIntro" : "StudentIntro")</p></div></div>
  @if(directory.Selected is null){<WorkspaceSearch @bind-Value="search" Label="@T("Search")" Placeholder="@T("Search")" Busy="@busy" Suggestions="SearchSuggestions" SuggestionSelected="SelectSuggestion" ClearSearch='() => search = ""' TotalResults="@(loaded ? FilteredClasses.Count : null)" Chips="YearChips" RemoveFilter="_ => ResetYear()" ClearFilters="ResetYear"><Filters><WorkspaceFilter Label="@T("Year")" Value="@year" Options="YearOptions" ValueChanged="ChangeYear" Disabled="@busy" /></Filters></WorkspaceSearch>}
 
  @if (error is not null) { <p class="feedback error-message" role="alert">@error</p> }
@@ -26,7 +26,7 @@
      <p class="classroom-context-help">@T(Session.Account?.Role == "Teacher" ? "TeacherContextHelp" : "StudentContextHelp")</p>
      <ul class="classroom-subject-list">@foreach (var unit in classroom.Units)
      {
-      <li @key="unit.UnitId"><h3>@unit.UnitName</h3><div class="classroom-subject-actions"><button type="button" @onclick="() => OpenMaterials(unit)">@T("Materials")</button><button type="button" @onclick="() => OpenPlans(unit)">@T("Plans")</button></div></li>
+      <li @key="unit.UnitId"><h3>@unit.UnitName</h3><div class="classroom-subject-actions"><button type="button" @onclick="() => OpenMaterials(unit)">@T("Materials")</button>@if (Session.Account?.Role == "Teacher") { <button type="button" @onclick="() => OpenPlans(unit)">@T("Plans")</button> }</div></li>
      }</ul>
     }
    </div>

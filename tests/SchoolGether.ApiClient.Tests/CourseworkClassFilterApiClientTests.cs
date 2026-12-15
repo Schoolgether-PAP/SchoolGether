@@ -23,5 +23,7 @@ public sealed class CourseworkClassFilterApiClientTests
         Assert.Equal("/api/v1/coursework?academicYear=2026%2F2027&page=2&pageSize=30", fixture.Requests.Last().Path);
         await api.ListAsync("2026/2027", classId: 23);
         Assert.Equal("/api/v1/coursework?academicYear=2026%2F2027&page=1&pageSize=30&classId=23", fixture.Requests.Last().Path);
+        await api.ListAsync("2026/2027", classId: 23, orderBy: "dueDate");
+        Assert.EndsWith("&classId=23&orderBy=dueDate", fixture.Requests.Last().Path);
     }
 }

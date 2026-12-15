@@ -29,12 +29,12 @@ public sealed class CourseworkController(CourseworkService service) : Controller
     public async Task<CourseworkPageResponse> List([FromQuery] string academicYear, [FromQuery] int? unitId,
         [FromQuery] int page = 1, [FromQuery] int pageSize = 30, CancellationToken ct = default,
         [FromQuery] int? classId = null, [FromQuery] string? search = null, [FromQuery] string? status = null,
-        [FromQuery] bool allYears = false, [FromQuery] string? deadline = null)
+        [FromQuery] bool allYears = false, [FromQuery] string? deadline = null, [FromQuery] string? orderBy = null)
     {
-        var result = await service.ListAsync(academicYear, unitId, page, pageSize, ct, classId, search, status, allYears, deadline);
+        var result = await service.ListAsync(academicYear, unitId, page, pageSize, ct, classId, search, status, allYears, deadline, orderBy);
         var metadata = result.Search;
         var summary = metadata.Summary;
-        return new(result.Items.Select(Map).ToArray(), result.Total, page, pageSize, service.FilesEnabled,
+        return new(result.Items.Select(x => Map(x) with { StudentStatus = result.StudentStatuses?.GetValueOrDefault(x.Id) }).ToArray(), result.Total, page, pageSize, service.FilesEnabled,
             new(metadata.Contexts.Select(c => new SchoolGether.Contracts.Learning.LearningContextResponse(c.CourseId,
                     c.CourseName, c.ClassId, c.ClassName, c.UnitId, c.UnitName, c.StudyYear, c.AcademicYear)).ToArray(),
                 metadata.Subjects.Select(x => new CourseworkFacetResponse(x.Id, x.Name, x.Count)).ToArray(),

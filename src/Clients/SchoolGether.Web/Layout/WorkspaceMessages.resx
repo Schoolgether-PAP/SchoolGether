@@ -12,4 +12,7 @@
   <data name="CloseMenu"><value>Fechar menu</value></data>
   <data name="AccountMenu"><value>Abrir menu da conta</value></data>
   <data name="SettingsMenu"><value>Definições do painel</value></data>
+  <data name="EnrolledClasses" xml:space="preserve"><value>Turmas inscritas</value></data>
+  <data name="ReloadData"><value>Recarregar dados</value></data>
+  <data name="ReloadingData"><value>A recarregar…</value></data>
 </root>

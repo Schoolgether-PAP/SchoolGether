@@ -16,30 +16,32 @@
 <section class="coursework" aria-labelledby="coursework-title">
  @if (!editing) {
  <div class="coursework-heading"><div><h1 id="coursework-title">@(detail?.Title ?? T("Title"))</h1><p>@T("Year") @(appliedAllYears ? T("SearchAllYears") : loadedYear)</p>@if (PreferredClass is { } classroom) { <p>@classroom.ClassName · @classroom.CourseName</p><button type="button" @onclick="ReturnToClass" disabled="@(busy || Pending)">@T("BackToClass")</button> }</div>
- @if (Teacher && detail is null && !editing && (PreferredClass is null || contexts.Length != 0)) { <button class="task-primary" @onclick="New" disabled="@(busy || year != loadedYear)">@T("New")</button> }</div>
+ @if (Teacher && detail is null && !editing) { <button class="task-primary" @onclick="New" disabled="@(busy || year != loadedYear || contexts.Length == 0)">@T("New")</button> }</div>
  }
  @if (error is not null) { <p role="alert">@error</p> }
  @if (Pending) { <p role="status">@T("Pending")</p> }
  @if (submissionUnavailable) { <p role="alert">@T("SubmissionUnavailable")</p><button @onclick="LeaveUnavailableSubmission" disabled="@(busy || fileActivity.Count != 0)">@T("LeaveUnavailable")</button> }
  @if (detail is null && !editing) {
   @if (Teacher && searchMetadata?.Summary is { } summary) { <div class="task-search-summary"><article><span>@T("ReviewsPending")</span><strong>@summary.PendingReviewCount</strong><small>@string.Format(T("ReviewsInTasks"),summary.PendingReviewTaskCount)</small></article><article><span>@T("ThisWeek")</span><strong>@summary.DueThisWeekCount</strong></article><article><span>@T("ActiveTasks")</span><strong>@summary.ActiveCount</strong></article><article><span>@T("Drafts")</span><strong>@summary.DraftCount</strong></article></div> }
+  <nav class="task-views" aria-label="@T("TaskViews")">@foreach(var view in TaskViews){<button type="button" aria-pressed="@(TaskView==view.Value ? "true" : "false")" disabled="@SearchControlsDisabled" @onclick="()=>SelectTaskView(view.Value)">@view.Label</button>}</nav>
+  @if(Teacher && !busy && error is null && contexts.Length==0){<p>@T("TeacherNoContexts")</p>}
   <WorkspaceSearch Value="@search" ValueChanged="@(value => search=value)" SearchRequested="SearchTyped" Suggestions="TaskSuggestions" SuggestionSelected="ChooseTaskSuggestion" Busy="@listLoading" Placeholder="@T("UnifiedSearchHint")" Label="@T("SearchTitle")" Chips="TaskFilterChips" RemoveFilter="RemoveTaskFilter" ClearFilters="ClearTaskFilters" TotalResults="@(listLoading ? null : total)">
    <Filters>
     <WorkspaceFilter Label="@T("Year")" Value="@(allYears ? "*" : year)" Options="TaskYearOptions" ValueChanged='value => SelectTaskFilter("year",value)' Disabled="SearchControlsDisabled" />
-    <WorkspaceFilter Label="@T("Class")" Value="@(classFilterId?.ToString() ?? "")" Options="TaskClassOptions" ValueChanged='value => SelectTaskFilter("class",value)' Disabled="SearchControlsDisabled" />
+    <details class="task-more-filters"><summary>@T("MoreFilters")</summary><div class="task-filter-options"><WorkspaceFilter Label="@T("Class")" Value="@(classFilterId?.ToString() ?? "")" Options="TaskClassOptions" ValueChanged='value => SelectTaskFilter("class",value)' Disabled="SearchControlsDisabled" />
     <WorkspaceFilter Label="@T("Subject")" Value="@(unitId?.ToString() ?? "")" Options="TaskSubjectOptions" ValueChanged='value => SelectTaskFilter("unit",value)' Disabled="SearchControlsDisabled" />
     <WorkspaceFilter Label="@T("Status")" Value="@status" Options="TaskStatusOptions" ValueChanged='value => SelectTaskFilter("status",value)' Disabled="SearchControlsDisabled" />
     <WorkspaceFilter Label="@T("Due")" Value="@deadlineFilter" Options="TaskDeadlineOptions" ValueChanged='value => SelectTaskFilter("deadline",value)' Disabled="SearchControlsDisabled" />
-   </Filters>
+   </div></details></Filters>
   </WorkspaceSearch>
   @if (rows.Count == 0 && !busy && error is null) { <WorkspaceSearchEmpty Query="@appliedSearch" Detail="@T("TaskEmptyHelp")" ClearFilters="ClearTaskFilters" AllYears="@(allYears ? default(EventCallback) : EventCallback.Factory.Create(this,SearchAllYears))" Create="@(Teacher && contexts.Length>0 ? EventCallback.Factory.Create(this,CreateFromTaskSearch) : default(EventCallback))" CreateLabel="@(string.IsNullOrWhiteSpace(appliedSearch) ? T("New") : string.Format(T("CreateQueryTask"),appliedSearch))" /> }
-  <ul class="cards">@foreach (var task in rows) {
+  @foreach(var dateGroup in rows.OrderBy(x=>x.DueAtUtc).GroupBy(x=>x.DueAtUtc.ToLocalTime().Date)){<section class="task-date-group"><h2>@dateGroup.Key.ToString("D")</h2><ul class="cards">@foreach (var task in dateGroup) {
    <li @key="task.Id">
     <WorkspaceRow OnOpen="() => Open(task)" Disabled="@(busy || fileActivity.Count != 0)">
     <ChildContent>
     <span class="subject-mark" aria-hidden="true">@SubjectMark(task)</span>
-    <span class="task-summary"><strong><SearchHighlight Text="@task.Title" Query="@appliedSearch" /></strong><span>@Label(task) · @task.AcademicYear · @T("Due"): @Local(task.DueAtUtc)</span></span>
-    <span class="task-state @(task.IsPublished ? "published" : "draft")">@T(task.IsPublished ? "Published" : "Draft")</span>
+    <span class="task-summary"><span class="task-context">@Label(task)</span><strong><SearchHighlight Text="@task.Title" Query="@appliedSearch" /></strong><span>@T("Due"): @Local(task.DueAtUtc)</span></span>
+    <span class="task-list-meta">@if(task.Scale?.Maximum is {} maximum){<span>@T("MaximumScore"): @maximum</span>}<span class="task-state @(Teacher ? task.IsPublished ? "published" : "draft" : "student-state")">@ListState(task)</span></span>
     </ChildContent>
     <Actions>@if (Teacher) { <details class="task-menu"><summary aria-label="@(T("Actions") + ": " + task.Title)"><WorkspaceIcon Name="More" /></summary><div class="task-menu-items">
      <button @onclick="() => Edit(task)" disabled="@(busy || fileActivity.Count != 0)">@T("Edit")</button>
@@ -48,8 +50,8 @@
     </div></details> }</Actions>
     </WorkspaceRow>
    </li>
-  }</ul>
-  <div class="toolbar"><button @onclick="Previous" disabled="@(busy || page == 1)">@T("Previous")</button><span>@(page)</span><button @onclick="Next" disabled="@(busy || page * 30 >= total)">@T("Next")</button></div>
+  }</ul></section>}
+  @if(total > 30){<div class="toolbar"><button @onclick="Previous" disabled="@(busy || page == 1)">@T("Previous")</button><span>@(page)</span><button @onclick="Next" disabled="@(busy || page * 30 >= total)">@T("Next")</button></div>}
 
  }
  @if (editing) {
@@ -74,7 +76,7 @@
       @if (selected is { } savedTask) {
        <CourseworkFile @key="(savedTask.Id, editorRevision)" TaskId="savedTask.Id" Version="savedTask.RowVersion" File="savedTask.File" Enabled="filesEnabled" CanUpload="@(!savedTask.IsPublished)" Disabled="@(busy || EditorDetailsDirty || FileBusyExcept("editor-file") || editorPublishUncertain)" BlockingChanged="@(value => FileBlock("editor-file", value))" Updated="RefreshEditorFile" />
        @if (!filesEnabled && savedTask.File is null) { <p>@T("FilesDisabled")</p> }
-      } else { <div class="task-editor-save-first"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 17v4h16v-4" /></svg><p>@T("EditorSaveBeforeAttachment")</p><small>@T("FileLimits")</small></div> }
+      } else { <div class="task-editor-save-first"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 17v4h16v-4" /></svg><p>@T(filesEnabled ? "EditorSaveBeforeAttachment" : "FilesDisabled")</p>@if(filesEnabled){<small>@T("FileLimits")</small>}</div> }
      </section>
      <section class="task-editor-panel" aria-labelledby="task-scale-title"><h2 id="task-scale-title">@T("AssessmentScale")</h2>
       @if (selected is { IsPublished: false } draftTask) { <CourseworkAssessmentScale @key="(draftTask.Id, editorRevision)" Task="draftTask" Disabled="@(busy || editorConflict || FileBusyExcept("editor-scale") || editorPublishUncertain)" BlockingChanged="@(value => FileBlock("editor-scale", value))" DirtyChanged="@(value => AssessmentDirty("editor-scale", value))" Updated="EditorUpdated" /> }
@@ -147,7 +149,7 @@
   return string.IsNullOrWhiteSpace(name) ? "SG" : new string(name.Where(char.IsLetter).Take(3).ToArray()).ToUpperInvariant();
  }
  string Local(DateTime utc) => utc.ToLocalTime().ToString("g");
- protected override async Task OnInitializedAsync() { generation = Session.Generation; Session.Changed += SessionChanged; accountRegistration = AccountGuard.Register(() => (busy || Pending, Dirty)); zone = await JS.InvokeAsync<string>("courseworkTime.zone"); if (InitialAcademicYear is not null)year=InitialAcademicYear;if(PreferredClass is not null){year=PreferredClass.AcademicYear;classFilterId=PreferredClass.ClassId;} if (pending is { } p) { year = p.AcademicYear; title = p.Title; instructions = p.Instructions; contextKey = $"{p.CourseId}:{p.ClassId}:{p.UnitId}"; dueLocal = await JS.InvokeAsync<string>("courseworkTime.toLocal", p.DueAtUtc); editing = true; } await Load(); if(pending is null)await OpenInitialTask(); }
+ protected override async Task OnInitializedAsync() { generation = Session.Generation; Session.Changed += SessionChanged; accountRegistration = AccountGuard.Register(() => (busy || Pending, Dirty)); zone = await JS.InvokeAsync<string>("courseworkTime.zone"); if(!Teacher){status="pending";deadlineFilter="upcoming";} if (InitialAcademicYear is not null)year=InitialAcademicYear;if(PreferredClass is not null){year=PreferredClass.AcademicYear;classFilterId=PreferredClass.ClassId;} if (pending is { } p) { year = p.AcademicYear; title = p.Title; instructions = p.Instructions; contextKey = $"{p.CourseId}:{p.ClassId}:{p.UnitId}"; dueLocal = await JS.InvokeAsync<string>("courseworkTime.toLocal", p.DueAtUtc); editing = true; } await Load(); if(pending is null)await OpenInitialTask(); }
  void SessionChanged() { if (generation == Session.Generation) return; CancelTaskSearch();allYears=appliedAllYears=false;classFilterId=null;deadlineFilter=appliedDeadline="any"; lifetime.Cancel(); lifetime.Dispose(); lifetime = new(); generation = Session.Generation; editorPublishUncertain = editorConflict = false; editorBaseline = ""; search = appliedSearch = ""; status = appliedStatus = "all"; rows = []; contexts = []; fileActivity.Clear(); assessmentDirty.Clear(); filesEnabled = false; selected = detail = null; submission = null; submissions = []; feedback.Clear(); answer = ""; editing = busy = false; submitKey = null; pendingSave = null; submitUncertain = saveUncertain = submissionUnavailable = false; error = null; _ = InvokeAsync(StateHasChanged); }
  async Task Load(int? targetPage = null)
  {
@@ -159,7 +161,7 @@
   busy=listLoading=true;error=null;
   try {
    var c=await ContextsApi.ListAsync(y,token,allYears:everyYear);
-   var result=await Api.ListAsync(y,selectedUnit,p,30,token,classId:selectedClass,search:titleQuery,status:stateQuery,allYears:everyYear,deadline:dueQuery);
+   var result=await Api.ListAsync(y,selectedUnit,p,30,token,classId:selectedClass,search:titleQuery,status:stateQuery,allYears:everyYear,deadline:dueQuery,orderBy:"dueDate");
    if(Active && g==generation && revision==taskSearchRevision){
     searchMetadata=result.Search; searchContexts=(result.Search?.Contexts ?? c).ToArray();
     contexts=selectedClass is int classId?searchContexts.Where(x=>x.ClassId==classId).ToArray():searchContexts;
@@ -172,7 +174,7 @@
  }
 
  async Task Search() { if (SearchControlsDisabled || !Active) return; if (year != loadedYear) unitId = null; await Load(1); } async Task Filter(int? id) { if (busy) return; unitId = id; await Load(1); } async Task Previous() => await Load(page - 1); async Task Next() => await Load(page + 1);
- void New() { if (busy || Pending || PreferredClass is not null && contexts.Length==0) return; selected = null; contextKey = PreferredClass is not null && contexts.Length==1 ? Key(contexts[0]) : "";title = instructions = dueLocal = ""; editorConflict = false; editorRevision++; editorBaseline = ""; editing = true; }
+ void New() { if (!Active || !Teacher || busy || Pending || year!=loadedYear || contexts.Length==0) return; selected = null; contextKey = PreferredClass is not null && contexts.Length==1 ? Key(contexts[0]) : "";title = instructions = dueLocal = ""; editorConflict = false; editorRevision++; editorBaseline = ""; editing = true; }
  async Task Edit(CourseworkResponse t) { if (busy || Pending) return; selected = t; contextKey = $"{t.CourseId}:{t.ClassId}:{t.UnitId}"; title = t.Title; instructions = t.Instructions; dueLocal = await JS.InvokeAsync<string>("courseworkTime.toLocal", t.DueAtUtc); editorConflict = false; editorRevision++; editorBaseline = EditorFields; editing = true; }
  async Task<bool> ConfirmDiscard() => !Dirty || await JS.InvokeAsync<bool>("confirm", T("Discard"));
  async Task CancelEdit() { if (busy || Pending) return; if (await ConfirmDiscard()) { editing = false; selected = null; assessmentDirty.Clear(); } }

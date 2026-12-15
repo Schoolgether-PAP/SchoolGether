@@ -12,7 +12,7 @@ public sealed record CreateUserRequest(
     [Required, StringLength(150)] string Name,
     [Required, RegularExpression("^(InstitutionAdmin|Teacher|Student)$")] string Role,
     [Range(1, int.MaxValue)] int? InstitutionId);
-public sealed record AccountResponse(int Id, string Email, string Name, string Role, int? InstitutionId);
+public sealed record AccountResponse(int Id, string Email, string Name, string Role, int? InstitutionId, string? InstitutionName = null);
 public sealed record TokenResponse(string AccessToken, DateTime AccessTokenExpiresAt, string RefreshToken,
     DateTime RefreshTokenExpiresAt, AccountResponse Account);
 public sealed record MemberPageResponse(IReadOnlyList<AccountResponse> Items, int Total, int Page, int PageSize);

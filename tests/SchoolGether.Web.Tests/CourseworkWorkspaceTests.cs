@@ -17,6 +17,31 @@ public sealed class CourseworkWorkspaceTests
 {
     static readonly SchoolGether.Web.Learning.ClassroomGroup ClassScope = new(1, 2, "Informática", "12.º A", 3, "2026/2027", []);
     [Fact]
+    public async Task Student_list_distinguishes_delivered_and_assessed_in_all_views()
+    {
+        using var f = new Fixture("Student"); using var c = await f.Open();
+        Assert.Contains("orderBy=dueDate", f.LastListQuery);
+        var delivered = System.Text.Json.JsonSerializer.Deserialize<CourseworkResponse>(
+            System.Text.Json.JsonSerializer.Serialize(f.Task).TrimEnd('}') + ",\"StudentStatus\":\"submitted\"}")!;
+        var assessed = System.Text.Json.JsonSerializer.Deserialize<CourseworkResponse>(
+            System.Text.Json.JsonSerializer.Serialize(f.Task).TrimEnd('}') + ",\"StudentStatus\":\"assessed\"}")!;
+        Assert.Equal("Entregue", await Call(c, "ListState", delivered));
+        Assert.Equal("Avaliada", await Call(c, "ListState", assessed));
+    }
+    [Fact]
+    public async Task Student_future_and_completed_views_use_distinct_server_criteria()
+    {
+        using var f = new Fixture("Student"); using var c = await f.Open();
+        await Call(c,"SelectTaskView","future");
+        Assert.Contains("status=pending",f.LastListQuery);
+        Assert.Contains("deadline=upcoming",f.LastListQuery);
+        await Call(c,"SelectTaskView","overdue");
+        Assert.Contains("status=overdue",f.LastListQuery);
+        Assert.DoesNotContain("deadline=upcoming",f.LastListQuery);
+        await Call(c,"SelectTaskView","completed");
+        Assert.Contains("status=submitted",f.LastListQuery);
+    }
+    [Fact]
     public async Task Unified_filters_remove_individually_and_all_years_preserves_the_query()
     {
         using var f=new Fixture("Teacher"); using var c=await f.Open(classroom:ClassScope);

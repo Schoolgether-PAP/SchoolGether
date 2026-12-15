@@ -34,3 +34,10 @@ button {cursor:pointer;padding:.6rem 1rem}
 .learning-alert {background:var(--active);padding:1rem;line-height:1.6;border-radius:7px}
 .learning-empty {padding:3rem 0}.learning-empty h2 {font-size:1.1rem}.learning-empty p {color:var(--text-secondary)}
 @media(max-width:600px){.learning-heading {flex-wrap:wrap;gap:1rem}.library-filters {gap:.75rem}.library-filters label {flex-basis:100%}.learning-state {font-size:.68rem;white-space:normal}.material-content,.learning-editor {padding:1rem}.material-mark {display:none}}
+.library-more-filters summary {display:flex;align-items:center;min-height:44px;padding:.5rem .85rem;cursor:pointer;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+.library-more-filters summary:focus-visible {outline:2px solid var(--brand-ink);outline-offset:3px}
+.library-filter-options {display:flex;gap:.5rem;flex-wrap:wrap;padding:.75rem 0}
+.library-context {margin:1rem 0;color:var(--text-secondary);font-size:.875rem}
+.material-type {font-size:.875rem;color:var(--text-secondary);white-space:nowrap}
+.learning-summary>span {font-size:.875rem;line-height:1.5}
+@media(max-width:600px){.library-filter-options{flex-direction:column}.material-type{white-space:normal;flex-basis:100%}.library-more-filters summary{font-size:.875rem}}

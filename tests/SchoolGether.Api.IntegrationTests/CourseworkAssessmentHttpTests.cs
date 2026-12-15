@@ -58,11 +58,17 @@ public sealed class CourseworkAssessmentHttpTests
         await AcademicCourseTests.Read(await client.PutAsJsonAsync(root+$"/submissions/{ids.Student}/feedback",new{RowVersion=3,Text="Cliente anterior"}));
         client.DefaultRequestHeaders.Authorization=studentAuth;
         var own=await AcademicCourseTests.Read(await client.GetAsync(root+"/submission")); Assert.Equal(0m,own.GetProperty("assessmentNumber").GetDecimal()); Assert.Equal("Cliente anterior",own.GetProperty("feedback").GetString());
+        var assessedList = await AcademicCourseTests.Read(await client.GetAsync("/api/v1/coursework?academicYear=2026%2F2027&status=submitted"));
+        Assert.Equal("assessed", assessedList.GetProperty("items")[0].GetProperty("studentStatus").GetString());
         Assert.Equal("Valores",(await AcademicCourseTests.Read(await client.GetAsync(root))).GetProperty("scale").GetProperty("name").GetString());
         await AcademicCourseTests.Login(client,"student-b@example.test");Assert.Equal(HttpStatusCode.NotFound,(await client.GetAsync(root)).StatusCode);
         await AcademicCourseTests.Login(client,"admin-a@example.test");Assert.Equal(HttpStatusCode.Forbidden,(await client.PutAsJsonAsync(assessment,new{RowVersion=4,Number=20m,Label=(string?)null,Feedback=(string?)null})).StatusCode);
         client.DefaultRequestHeaders.Authorization=teacherAuth;
         var removed=await AcademicCourseTests.Read(await client.PostAsJsonAsync(assessment+"/remove",new{RowVersion=4}));Assert.Equal(System.Text.Json.JsonValueKind.Null,removed.GetProperty("assessmentNumber").ValueKind);Assert.Equal(System.Text.Json.JsonValueKind.Null,removed.GetProperty("feedback").ValueKind);
+        client.DefaultRequestHeaders.Authorization = studentAuth;
+        var deliveredList = await AcademicCourseTests.Read(await client.GetAsync("/api/v1/coursework?academicYear=2026%2F2027&status=submitted"));
+        Assert.Equal("submitted", deliveredList.GetProperty("items")[0].GetProperty("studentStatus").GetString());
+        client.DefaultRequestHeaders.Authorization = teacherAuth;
         var qualitative=await AcademicCourseTests.Read(await client.PostAsJsonAsync("/api/v1/coursework",new {ClientId=Guid.NewGuid(),create.CourseId,create.ClassId,create.UnitId,create.AcademicYear,Title="Menções",create.Instructions,create.DueAtUtc}),HttpStatusCode.Created);
         var qid=qualitative.GetProperty("id").GetInt32();var mentions=Enumerable.Range(0,20).Select(i=>new string('á',78)+i.ToString("D2")).ToArray();
         await AcademicCourseTests.Read(await client.PutAsJsonAsync($"/api/v1/coursework/{qid}/assessment-scale",new{RowVersion=1,Scale=new{Kind="Qualitative",Name="Menções",Labels=mentions}}));
