@@ -93,7 +93,8 @@ html[data-theme=dark] #app .teams-workspace .account-avatar {background:#d9c7eb;
 #app .teams-workspace .account-management[open]>summary::after {content:'−'}
 @media(max-width:900px) {
  #app .teams-workspace .member-sidebar:not(.menu-open) {display:none}
- #app .teams-workspace .member-sidebar.menu-open {position:relative;top:0;display:flex;height:calc(100dvh - 74px);max-height:calc(100dvh - 74px)}
+ #app .teams-workspace .member-sidebar.menu-open {position:relative;top:0;display:flex;height:auto;max-height:calc(100dvh - 74px)}
+ #app .teams-workspace .member-sidebar.menu-open nav {flex:0 0 auto}
  #app .teams-workspace .member-sidebar-account .account-actions {flex-direction:row;justify-content:space-between;padding-inline:12px}
  #app .teams-workspace .member-sidebar-account .account-profile-toggle {flex-direction:row;width:auto;gap:10px}
  #app .teams-workspace .member-sidebar-account .account-profile-label {max-width:180px;text-align:left}
