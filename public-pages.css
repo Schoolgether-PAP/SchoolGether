@@ -36,8 +36,12 @@
 .homepage .hero .button.secondary { background:#503465; border-color:#d9c7eb; color:#fff; }
 .homepage .hero .button.secondary:hover { background:#69477e; }
 .homepage .plan { background:var(--paper); }
-.homepage .partners h2 { color:var(--purple); }
-html[data-theme=dark] .homepage .partners h2 { color:#f2edf6; }
+.homepage .partners,
+html[data-theme=dark] .homepage .partners { background:#dce7ce; color:#30243a; }
+.homepage .partners h2,
+html[data-theme=dark] .homepage .partners h2 { color:#503465; }
+.homepage .partners-heading p,
+html[data-theme=dark] .homepage .partners-heading p { color:#40503d; }
 html[data-theme=dark] .homepage #main-nav a[aria-current=page] { color:#d9c7eb; }
 html[data-theme=dark] .homepage .login-link:hover { background:#bedaaa; }
 .homepage .faq-section .button.secondary { background:#aace91; color:#30243a; border-color:#aace91; }
