@@ -10,7 +10,7 @@
 .homepage .partners-heading p { max-width:65ch; }
 .homepage .logo-list { min-width:100vw; justify-content:space-around; gap:40px; padding-inline:40px; }
 .homepage .school-logo { min-width:220px; animation:none!important; }
-.homepage .school-logo-frame { display:flex; align-items:center; justify-content:center; min-height:120px; padding:12px; background:#fff; border-radius:12px; }
+.homepage .school-logo-frame { display:flex; align-items:center; justify-content:center; min-height:120px; padding:12px; background:transparent; }
 .homepage .school-logo img { width:220px; height:96px; object-fit:contain; filter:grayscale(1) brightness(.45); }
 .homepage .footer-grid .contact-link { display:flex; min-height:44px; align-items:center; }
 @media(max-width:900px) {
