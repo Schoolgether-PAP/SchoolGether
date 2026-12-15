@@ -62,3 +62,6 @@ html[data-theme=dark] #app .status-message{color:#b9ddbd}
 .company-site .header-inner>.appearance-control{margin-left:0}
 @media(min-width:901px){.company-site .header-inner>.main-nav{margin-left:auto}}
 @media(max-width:900px){.company-site .header-inner>.appearance-control{order:1}.company-site .header-inner>.menu-toggle{order:2;margin-left:0}.company-site .header-inner>.company-brand{margin-right:auto}}
+/* Keep the outside-click target transparent despite themed button surfaces. */
+html[data-theme] #app .teams-workspace button.account-menu-dismiss,
+html[data-theme] #app .teams-workspace button.account-menu-dismiss:hover:enabled {background:transparent;border:0;box-shadow:none;border-radius:0}

@@ -1,4 +1,28 @@
 /* Shared visual language for the public pages. */
+/* Preserve the full circle of hands in the supplied photograph. */
+.homepage:not(.inner-page) .hero-grid { grid-template-columns:44% 1fr; min-height:760px; }
+.homepage:not(.inner-page) .hero-copy { max-width:100%; }
+.homepage:not(.inner-page) .hero h1 { font-size:clamp(2.6rem,4.1vw,4.8rem); line-height:1.12; text-wrap:balance; }
+.homepage:not(.inner-page) .hero-photo { left:40%; right:calc((100% - 100vw)/2); }
+.homepage:not(.inner-page) .hero-photo>img { object-fit:contain; object-position:right center; }
+.homepage:not(.inner-page) .hero-photo:after { background:linear-gradient(90deg,#32203f 0%,#32203f90 18%,transparent 42%); }
+.homepage:not(.inner-page) .hero-photo figcaption { background:#32203fe8; padding:8px 14px; border-radius:8px; }
+.homepage .partners-heading p { max-width:65ch; }
+.homepage .logo-list { min-width:100vw; justify-content:space-around; gap:40px; padding-inline:40px; }
+.homepage .school-logo { min-width:220px; animation:none!important; }
+.homepage .school-logo a { display:flex; align-items:center; justify-content:center; min-height:120px; padding:12px; background:#fff; border-radius:12px; }
+.homepage .school-logo img { width:220px; height:96px; object-fit:contain; filter:grayscale(1) brightness(.45); }
+.homepage .school-logo a:focus-visible { outline:3px solid #503465; outline-offset:5px; }
+.homepage .footer-grid .contact-link { display:flex; min-height:44px; align-items:center; }
+@media(max-width:900px) {
+ .homepage:not(.inner-page) .hero-grid { display:block; min-height:0; padding-block:40px 70px; }
+ .homepage:not(.inner-page) .hero-copy { max-width:65ch; padding-block:0; }
+ .homepage:not(.inner-page) .hero-photo { position:relative; inset:auto; margin:32px 0 0; }
+ .homepage:not(.inner-page) .hero-photo>img { height:auto; aspect-ratio:1599/1328; object-fit:contain; border-radius:12px; }
+ .homepage:not(.inner-page) .hero-photo:after { display:none; }
+ .homepage:not(.inner-page) .hero-photo figcaption { position:static; padding:14px 0 0; background:transparent; text-align:left; }
+ .homepage .logo-list { min-width:max-content; }
+}
 .homepage .button { border-radius:999px; min-height:48px; padding:13px 24px; font-size:1rem; font-weight:700; }
 .homepage .header-row { gap:28px; }
 .homepage .header-tools { gap:12px; }

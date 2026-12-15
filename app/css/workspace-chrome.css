@@ -74,3 +74,28 @@ html[data-theme=dark] #app .teams-workspace .account-avatar {background:#d9c7eb;
     #app .teams-workspace .account-settings-toggle {width:34px;padding:6px}
     #app .teams-workspace .account-profile-toggle {padding:2px}
 }
+/* Member account controls belong to the bottom of the navigation rail. */
+#app .teams-workspace .member-sidebar {display:flex;flex-direction:column;overflow:visible;z-index:21}
+#app .teams-workspace .member-sidebar nav {min-height:0;overflow-y:auto;flex:1 1 auto}
+#app .teams-workspace .member-sidebar-account {flex:0 0 auto;margin-top:auto;padding:12px 0 8px;border-top:1px solid var(--border)}
+#app .teams-workspace .member-sidebar-account .account-actions {flex-direction:column;gap:4px;margin:0}
+#app .teams-workspace .member-sidebar-account .account-profile-toggle {flex-direction:column;gap:5px;width:100%;color:var(--text);padding:6px 2px}
+#app .teams-workspace .member-sidebar-account .account-profile-label {display:grid;max-width:78px;text-align:center}
+#app .teams-workspace .member-sidebar-account .account-profile-label strong {color:var(--text);font-size:.75rem}
+#app .teams-workspace .member-sidebar-account .account-profile-label small {color:var(--text-secondary);font-size:.6875rem}
+#app .teams-workspace .member-sidebar-account .account-profile-toggle>.workspace-icon {display:none}
+#app .teams-workspace .member-sidebar-account .account-settings-toggle {color:var(--text-secondary);width:44px;min-height:44px}
+#app .teams-workspace .member-sidebar-account :is(.account-profile-toggle,.account-settings-toggle):hover:enabled {background:var(--active)}
+#app .teams-workspace .member-sidebar-account .account-popover {left:calc(100% + 12px);right:auto;top:auto;bottom:0;width:min(320px,calc(100vw - 140px));max-height:calc(100dvh - 110px)}
+#app .teams-workspace .account-management {border-block:1px solid var(--border);margin-block:4px;padding-block:4px}
+#app .teams-workspace .account-management>summary {cursor:pointer;min-height:44px;display:flex;align-items:center;padding:10px;font-size:.8125rem;font-weight:600}
+#app .teams-workspace .account-management>summary::after {content:'+';margin-left:auto}
+#app .teams-workspace .account-management[open]>summary::after {content:'−'}
+@media(max-width:900px) {
+ #app .teams-workspace .member-sidebar:not(.menu-open) {display:none}
+ #app .teams-workspace .member-sidebar.menu-open {position:relative;top:0;display:flex;height:calc(100dvh - 74px);max-height:calc(100dvh - 74px)}
+ #app .teams-workspace .member-sidebar-account .account-actions {flex-direction:row;justify-content:space-between;padding-inline:12px}
+ #app .teams-workspace .member-sidebar-account .account-profile-toggle {flex-direction:row;width:auto;gap:10px}
+ #app .teams-workspace .member-sidebar-account .account-profile-label {max-width:180px;text-align:left}
+ #app .teams-workspace .member-sidebar-account .account-popover {position:fixed;left:14px;right:14px;bottom:14px;top:auto;width:auto;max-height:calc(100dvh - 102px)}
+}
