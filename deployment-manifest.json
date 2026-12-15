@@ -1,6 +1,6 @@
 {
-  "sourceCommit": "76c359bc20731e0e355669db6badf6b76f3873c9",
-  "apiBaseUrl": "https://schoolgether-api.runasp.net/",
-  "builtAt": "2026-12-15T10:19:38.0193967Z",
-  "basePath": "/SchoolGether/"
+  "basePath": "/SchoolGether/",
+  "builtAt": "2026-12-15T10:23:29.5844891Z",
+  "sourceCommit": "918c804e2526fd16b3765b2e2d93c556eed642bc",
+  "apiBaseUrl": "https://schoolgether-api.runasp.net/"
 }
