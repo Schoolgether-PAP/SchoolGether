@@ -1,12 +1,11 @@
 /* Shared visual language for the public pages. */
 /* Preserve the full circle of hands in the supplied photograph. */
-.homepage:not(.inner-page) .hero-grid { grid-template-columns:44% 1fr; min-height:760px; }
+.homepage:not(.inner-page) .hero-grid { grid-template-columns:44% 1fr; min-height:clamp(760px,73vw,980px); }
 .homepage:not(.inner-page) .hero-copy { max-width:100%; }
 .homepage:not(.inner-page) .hero h1 { font-size:clamp(2.6rem,4.1vw,4.8rem); line-height:1.12; text-wrap:balance; }
-.homepage:not(.inner-page) .hero-photo { left:40%; right:calc((100% - 100vw)/2); }
-.homepage:not(.inner-page) .hero-photo>img { object-fit:contain; object-position:right center; }
-.homepage:not(.inner-page) .hero-photo:after { background:linear-gradient(90deg,#32203f 0%,#32203f90 18%,transparent 42%); }
-.homepage:not(.inner-page) .hero-photo figcaption { background:#32203fe8; padding:8px 14px; border-radius:8px; }
+.homepage:not(.inner-page) .hero-photo { inset:auto calc((100% - 100vw)/2) auto auto; top:50%; width:min(76vw,1200px); margin:0; transform:translateY(-50%); }
+.homepage:not(.inner-page) .hero-photo>img { display:block; height:auto; object-fit:contain; object-position:center; }
+.homepage:not(.inner-page) .hero-photo:after { pointer-events:none; background:linear-gradient(90deg,#32203f 0%,#32203fe6 24%,transparent 48%,transparent 94%,#32203f 100%),linear-gradient(180deg,#32203f 0%,transparent 18%,transparent 76%,#32203f 100%); }
 .homepage .partners-heading p { max-width:65ch; }
 .homepage .logo-list { min-width:100vw; justify-content:space-around; gap:40px; padding-inline:40px; }
 .homepage .school-logo { min-width:220px; animation:none!important; }
@@ -14,12 +13,11 @@
 .homepage .school-logo img { width:220px; height:96px; object-fit:contain; filter:grayscale(1) brightness(.45); }
 .homepage .footer-grid .contact-link { display:flex; min-height:44px; align-items:center; }
 @media(max-width:900px) {
- .homepage:not(.inner-page) .hero-grid { display:block; min-height:0; padding-block:40px 70px; }
+ .homepage:not(.inner-page) .hero-grid { display:block; min-height:0; padding-block:40px; }
  .homepage:not(.inner-page) .hero-copy { max-width:65ch; padding-block:0; }
- .homepage:not(.inner-page) .hero-photo { position:relative; inset:auto; margin:32px 0 0; }
- .homepage:not(.inner-page) .hero-photo>img { height:auto; aspect-ratio:1599/1328; object-fit:contain; border-radius:12px; }
- .homepage:not(.inner-page) .hero-photo:after { display:none; }
- .homepage:not(.inner-page) .hero-photo figcaption { position:static; padding:14px 0 0; background:transparent; text-align:left; }
+ .homepage:not(.inner-page) .hero-photo { position:relative; inset:auto; width:100vw; margin:24px calc((100% - 100vw)/2) 0; transform:none; }
+ .homepage:not(.inner-page) .hero-photo>img { height:auto; aspect-ratio:1599/1328; object-fit:contain; border-radius:0; }
+ .homepage:not(.inner-page) .hero-photo:after { background:linear-gradient(180deg,#32203f 0%,transparent 20%,transparent 78%,#32203f 100%),linear-gradient(90deg,#32203f 0%,transparent 8%,transparent 92%,#32203f 100%); }
  .homepage .logo-list { min-width:max-content; }
 }
 .homepage .button { border-radius:999px; min-height:48px; padding:13px 24px; font-size:1rem; font-weight:700; }
