@@ -79,6 +79,9 @@ html[data-theme=dark] #app .teams-workspace .account-avatar {background:#d9c7eb;
 #app .teams-workspace :is(.platform-sidebar,.institution-sidebar) nav {min-height:0;overflow-y:auto;flex:1 1 auto}
 #app .teams-workspace .account-avatar {overflow:hidden}
 #app .teams-workspace .account-avatar img {display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+#app .teams-workspace .profile-details {background:var(--surface);color:var(--text);border-color:var(--border)}
+#app .teams-workspace .profile-details dt {color:var(--text-secondary)}
+#app .teams-workspace .profile-details dd {color:var(--text)}
 #app .teams-workspace .profile-photo-editor {display:flex;align-items:flex-start;gap:24px;padding:24px;margin-block:24px;max-width:850px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text)}
 #app .teams-workspace .profile-photo-preview {width:88px;height:88px;min-width:88px;font-size:2rem}
 #app .teams-workspace .profile-photo-controls {min-width:0;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
@@ -105,12 +108,12 @@ html[data-theme=dark] #app .teams-workspace .account-avatar {background:#d9c7eb;
 @media(max-width:900px) {
  #app .teams-workspace {display:block}
  #app .teams-workspace :is(.platform-sidebar,.institution-sidebar):not(.menu-open) {display:none}
- #app .teams-workspace :is(.platform-sidebar,.institution-sidebar).menu-open {position:relative;top:0;display:flex;height:auto;max-height:calc(100dvh - 74px);overflow:visible}
+ #app .teams-workspace :is(.platform-sidebar,.institution-sidebar).menu-open {position:fixed;top:72px;left:0;right:0;display:flex;height:auto;max-height:calc(100dvh - 84px);overflow-y:auto}
  #app .teams-workspace :is(.platform-sidebar,.institution-sidebar).menu-open nav {flex:0 1 auto}
  #app .teams-workspace :is(.menu-toggle,.mobile-menu) {display:block}
  #app .teams-workspace .member-sidebar:not(.menu-open) {display:none}
- #app .teams-workspace .member-sidebar.menu-open {position:relative;top:0;display:flex;height:auto;max-height:calc(100dvh - 74px)}
- #app .teams-workspace .member-sidebar.menu-open nav {flex:0 0 auto}
+ #app .teams-workspace .member-sidebar.menu-open {position:fixed;top:72px;left:0;right:0;display:flex;height:auto;max-height:calc(100dvh - 84px);overflow-y:auto}
+ #app .teams-workspace .member-sidebar.menu-open nav {flex:0 1 auto}
  #app .teams-workspace :is(.member-sidebar-account,.workspace-sidebar-account) .account-actions {flex-direction:row;justify-content:space-between;padding-inline:12px}
  #app .teams-workspace :is(.member-sidebar-account,.workspace-sidebar-account) .account-profile-toggle {flex-direction:row;width:auto;gap:10px}
  #app .teams-workspace :is(.member-sidebar-account,.workspace-sidebar-account) .account-profile-label {max-width:180px;text-align:left}
