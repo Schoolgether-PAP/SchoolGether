@@ -1083,4 +1083,6 @@
   <data name="AccountChangeBlocked" xml:space="preserve"><value>Conclui a gravação ou resolve o pedido pendente antes de trocar de conta.</value></data>
   <data name="AccountChangeError" xml:space="preserve"><value>Não foi possível alterar a conta. Verifica os dados e tenta novamente.</value></data>
   <data name="AccountRevocationUnconfirmed" xml:space="preserve"><value>A sessão local terminou, mas não foi possível confirmar a saída no servidor.</value></data>
+<data name="InstitutionTeachers" xml:space="preserve"><value>Docentes</value></data>
+<data name="InstitutionStudents" xml:space="preserve"><value>Alunos</value></data>
 </root>

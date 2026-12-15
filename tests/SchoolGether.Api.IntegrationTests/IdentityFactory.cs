@@ -69,7 +69,7 @@ public sealed class IdentityFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Development");
         builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
-            new Dictionary<string, string?> { ["Jwt:PrivateKeyPem"] = PrivateKey, ["Onboarding:Enabled"] = onboardingEnabled.ToString(), ["Support:Enabled"] = supportEnabled.ToString(), ["Support:FilesRoot"] = supportFilesRoot }));
+            new Dictionary<string, string?> { ["Logging:EventLog:LogLevel:Default"] = "None", ["Jwt:PrivateKeyPem"] = PrivateKey, ["Onboarding:Enabled"] = onboardingEnabled.ToString(), ["Support:Enabled"] = supportEnabled.ToString(), ["Support:FilesRoot"] = supportFilesRoot, ["ProfilePhotos:FilesRoot"] = Path.Combine(supportFilesRoot, "profile-photos") }));
         builder.ConfigureServices(services =>
         {
             services.RemoveAll<DbContextOptions<SchoolGetherDbContext>>();

@@ -7,7 +7,7 @@
     }
     <div class="account-menu-anchor">
         <button class="account-profile-toggle" type="button" aria-label="@WorkspaceMessages.Get("AccountMenu")" aria-expanded="@(profileOpen ? "true" : "false")" aria-controls="workspace-profile-menu" @ref="profileToggle" @onclick="ToggleProfileAsync">
-            <span class="account-avatar" aria-hidden="true">@Initial</span><span class="account-profile-label"><strong>@Name</strong><small>@Role</small></span><WorkspaceIcon Name="ChevronDown" />
+            <ProfileAvatar Name="@Name" /><span class="account-profile-label"><strong>@Name</strong><small>@Role</small></span><WorkspaceIcon Name="ChevronDown" />
         </button>
         @if (profileOpen)
         {
@@ -64,7 +64,6 @@
     private string? accountMessage;
     private IReadOnlyList<SavedAccount> accounts = [];
     private ElementReference profileToggle, settingsToggle;
-    private string Initial => Name.Trim().FirstOrDefault().ToString().ToUpperInvariant();
     private void Close() { profileOpen = false; settingsOpen = false; }
     private void ToggleProfile() { profileOpen = !profileOpen; settingsOpen = false; }
     private async Task ToggleProfileAsync() { ToggleProfile(); if (profileOpen) await LoadAccountsAsync(); }

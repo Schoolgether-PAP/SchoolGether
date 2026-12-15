@@ -1,5 +1,6 @@
 @using SchoolGether.ApiClient.Academic
 @using SchoolGether.Contracts.Academic
+@using System.Globalization
 @inherits AcademicView
 @inject AcademicCourseApiClient Api
 @if (classesCourseId is int classContextId) {
@@ -17,7 +18,6 @@ else {
     else if (courses is not null) {
         @if (courses.Items.Count == 0) { <WorkspaceSearchEmpty Query="@appliedSearch" Detail="@T("CourseEmptyHelp")" ClearFilters="ClearSearchAndFiltersAsync" /> }
         else { <div class="course-list">@foreach (var course in courses.Items) { <article @key="course.Id"><div><span class="course-code">@course.Code</span><h2><button class="course-link" @onclick="() => OpenAsync(course.Id)"><SearchHighlight Text="@course.Name" Query="@appliedSearch" /></button></h2>@if (course.Description is not null) { <p>@course.Description</p> }</div><div class="course-actions"><button disabled="@Busy" aria-label="@UiMessages.Format("ClassOpenCourseNamed", course.Name)" @onclick="() => OpenClasses(course.Id)">@T("Classes")</button><button disabled="@Busy" aria-label="@UiMessages.Format("UnitOpenCourseNamed", course.Name)" @onclick="() => OpenUnits(course.Id)">@T("Units")</button><button aria-label="@UiMessages.Format("CourseOpenNamed", course.Name)" @onclick="() => OpenAsync(course.Id)">@T("CourseDetails")</button></div></article> }</div> }
-        <div class="course-pagination"><span>@UiMessages.Format("CoursePage", courses.Page, Math.Max(1, (int)Math.Ceiling(courses.Total / 20d)), courses.Total)</span><button disabled="@(Busy || page <= 1)" @onclick="() => LoadAsync(page - 1)">@T("InstitutionPrevious")</button><button disabled="@(Busy || page * 20 >= courses.Total)" @onclick="() => LoadAsync(page + 1)">@T("InstitutionNext")</button></div>
     }
     @if (editorOpen) { <CourseEditor Value="selected" Saved="SavedAsync" Cancel="CloseEditor" /> }
 </section>
@@ -41,25 +41,41 @@ else {
     private CourseResponse? selected;
     private bool archived, editorOpen;
     private string search = "", appliedSearch = "";
-    private int page = 1;
-    private int retryPage = 1;
     private ElementReference heading;
-    protected override async Task OnInitializedAsync() => await LoadAsync(1);
+    protected override async Task OnInitializedAsync() => await LoadAsync();
     protected override async Task OnAfterRenderAsync(bool firstRender) { if ((firstRender || focusHeading) && Active && unitsCourseId is null && classesCourseId is null) { focusHeading = false; await heading.FocusAsync(); } }
-    private async Task LoadAsync(int requestedPage) {
+    private async Task LoadAsync() {
         if (Busy || !Active) return;
-        Busy = true; Error = null; retryPage = requestedPage;
-        try { var value = await Api.ListAsync(requestedPage, appliedSearch, archived, Lifetime.Token); if (Active) { courses = value; page = value.Page; } }
+        Busy = true; Error = null;
+        var query = appliedSearch; var includeArchived = archived;
+        try {
+            var items = new List<CourseResponse>();
+            var ids = new HashSet<int>();
+            int? total = null, pageSize = null;
+            CoursePageResponse value;
+            var requestedPage = 1;
+            do {
+                value = await Api.ListAsync(requestedPage++, query, includeArchived, Lifetime.Token);
+                if (!Active) return;
+                total ??= value.Total; pageSize ??= value.PageSize;
+                // Offset pages may overlap if another administrator changes the directory mid-read.
+                if (value.Total < 0 || value.Total != total || value.PageSize <= 0 || value.PageSize != pageSize || value.Page != requestedPage - 1
+                    || value.Items.Count != Math.Min(value.PageSize, value.Total - items.Count) || value.Items.Any(x => !ids.Add(x.Id)))
+                    throw new InvalidOperationException("Incomplete or changed course directory.");
+                items.AddRange(value.Items);
+            } while ((long)value.Page * value.PageSize < value.Total);
+            if (Active) courses = value with { Items = items.OrderBy(x => x.Name, StringComparer.Create(CultureInfo.GetCultureInfo("pt-PT"), true)).ThenBy(x => x.Id).ToArray(), Page = 1, PageSize = items.Count };
+        }
         catch (Exception e) { RequestFailed(e); }
         finally { Busy = false; }
         if (searchQueued && Active) { searchQueued = false; await SearchAsync(); }
     }
     private void OpenUnits(int id) { if (Busy || !Active) return; unitsCourseId = id; }
     private void OpenClasses(int id) { if (Busy || !Active) return; classesCourseId = id; }
-    private async Task BackToCoursesAsync() { if (!Active) return; unitsCourseId = classesCourseId = null; focusHeading = true; await LoadAsync(page); }
-    private Task RetryAsync() => LoadAsync(retryPage);
-    private Task SearchAsync() { if (Busy) { searchQueued = true; return Task.CompletedTask; } appliedSearch = search.Trim(); return LoadAsync(1); }
-    private Task ChangeStatusAsync(bool value) { archived = value; courses = null; page = 1; return LoadAsync(1); }
+    private async Task BackToCoursesAsync() { if (!Active) return; unitsCourseId = classesCourseId = null; focusHeading = true; await LoadAsync(); }
+    private Task RetryAsync() => LoadAsync();
+    private Task SearchAsync() { if (!Active) return Task.CompletedTask; if (Busy) { searchQueued = true; return Task.CompletedTask; } appliedSearch = search.Trim(); return LoadAsync(); }
+    private Task ChangeStatusAsync(bool value) { archived = value; return SearchAsync(); }
     private void NewCourse() { if (!Active || Busy) return; selected = null; editorOpen = true; }
     private async Task OpenAsync(int id) {
         if (!Active || Busy) return; Busy = true; Error = null;
@@ -69,5 +85,5 @@ else {
         if (searchQueued && Active) { searchQueued = false; await SearchAsync(); }
     }
     private void CloseEditor() { editorOpen = false; selected = null; }
-    private async Task SavedAsync() { if (!Active) return; CloseEditor(); await LoadAsync(1); }
+    private async Task SavedAsync() { if (!Active) return; CloseEditor(); await LoadAsync(); }
 }

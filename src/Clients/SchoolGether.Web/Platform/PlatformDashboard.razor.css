@@ -1,0 +1,25 @@
+.chart-summary { display:flex; align-items:baseline; gap:.65rem; margin:1.25rem 0; color:var(--text-secondary,#52655c); line-height:1.4 }
+.chart-summary strong { color:var(--text,#203d31); font-size:2rem; font-variant-numeric:tabular-nums; letter-spacing:-.04em }
+.chart-summary span { max-width:22rem; font-size:.85rem }
+.institution-trend { list-style:none; margin:1.5rem 0; padding:0; display:grid; gap:1.1rem }
+.institution-trend li { display:grid; grid-template-columns:minmax(7rem,10rem) minmax(0,1fr) 2.5rem; gap:1rem; align-items:center; font-size:.85rem; color:var(--text-secondary,#52655c) }
+.month-label { line-height:1.4; overflow-wrap:anywhere }
+.institution-trend strong { text-align:right; color:var(--text,#203d31); font-variant-numeric:tabular-nums }
+.institution-trend-track,.status-track { height:1rem; background:var(--surface-soft,#edf1ed); border-radius:4px; overflow:hidden; box-shadow:inset 0 0 0 1px var(--border,#d8e2d9) }
+.institution-trend-track>span,.status-track>span { display:block; height:100%; background:var(--accent,#42652f); border-radius:4px }
+.institution-distribution { display:grid; gap:1.5rem; margin:1.25rem 0 }
+.status-label { display:flex; align-items:center; justify-content:space-between; gap:1rem; width:100%; min-height:44px; padding:.45rem 0; border:0; background:transparent; color:var(--text,#203d31); text-align:left; font-size:.9rem }
+.status-label:hover span { text-decoration:underline; text-underline-offset:.2em }
+.status-label:focus-visible { outline:2px solid var(--accent,#42652f); outline-offset:4px }
+.status-label strong { display:flex; align-items:baseline; gap:.6rem; font-size:1.2rem; font-variant-numeric:tabular-nums }
+.status-label small { color:var(--text-secondary,#52655c); font-size:.8rem; font-weight:400 }
+.status-row.suspended .status-track>span { background:var(--action,#7b548b) }
+.chart-empty { padding:1rem; border:1px dashed var(--border,#d8e2d9); border-radius:6px; color:var(--text-secondary,#52655c); line-height:1.6 }
+details { margin-top:1.5rem; border-top:1px solid var(--border,#d8e2d9); padding-top:.85rem }
+summary { cursor:pointer; padding:.5rem 0; min-height:44px; color:var(--text,#203d31) }
+@media (max-width:560px) {
+    .institution-trend li { grid-template-columns:minmax(5.5rem,7rem) minmax(0,1fr) 1.75rem; gap:.6rem; font-size:.75rem }
+    .chart-summary strong { font-size:1.65rem }
+    .chart-summary span { font-size:.8rem }
+}
+@media (forced-colors:active) { .institution-trend-track>span,.status-track>span { background:Highlight } }

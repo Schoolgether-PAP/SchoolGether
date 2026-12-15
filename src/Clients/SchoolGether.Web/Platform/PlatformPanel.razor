@@ -3,14 +3,14 @@
 @inherits PlatformView
 @inject PlatformApiClient Api
 @inject IdentitySession Session
-<div class="platform-shell teams-workspace">
+<div class="platform-shell teams-workspace" @onkeydown="HandleKeyAsync">
         <header class="platform-topbar">
             <a class="workspace-brand" href="../"><img src="images/schoolgether-badge.png" alt="SchoolGether" /><strong>@T("Brand")</strong></a>
-            <button type="button" class="mobile-menu" @onclick="() => menu = true">@T("Menu")</button>
+            <button type="button" class="mobile-menu" aria-controls="platform-navigation" aria-expanded="@(menu ? "true" : "false")" @ref="menuToggle" @onclick="() => menu = !menu">@T("Menu")</button>
             <div class="area-search unified-area-search"><WorkspaceSearch @bind-Value="search" Label="@T("SearchAreas")" Placeholder="@T("SearchAreas")" ClearSearch='() => search = ""' Suggestions="AreaSuggestions" SuggestionSelected="item => NavigateAsync(item.Key)" /></div>
-            <WorkspaceAccountMenu Name="@(Session.Account?.Name ?? "")" Role="@T(context?.IsMaster == true ? "Master" : "RolePlatformAdmin")" Busy="@Busy" ProfileRequested='() => NavigateAsync("PlatformProfile")' SignOut="SignOut" />
+
         </header>
-    <aside class="platform-sidebar">
+    <aside class="platform-sidebar @(menu ? "menu-open" : "")" id="platform-navigation">
         <p class="workspace-context">@T("PlatformAdministration")</p>
         <nav aria-label="@T("PlatformAreas")">
             @foreach (var item in FilteredAreas)
@@ -19,13 +19,7 @@
             }
         </nav>
         @if (!FilteredAreas.Any()) { <p class="navigation-empty" role="status">@T("NoMatchingAreas")</p> }
-        <details class="workspace-saved"><summary>@T("SavedNavigation")</summary>
-            <span>@T("Favorites")</span>
-            @foreach (var item in favorites.Where(Areas.Contains)) { <button type="button" @onclick="() => NavigateAsync(item)">@T(item)</button> }
-            <button type="button" aria-pressed="@(favorites.Contains(area) ? "true" : "false")" @onclick="ToggleFavorite">@T(favorites.Contains(area) ? "RemoveFavorite" : "AddFavorite")</button>
-            @if (recent.Count > 0) { <span>@T("RecentAreas")</span> }
-            @foreach (var item in recent.Where(Areas.Contains)) { <button type="button" @onclick="() => NavigateAsync(item)">@T(item)</button> }
-        </details>
+        <div class="workspace-sidebar-account"><WorkspaceAccountMenu Name="@(Session.Account?.Name ?? "")" Role="@T(context?.IsMaster == true ? "Master" : "RolePlatformAdmin")" Busy="@Busy" ProfileRequested='() => NavigateAsync("PlatformProfile")' SignOut="SignOut" /></div>
     </aside>
     <div class="platform-main">
         <section class="platform-workspace" aria-busy="@(Busy ? "true" : "false")">
@@ -40,28 +34,13 @@
             {
                 <PlatformHeading>@T("ProfileTitle")</PlatformHeading><p class="platform-intro">@T("ProfileIntroduction")</p>
                 @if (Session.Account is { } account)
-                { <dl class="profile-details"><div><dt>@T("Name")</dt><dd>@account.Name</dd></div><div><dt>@T("Email")</dt><dd>@account.Email</dd></div><div><dt>@T("Role")</dt><dd>@T(context.IsMaster ? "Master" : "RolePlatformAdmin")</dd></div></dl> }
+                { <ProfilePhotoEditor Name="@account.Name" Disabled="@Busy" /><dl class="profile-details"><div><dt>@T("Name")</dt><dd>@account.Name</dd></div><div><dt>@T("Email")</dt><dd>@account.Email</dd></div><div><dt>@T("Role")</dt><dd>@T(context.IsMaster ? "Master" : "RolePlatformAdmin")</dd></div></dl> }
                 <button type="button" disabled="@Busy" @onclick="RefreshProfileAsync">@T("RefreshProfile")</button>
                 @if (Notice is not null) { <p role="status">@Notice</p> }
             }
         </section>
     </div>
 </div>
-@if (menu)
-{
-    <PlatformDialog Title="@T("Menu")" Drawer Cancel="() => menu = false">
-        <nav aria-label="@T("MobileAreas")">@foreach (var item in FilteredAreas) { <button type="button" class="@(item is "Support" or "PlatformProfile" ? "workspace-nav-divider" : null)" title="@T(item)" aria-current="@(area == item ? "page" : null)" @onclick="() => NavigateAsync(item)"><WorkspaceIcon Name="@item" />@T(item)</button> }</nav>
-        @if (!FilteredAreas.Any()) { <p role="status">@T("NoMatchingAreas")</p><button type="button" @onclick='() => search = ""'>@T("ClearAreaSearch")</button> }
-        <details class="workspace-saved"><summary>@T("SavedNavigation")</summary><span>@T("Favorites")</span>
-            @foreach (var item in favorites.Where(Areas.Contains)) { <button type="button" @onclick="() => NavigateAsync(item)">@T(item)</button> }
-            <button type="button" aria-pressed="@(favorites.Contains(area) ? "true" : "false")" @onclick="ToggleFavorite">@T(favorites.Contains(area) ? "RemoveFavorite" : "AddFavorite")</button>
-            @if (recent.Count > 0) { <span>@T("RecentAreas")</span> }
-            @foreach (var item in recent.Where(Areas.Contains)) { <button type="button" @onclick="() => NavigateAsync(item)">@T(item)</button> }
-        </details>
-        <button type="button" @onclick="SignOut">@T("SignOut")</button>
-        <a class="workspace-return" href="../">@T("PublicBack")</a>
-    </PlatformDialog>
-}
 @code {
     private IReadOnlyList<WorkspaceSearchSuggestion> AreaSuggestions => FilteredAreas.Select(x=>new WorkspaceSearchSuggestion(x,T(x))).ToArray();
 
@@ -69,11 +48,13 @@
     private PlatformContextResponse? context;
     private string area = "Overview", search = "";
     private bool menu;
+    private ElementReference menuToggle;
+    private async Task HandleKeyAsync(KeyboardEventArgs args) { if (args.Key == "Escape" && menu) { menu = false; await menuToggle.FocusAsync(); } }
     private bool? institutionFilter;
     private void SetContext(PlatformContextResponse value) { context = value; Context = value; }
     private async Task FilterInstitutionsAsync(bool? suspended) { institutionFilter = suspended; await NavigateAsync("Institutions", true); }
-    private readonly HashSet<string> favorites = [];
-    private readonly List<string> recent = [];
+
+
     private List<string> Areas => ["Overview", ..(context is not null && (Can(PlatformPermissions.InstitutionsRead) || Can(PlatformPermissions.InstitutionsWrite)) ? new[] { "Institutions" } : []), ..(context?.IsMaster == true ? new[] { "Administrators" } : []), ..(context is not null && Can(PlatformPermissions.AuditRead) ? new[] { "Audit" } : []), ..(context is not null && Can(PlatformPermissions.SupportRead) ? new[] { "Support" } : []), "PlatformProfile"];
     private IEnumerable<string> FilteredAreas => Areas.Where(x => x != "PlatformProfile" && (string.IsNullOrWhiteSpace(search) || T(x).Contains(search, StringComparison.CurrentCultureIgnoreCase)));
     protected override Task OnInitializedAsync() => LoadContextAsync();
@@ -86,9 +67,7 @@
         if (Disposed || Error is not null || !Areas.Contains(target)) return;
         area = target;
         menu = false;
-        recent.Remove(target); recent.Insert(0, target);
-        if (recent.Count > 3) recent.RemoveAt(3);
+
     }
-    private void ToggleFavorite() { if (!favorites.Remove(area)) favorites.Add(area); }
     private Task RefreshProfileAsync() => RunAsync(Session.GetProfileAsync, _ => Notice = T("ProfileUpdated"));
 }

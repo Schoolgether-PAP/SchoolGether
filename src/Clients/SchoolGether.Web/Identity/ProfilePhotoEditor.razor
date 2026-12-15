@@ -1,0 +1,67 @@
+@implements IDisposable
+@using System.Net
+@inject ProfilePhotoState Photo
+@inject AccountChangeGuard Guard
+<section class="profile-photo-editor" aria-label="@T("Title")" aria-busy="@(busy ? "true" : "false")">
+    <ProfileAvatar Name="@Name" Class="profile-photo-preview" />
+    <div class="profile-photo-controls">
+        <h2>@T("Title")</h2>
+        <p>@T("Help")</p>
+        <label class="profile-photo-input">@T("Choose")<InputFile accept="image/png,image/jpeg,image/webp" OnChange="UploadAsync" disabled="@(busy || Disabled)" /></label>
+        @if (Photo.Source is not null) { <button type="button" disabled="@(busy || Disabled)" @onclick="DeleteAsync">@T("Remove")</button> }
+        @if (loadFailed) { <button type="button" disabled="@(busy || Disabled)" @onclick="ReloadAsync">@T("Retry")</button> }
+        @if (message is not null) { <p role="@(error ? "alert" : "status")">@message</p> }
+    </div>
+</section>
+@code {
+    [Parameter] public string Name { get; set; } = "";
+    [Parameter] public bool Disabled { get; set; }
+    private bool busy, error, loadFailed;
+    private string? message;
+    private IDisposable? registration;
+    private bool disposed;
+    private static string T(string key) => ProfilePhotoMessages.Get(key);
+    protected override async Task OnInitializedAsync()
+    {
+        registration = Guard.Register(() => (busy, false));
+        Photo.Changed += Changed;
+        try { await Photo.LoadAsync(); }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or SessionExpiredException)
+        { loadFailed = true; error = true; message = T("LoadError"); }
+    }
+    private void Changed() { if (!disposed) _ = InvokeAsync(StateHasChanged); }
+    private async Task UploadAsync(InputFileChangeEventArgs args)
+    {
+        if (busy || Disabled || disposed) return;
+        if (args.File.Size > ProfilePhotoApiClient.MaximumBytes) { error = true; message = T("TooLarge"); return; }
+        await RunAsync(async () =>
+        {
+            await using var input = args.File.OpenReadStream(ProfilePhotoApiClient.MaximumBytes);
+            using var buffer = new MemoryStream(); await input.CopyToAsync(buffer);
+            await Photo.UploadAsync(buffer.ToArray());
+        }, "Updated");
+    }
+    private Task DeleteAsync() => RunAsync(Photo.DeleteAsync, "Removed");
+    private async Task ReloadAsync()
+    {
+        await RunAsync(() => Photo.LoadAsync(force: true), null);
+    }
+    private async Task RunAsync(Func<Task> action, string? success)
+    {
+        if (busy || Disabled || disposed) return;
+        busy = true; error = false; message = T("Saving");
+        try { await action(); if (!disposed) { loadFailed = false; message = success is null ? null : T(success); } }
+        catch (SessionExpiredException) { }
+        catch (Exception e) when (e is HttpRequestException or IOException or OperationCanceledException)
+        {
+            if (!disposed)
+            {
+                error = true;
+                loadFailed = e is not IdentityApiException { StatusCode: HttpStatusCode.BadRequest or HttpStatusCode.RequestEntityTooLarge };
+                message = T(e switch { IdentityApiException { StatusCode: HttpStatusCode.BadRequest } => "Invalid", IdentityApiException { StatusCode: HttpStatusCode.RequestEntityTooLarge } => "TooLarge", _ => "Error" });
+            }
+        }
+        finally { busy = false; }
+    }
+    public void Dispose() { disposed = true; registration?.Dispose(); Photo.Changed -= Changed; }
+}

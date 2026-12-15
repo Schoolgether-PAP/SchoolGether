@@ -18,6 +18,19 @@ internal static class IdentityRegistration
     internal static IServiceCollection AddApiIdentity(this IServiceCollection services)
     {
         services.AddIdentityModule();
+        services.AddSingleton(sp =>
+        {
+            var environment = sp.GetRequiredService<IWebHostEnvironment>();
+            var configured = sp.GetRequiredService<IConfiguration>()["ProfilePhotos:FilesRoot"];
+            var root = string.IsNullOrWhiteSpace(configured) ? Path.Combine(environment.ContentRootPath, "App_Data", "profile-photos") : configured;
+            if (!Path.IsPathFullyQualified(root)) throw new InvalidOperationException("ProfilePhotos:FilesRoot exige uma pasta privada absoluta.");
+            root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
+            var publicRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(environment.WebRootPath ?? Path.Combine(environment.ContentRootPath, "wwwroot")));
+            if (root == Path.GetPathRoot(root) || root.Equals(publicRoot, StringComparison.OrdinalIgnoreCase) || root.StartsWith(publicRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("ProfilePhotos:FilesRoot deve ficar fora da raiz pública.");
+            return new ProfilePhotoOptions { FilesRoot = root };
+        });
+        services.AddExceptionHandler<ProfilePhotoExceptionHandler>();
         services.AddInstitutionsModule();
         services.AddAuditModule();
         services.AddPlatformModule();
@@ -57,6 +70,9 @@ internal static class IdentityRegistration
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            // Admit before MVC reads any upload body. All accounts share the host memory budget.
+            options.AddPolicy("profile-photo-upload", _ => RateLimitPartition.GetConcurrencyLimiter(
+                "profile-photo-upload", _ => new ConcurrencyLimiterOptions { PermitLimit = 1, QueueLimit = 0 }));
             options.AddPolicy("identity", context => RateLimitPartition.GetFixedWindowLimiter(
                 context.Connection.RemoteIpAddress?.ToString() ?? "local",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1),
@@ -77,7 +93,7 @@ internal static class IdentityRegistration
                 Type = SecuritySchemeType.Http, Scheme = "bearer", BearerFormat = "JWT" };
             foreach (var path in document.Paths)
                 foreach (var operation in path.Value.Operations ?? [])
-                    if (path.Key is "/api/v1/identity/me" or "/api/v1/identity/users" or "/api/v1/institutions" or "/api/v1/institutions/current/setup" or "/api/v1/institutions/current/subscription" ||
+                    if (path.Key is "/api/v1/identity/me" or "/api/v1/identity/photo" or "/api/v1/identity/users" or "/api/v1/institutions" or "/api/v1/institutions/current/setup" or "/api/v1/institutions/current/subscription" ||
                         path.Key.StartsWith("/api/v1/platform/", StringComparison.Ordinal))
                         operation.Value.Security = [new OpenApiSecurityRequirement {
                             [new OpenApiSecuritySchemeReference("Bearer", document)] = [] }];

@@ -1,0 +1,19 @@
+@implements IDisposable
+@inject ProfilePhotoState Photo
+<span class="account-avatar @Class" aria-hidden="true">
+    @if (Photo.Source is { } source) { <img src="@source" alt="" /> }
+    else { @Initial }
+</span>
+@code {
+    [Parameter] public string Name { get; set; } = "";
+    [Parameter] public string? Class { get; set; }
+    private string Initial => Name.Trim().FirstOrDefault().ToString().ToUpperInvariant();
+    protected override async Task OnInitializedAsync()
+    {
+        Photo.Changed += Changed;
+        try { await Photo.LoadAsync(); }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or SessionExpiredException) { }
+    }
+    private void Changed() => _ = InvokeAsync(StateHasChanged);
+    public void Dispose() => Photo.Changed -= Changed;
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="InvalidPhoto"><value>Escolha uma fotografia PNG, JPEG ou WebP válida, até 4096 píxeis por lado.</value></data>
+  <data name="PhotoTooLarge"><value>A fotografia não pode exceder 2 MB.</value></data>
+</root>

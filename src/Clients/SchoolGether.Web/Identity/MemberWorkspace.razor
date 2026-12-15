@@ -7,7 +7,7 @@
         <nav aria-label="@T("AccountWorkspace")">
             @foreach(var item in Areas.Where(item => item.Id != "profile")){<button class="@(item.Id is "classes" or "plans" or "profile" ? "workspace-nav-divider" : null)" type="button" aria-label="@AreaTitle(item.Title)" title="@AreaTitle(item.Title)" aria-current="@(section==item.Id ? "page" : null)" @onclick="()=>Navigate(item.Id)"><WorkspaceIcon Name="@item.Icon" /><span>@AreaTitle(item.Title)</span></button>}
         </nav>
-        <div class="member-sidebar-account"><WorkspaceAccountMenu Name="@Account.Name" Role="@T(Account.Role == "Teacher" ? "RoleTeacher" : "RoleStudent")" Busy="@Busy" ProfileRequested='() => Navigate("profile")' SignOut="SignOut" /></div>
+        <div class="member-sidebar-account workspace-sidebar-account"><WorkspaceAccountMenu Name="@Account.Name" Role="@T(Account.Role == "Teacher" ? "RoleTeacher" : "RoleStudent")" Busy="@Busy" ProfileRequested='() => Navigate("profile")' SignOut="SignOut" /></div>
     </aside>
     <section class="member-content @(section == "chat" ? "member-content-chat" : "")" aria-busy="@(Busy ? "true" : "false")">
         @if (navigationBlocked && HasPendingCreation) { <p role="alert">@SchoolGether.Web.Learning.LearningMaterialMessages.Get("Pending")</p> }
@@ -25,7 +25,8 @@
         else
         {
             <div class="page-heading"><div><h1 tabindex="-1" @ref="heading">@T("ProfileTitle")</h1><p class="platform-intro">@T("MemberWorkspaceHelp")</p></div><button type="button" disabled="@Busy" @onclick="Refresh">@WorkspaceMessages.Get(Busy ? "ReloadingData" : "ReloadData")</button></div>
-            <section class="member-profile" aria-labelledby="member-name"><div class="member-profile-title"><span class="account-avatar" aria-hidden="true">@Initial</span><div><h2 id="member-name">@Account.Name</h2><p>@T(Account.Role == "Teacher" ? "RoleTeacher" : "RoleStudent")</p></div></div><dl class="profile-details"><div><dt>@T("Email")</dt><dd>@Account.Email</dd></div><div><dt>@T("Institution")</dt><dd>@(!string.IsNullOrWhiteSpace(Account.InstitutionName) ? Account.InstitutionName : Account.InstitutionId is { } id ? UiMessages.Format("InstitutionNumber", id) : T("InstitutionUnavailable"))</dd></div></dl></section>
+            <ProfilePhotoEditor Name="@Account.Name" Disabled="@Busy" />
+            <section class="member-profile" aria-labelledby="member-name"><div class="member-profile-title"><ProfileAvatar Name="@Account.Name" /><div><h2 id="member-name">@Account.Name</h2><p>@T(Account.Role == "Teacher" ? "RoleTeacher" : "RoleStudent")</p></div></div><dl class="profile-details"><div><dt>@T("Email")</dt><dd>@Account.Email</dd></div><div><dt>@T("Institution")</dt><dd>@(!string.IsNullOrWhiteSpace(Account.InstitutionName) ? Account.InstitutionName : Account.InstitutionId is { } id ? UiMessages.Format("InstitutionNumber", id) : T("InstitutionUnavailable"))</dd></div></dl></section>
         }
         @if (Feedback is not null) { <p class="feedback @(IsError ? "error-message" : "status-message")" role="@(IsError ? "alert" : "status")">@Feedback</p> }
     </section>
@@ -72,7 +73,6 @@
     }
     private string SectionTitle=>Areas.FirstOrDefault(x=>x.Id==section).Title??"MemberClasses";
     private ElementReference heading, menuToggle;
-    private string Initial => Account.Name.Trim().FirstOrDefault().ToString().ToUpperInvariant();
     private static string T(string key) => UiMessages.Get(key);
     private static string AreaTitle(string key) => key is "Activity" or "Chat" or "Tasks" or "EnrolledClasses" ? WorkspaceMessages.Get(key) : T(key);
     private async Task Navigate(string value)

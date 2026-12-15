@@ -1,0 +1,11 @@
+# Validação de fotografias de perfil
+
+As fotografias PNG/JPEG/WebP são descodificadas integralmente antes de substituir o ficheiro privado anterior. Identificar cabeçalhos não confirma que os píxeis comprimidos são válidos. A API rejeita também resultados parciais do descodificador.
+
+A dependência **SkiaSharp 3.119.2 (MIT)** fica apenas em Infrastructure, através de `IProfilePhotoValidator` na Application. O .NET não fornece um descodificador equivalente para estes três formatos em Windows e Linux; System.Drawing não cobre os testes Linux. A versão estável foi confirmada no [NuGet](https://www.nuget.org/packages/SkiaSharp/3.119.2). ImageSharp foi considerado, mas os ramos corrigidos atuais exigem uma chave de licença na compilação Release; não foi contornada essa exigência nem usada uma versão antiga vulnerável.
+
+O pacote inclui o runtime Windows x86 usado no alojamento. `SkiaSharp.NativeAssets.Linux.NoDependencies` fornece o runtime dos testes Linux sem Fontconfig. O custo é um binário nativo adicional por plataforma; a publicação com RID `win-x86` seleciona só o runtime correspondente. Estes binários devem acompanhar as futuras atualizações de segurança do codec.
+
+Os pedidos continuam limitados a 2 MiB. Um limitador de concorrência na API admite apenas um PUT de fotografia em todo o processo, sem fila, **antes da leitura do corpo**; pedidos adicionais recebem 429 com o Retry-After existente. Assim não se acumulam buffers de uploads à espera da descodificação. Antes de reservar o buffer de píxeis, verificam-se largura e altura até 4096, até 16 milhões de píxeis e uma única imagem. Um semáforo no serviço singleton permite apenas uma descodificação de cada vez no processo de 256 MB; o buffer RGBA tem no máximo 64 MB. A descodificação nativa é síncrona e limitada por estes tamanhos; o cancelamento é verificado antes e depois dela e enquanto se espera pelo semáforo. Os recursos nativos são libertados imediatamente. Só `SKCodecResult.Success` é aceite, conforme a [documentação do codec](https://learn.microsoft.com/en-us/dotnet/api/skiasharp.skcodecresult?view=skiasharp).
+
+Testes HTTP verificam os quatro papéis, isolamento, persistência noutra sessão, suspensão, remoção, PNG/JPEG/WebP válidos e preservação da fotografia anterior perante dados comprimidos corrompidos ou contentores incompletos.
