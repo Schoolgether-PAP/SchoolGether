@@ -161,6 +161,7 @@ public sealed class ClassroomTaskNavigationTests
             var path=request.RequestUri!.AbsolutePath; var account=new AccountResponse(7,"teacher@example.test","Professor",Role,2);
             if(path.EndsWith("/login"))return Json(new TokenResponse("token",DateTime.UtcNow.AddHours(1),new string('a',64),DateTime.UtcNow.AddDays(1),account));
             if(path.EndsWith("/me"))return Json(account);
+            if(path.EndsWith("/identity/photo"))return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
             if(path.EndsWith("/contexts"))return Json(Contexts);
             if(path.EndsWith("/coursework")){LastQuery=request.RequestUri.Query;return Json(new CourseworkPageResponse([],0,1,30));}
             throw new InvalidOperationException(path);

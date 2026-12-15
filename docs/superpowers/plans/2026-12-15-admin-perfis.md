@@ -32,6 +32,6 @@ Ruling: avançar sem nova aprovação — o utilizador pediu aplicação no site
 Ruling: interpretar painel funcional como operações implementadas verificadas, sem criar módulos não pedidos ou prometer ausência universal de erros.
 Ruling: não criar/alterar dados de produção para demonstrar funcionalidades destrutivas; usar integração local e leituras em produção.
 
-Verificação: 72 testes Web focados, 40 testes API administrativos, 13 testes HTTP de fotografia e 2 testes ApiClient passaram. Revisão independente validou listas, recuperação e isolamento da fotografia por conta. Validação real de píxeis e admissão limitada antes de ler o upload corrigidas e testadas; revisão final sem P1/P2. Não há migrações novas.
+Verificação: 214 testes Web, 40 testes API administrativos, 13 testes HTTP de fotografia e 2 testes ApiClient passaram. O CI identificou uma fixture antiga de navegação sem resposta para o novo endpoint de fotografia; foi atualizada para devolver 404 (conta sem fotografia), seguindo-se a suite Web completa verde. Revisão independente validou listas, recuperação e isolamento da fotografia por conta. Validação real de píxeis e admissão limitada antes de ler o upload corrigidas e testadas; revisão final sem P1/P2. Não há migrações novas.
 
 Limite operacional: Support permanece desativado na configuração publicada, conforme os requisitos de ativação em docs/deployment.md. Os testes locais de autorização e tickets não substituem a validação completa do armazenamento e SignalR no alojamento. Não alegar disponibilidade integral desse módulo.
