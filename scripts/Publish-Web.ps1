@@ -27,6 +27,8 @@ foreach($name in @('index.html.br','index.html.gz','appsettings.json.br','appset
 }
 # Pages serve ficheiros estáticos, incluindo a aplicação em app/.
 ''|Set-Content (Join-Path $bundle '.nojekyll')
+# Generated modules carry SRI hashes: Git must preserve every published byte.
+'* -text'|Set-Content (Join-Path $bundle '.gitattributes') -Encoding ascii
 $commit=& git -c "safe.directory=$($repo.Replace('\','/'))" -C $repo rev-parse HEAD
 @{sourceCommit=$commit;builtAt=[DateTime]::UtcNow.ToString('o');basePath=$BasePath;apiBaseUrl=$ApiBaseUrl}|ConvertTo-Json|Set-Content (Join-Path $bundle 'deployment-manifest.json')
 $privateFiles=Get-ChildItem $bundle -Recurse -File|Where-Object{$_.Name-match 'publishsettings|dpapi|\.pem$|\.pfx$|web\.config|appsettings\.Production\.json'}
