@@ -130,3 +130,8 @@ html[data-theme=dark] #app .teams-workspace .account-avatar {background:#d9c7eb;
 #app .teams-workspace .profile-photo-draft select {min-height:44px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px}
 #app .teams-workspace .profile-photo-draft input[type=range] {width:100%;min-height:44px;accent-color:var(--accent)}
 #app .teams-workspace .profile-photo-draft-actions {display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:600px) {
+ #app .teams-workspace .profile-photo-draft {flex-direction:column}
+ #app .teams-workspace .profile-photo-draft fieldset {flex:none;width:100%;box-sizing:border-box}
+ #app .teams-workspace .profile-photo-draft select {width:100%;min-width:0;max-width:100%}
+}
