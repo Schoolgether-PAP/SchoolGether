@@ -11,9 +11,9 @@
 <div class="material-file">
  @if (!Enabled)
  {
-  @if (Material.File is { } unavailable) { <span>@unavailable.Name</span><small>@T("FilesDisabled")</small> }
+  @if (Material?.File is { } unavailable) { <span>@unavailable.Name</span><small>@T("FilesDisabled")</small> }
  }
- else if (Material.File is { } file)
+ else if (Material?.File is { } file)
  {
   <button type="button" @onclick="Download" disabled="@busy">@T("DownloadFile"): @file.Name (@Size(file.Size))</button>
  }
@@ -34,14 +34,15 @@
 </div>
 
 @code {
- [Parameter, EditorRequired] public LearningMaterialResponse Material { get; set; } = default!;
+ [Parameter] public LearningMaterialResponse? Material { get; set; }
+ [Parameter] public Func<Task<LearningMaterialResponse?>>? PrepareAttachment { get; set; }
  [Parameter] public bool Disabled { get; set; }
  [Parameter] public bool Enabled { get; set; }
  [Parameter] public EventCallback Updated { get; set; }
  [Parameter] public EventCallback<bool> BlockingChanged { get; set; }
  IBrowserFile? selected;
  Guid clientId;
- long version, generation;
+ long version, generation; int materialId;
  bool busy, uncertain;
  string? error;
  IDisposable? guard;
@@ -61,7 +62,10 @@
   if (!Enabled || !Active || busy || uncertain || Disabled) return;
   error = null; selected = null;
   if (e.File.Size is <= 0 or > 10 * 1024 * 1024) { error = T("FileTooLarge"); await BlockingChanged.InvokeAsync(false); return; }
-  selected = e.File; clientId = Guid.NewGuid(); version = Material.RowVersion;
+  var material=Material;
+  if(PrepareAttachment is not null){busy=true;try{material=await PrepareAttachment();}finally{busy=false;}}
+  if(!Active || material is null)return;
+  selected = e.File; clientId = Guid.NewGuid(); version = material.RowVersion; materialId=material.Id;
   await BlockingChanged.InvokeAsync(true);
  }
  async Task Upload()
@@ -70,7 +74,7 @@
   busy = true; error = null;
   try
   {
-   await Api.UploadAsync(Material.Id, version, clientId, selected.Name, token => Task.FromResult<Stream>(selected.OpenReadStream(10 * 1024 * 1024, token)), lifetime.Token);
+   await Api.UploadAsync(materialId, version, clientId, selected.Name, token => Task.FromResult<Stream>(selected.OpenReadStream(10 * 1024 * 1024, token)), lifetime.Token);
    if (!Active) return;
    uncertain = false; selected = null;
    await Updated.InvokeAsync();
@@ -91,7 +95,7 @@
  }
  async Task Download()
  {
-  if (!Enabled || !Active || busy || Material.File is null) return;
+  if (!Enabled || !Active || busy || Material?.File is null) return;
   busy = true; error = null; await BlockingChanged.InvokeAsync(true);
   try
   {

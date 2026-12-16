@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="Title"><value>Fotografia de perfil</value></data>
+  <data name="Choose"><value>Escolher fotografia</value></data>
+  <data name="Remove"><value>Remover fotografia</value></data>
+  <data name="Help"><value>PNG, JPEG ou WebP, até 10 MB. Ajuste o enquadramento antes de guardar. A imagem é otimizada automaticamente.</value></data>
+  <data name="TooLarge"><value>A fotografia não pode exceder 10 MB.</value></data>
+  <data name="Invalid"><value>Escolha uma fotografia PNG, JPEG ou WebP válida. Se for demasiado grande em píxeis, reduza as dimensões e tente novamente.</value></data>
+  <data name="Error"><value>Não foi possível guardar a fotografia. Verifique a ligação e tente novamente.</value></data>
+  <data name="LoadError"><value>Não foi possível carregar a fotografia.</value></data>
+  <data name="Updated"><value>Fotografia atualizada.</value></data>
+  <data name="Removed"><value>Fotografia removida.</value></data>
+  <data name="Saving"><value>A guardar fotografia…</value></data>
+  <data name="Retry"><value>Voltar a carregar fotografia</value></data>
+  <data name="Busy"><value>Está a ser processada outra fotografia. Aguarde um momento e tente novamente.</value></data>
+  <data name="Save"><value>Guardar fotografia</value></data>
+  <data name="Mode"><value>Enquadramento</value></data>
+  <data name="Cancel"><value>Cancelar</value></data>
+  <data name="Preview"><value>Pré-visualização da fotografia</value></data>
+  <data name="Framing"><value>Ajustar fotografia</value></data>
+  <data name="Fit"><value>Mostrar fotografia inteira</value></data>
+  <data name="Crop"><value>Preencher e recortar</value></data>
+  <data name="Vertical"><value>Posição vertical</value></data>
+  <data name="Horizontal"><value>Posição horizontal</value></data>
+  <data name="Zoom"><value>Ampliação</value></data>
+</root>

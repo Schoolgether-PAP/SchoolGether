@@ -16,7 +16,6 @@
         { <tr><td><button class="record-link" type="button" @onclick="() => selected = item.Id"><SearchHighlight Text="@item.Name" Query="@search" /></button><small>#@item.Id</small></td>@if (showState) { <td><span class="state-pill @(item.IsSuspended ? "suspended" : "")">@T(item.IsSuspended ? "Suspended" : "Active")</span></td> }@if (showAccounts) { <td>@item.AccountsCount</td> }@if (showCreated) { <td>@item.CreatedAt.ToUniversalTime().ToString("dd/MM/yyyy")</td> }</tr> }
         </tbody></table></div>
     }
-    @if (data is not null) { <PlatformPagination Page="page" Total="data.Total" PageSize="20" Busy="Busy" Changed="PageAsync" /> }
 }
 @if (creating)
 { <PlatformDialog Busy="saving" Title="@T("NewInstitution")" Cancel="() => creating = false"><PlatformMutationForm BusyChanged="value => saving = value" Context="Context" PermissionsChanged="PermissionsChanged" Kind="institution-create" Saved="SavedAsync" Cancel="() => creating = false" /></PlatformDialog> }
@@ -37,13 +36,39 @@
     [Parameter] public bool? InitialSuspended { get; set; }
     private PagedResponse<PlatformInstitutionResponse>? data;
     private string search = "", state = "";
-    private int page = 1;
     private bool showState = true, showAccounts = true, showCreated, compact, creating;
     private int? selected;
     private bool saving;
     protected override Task OnInitializedAsync() { state = InitialSuspended?.ToString().ToLowerInvariant() ?? ""; return Can(PlatformPermissions.InstitutionsRead) ? LoadAsync() : Task.CompletedTask; }
-    private async Task LoadAsync() { await RunAsync(token => Api.ListInstitutionsAsync(page, 20, search, state == "" ? null : state == "true", token), value => data = value); if(searchQueued && !Disposed){searchQueued=false;await SearchAsync();} }
-    private async Task SearchAsync() { if(Busy){searchQueued=true;return;} page = 1; await LoadAsync(); }
-    private async Task PageAsync(int value) { page = value; await LoadAsync(); }
+    private async Task LoadAsync()
+    {
+        if (Busy) { searchQueued = true; return; }
+        var query = search;
+        bool? suspended = state == "" ? null : state == "true";
+        await RunAsync(async token =>
+        {
+            var items = new Dictionary<int, PlatformInstitutionResponse>();
+            int? total = null;
+            for (var page = 1; ; page++)
+            {
+                token.ThrowIfCancellationRequested();
+                var result = await Api.ListInstitutionsAsync(page, 20, query, suspended, token);
+                total ??= result.Total;
+                if (result.Page != page || result.PageSize != 20 || result.Total < 0 || result.Total != total)
+                    throw new InvalidOperationException("Institution pages changed; reload the list.");
+                foreach (var item in result.Items)
+                    if (!items.TryAdd(item.Id, item)) throw new InvalidOperationException("Repeated institution page; reload the list.");
+                if (items.Count > total || result.Items.Count == 0 && items.Count < total)
+                    throw new InvalidOperationException("Incomplete institution list; reload the list.");
+                if (items.Count == total)
+                    return new PagedResponse<PlatformInstitutionResponse>(items.Values
+                        .OrderBy(x => x.Name, StringComparer.Create(System.Globalization.CultureInfo.GetCultureInfo("pt-PT"), true))
+                        .ThenBy(x => x.Id).ToArray(), items.Count, 1, items.Count);
+                if (page >= 100000) throw new InvalidOperationException("Institution page limit exceeded.");
+            }
+        }, value => { if (!searchQueued) data = value; });
+        if (searchQueued && !Disposed) { searchQueued = false; await SearchAsync(); }
+    }
+    private async Task SearchAsync() { if(Busy){searchQueued=true;return;} await LoadAsync(); }
     private async Task SavedAsync() { creating = false; selected = null; await LoadAsync(); Notice = T("RecordSaved"); }
 }

@@ -86,7 +86,7 @@ internal sealed class CourseworkWriteScope(SchoolGetherDbContext db, CourseworkS
         return fields.Length > 0 && e.Properties.Where(x => x.IsModified).All(x => fields.Contains(x.Metadata.Name));
     }
 }
-internal sealed class CourseworkStore(SchoolGetherDbContext db, ILearningFileUsageDirectory learningUsage, ICourseworkFileUsageDirectory courseworkUsage) : ICourseworkStore, ICourseworkFileStore
+internal sealed class CourseworkStore(SchoolGetherDbContext db, ILearningFileUsageDirectory learningUsage, ICourseworkFileUsageDirectory courseworkUsage, SchoolGether.Application.Conversations.IConversationFileUsageDirectory conversationUsage) : ICourseworkStore, ICourseworkFileStore
 {
     public bool WriteOutcomeUncertain { get; private set; }
     public async Task LockQuotaAsync(CourseworkScope s, CancellationToken ct)
@@ -94,7 +94,7 @@ internal sealed class CourseworkStore(SchoolGetherDbContext db, ILearningFileUsa
         if (db.Database.CurrentTransaction is null) throw new InvalidOperationException("CourseworkTransactionRequired");
         if (db.Database.ProviderName != "Microsoft.EntityFrameworkCore.Sqlite") await db.Database.SqlQuery<int>($"SELECT id AS Value FROM institution WHERE id={s.InstitutionId} FOR UPDATE").ToArrayAsync(ct);
     }
-    public async Task<long> UsageAsync(CourseworkScope s, CancellationToken ct) => await learningUsage.UsageAsync(s.InstitutionId, ct) + await courseworkUsage.UsageAsync(s.InstitutionId, ct);
+    public async Task<long> UsageAsync(CourseworkScope s, CancellationToken ct) => await learningUsage.UsageAsync(s.InstitutionId, ct) + await courseworkUsage.UsageAsync(s.InstitutionId, ct) + await conversationUsage.UsageAsync(s.InstitutionId, ct);
     public async Task<CourseworkPage> ListAsync(CourseworkScope s, string year, int? unitId, IReadOnlyList<LearningContext> contexts, int page, int size, CancellationToken ct, CourseworkListFilter? filterOptions = null)
     {
         var options = filterOptions ?? new("", "all", DateTime.UtcNow);
@@ -143,7 +143,21 @@ internal sealed class CourseworkStore(SchoolGetherDbContext db, ILearningFileUsa
             classes.Select(x => new CourseworkFacet(x.Id, contexts.First(c => c.ClassId == x.Id).ClassName, x.Count)).OrderBy(x => x.Name).ToArray(), [],
             new(draftCount, activeCount, dueThisWeek, reviewCount, reviewTaskCount));
         var total = await q.CountAsync(ct);
-        return new(await q.OrderByDescending(x => x.Id).Skip((page - 1) * size).Take(size).ToArrayAsync(ct), total, metadata);
+        var ordered = options.OrderBy == "dueDate" ? q.OrderBy(x => x.DueAtUtc).ThenBy(x => x.Id) : q.OrderByDescending(x => x.Id);
+        var items = await ordered.Skip((page - 1) * size).Take(size).ToArrayAsync(ct);
+        IReadOnlyDictionary<int, string>? statuses = null;
+        if (s.Role == "Student" && items.Length != 0)
+        {
+            var ids = items.Select(x => x.Id).ToArray();
+            // Read only the current student's status for the authorized page; no answer or grade leaves this query.
+            var own = await db.CourseworkSubmissions.AsNoTracking()
+                .Where(x => x.InstitutionId == s.InstitutionId && x.StudentId == s.ActorId && ids.Contains(x.TaskId) && x.SubmittedAt != null)
+                .Select(x => new { x.TaskId, HasAssessment = x.AssessmentNumber != null || x.AssessmentLabel != null, HasFeedback = x.Feedback != null && x.Feedback.Trim() != "" })
+                .ToArrayAsync(ct);
+            var scaled = items.Where(x => x.AssessmentScaleJson != null).Select(x => x.Id).ToHashSet();
+            statuses = own.ToDictionary(x => x.TaskId, x => (scaled.Contains(x.TaskId) ? x.HasAssessment : x.HasFeedback) ? "assessed" : "submitted");
+        }
+        return new(items, total, metadata, statuses);
     }
     sealed class ReviewRow
     {

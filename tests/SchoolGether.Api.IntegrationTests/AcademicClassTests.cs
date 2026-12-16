@@ -7,6 +7,24 @@ namespace SchoolGether.Api.IntegrationTests;
 
 public sealed class AcademicClassTests
 {
+    [Fact]
+    public async Task Screenshot_draft_identifies_invalid_academic_year_then_creates_and_lists_corrected_class()
+    {
+        await using var factory = new IdentityFactory(); await factory.SeedAsync();
+        using var client = factory.CreateClient(); await AcademicCourseTests.Login(client, "admin-a@example.test");
+        var course = await AcademicCourseUnitTests.Course(client, "COM");
+        var units = new[] { await Unit(client, course, "A", 12), await Unit(client, course, "B", 12), await Unit(client, course, "C", 12) };
+        var key = Guid.NewGuid();
+        object Draft(string academicYear) => new { ClientId = key, Code = "12", Name = "12 Informática", StudyYear = 12, AcademicYear = academicYear, UnitIds = units };
+        var invalid = await AcademicCourseTests.Read(await client.PostAsJsonAsync(Route(course), Draft("2024/2027")), HttpStatusCode.BadRequest);
+        Assert.True(invalid.GetProperty("errors").TryGetProperty("AcademicYear", out _));
+        var created = await AcademicCourseTests.Read(await client.PostAsJsonAsync(Route(course), Draft("2026/2027")), HttpStatusCode.Created);
+        Assert.Equal(3, created.GetProperty("units").GetArrayLength());
+        var list = await AcademicCourseTests.Read(await client.GetAsync(Route(course) + "?search=12&studyYear=12&academicYear=2026%2F2027"));
+        Assert.Equal(1, list.GetProperty("total").GetInt32());
+        Assert.Equal(created.GetProperty("id").GetInt32(), list.GetProperty("items")[0].GetProperty("id").GetInt32());
+    }
+
     internal static async Task<int> Unit(HttpClient client, int course, string code, int? year = 10) => (await AcademicCourseTests.Read(await client.PostAsJsonAsync(AcademicCourseUnitTests.Route(course), new { ClientId = Guid.NewGuid(), Code = code, Name = code, StudyYear = year }), HttpStatusCode.Created)).GetProperty("id").GetInt32();
     internal static string Route(int course) => $"{AcademicCourseTests.Route}/{course}/classes";
     [Fact]

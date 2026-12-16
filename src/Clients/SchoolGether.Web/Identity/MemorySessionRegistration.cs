@@ -18,6 +18,8 @@ public static class MemorySessionRegistration
         services.AddSingleton(new ApiConfiguration(valid));
         services.AddScoped(_ => new HttpClient { BaseAddress = apiAddress });
         services.AddScoped<IdentityApiClient>();
+        services.AddScoped<ProfilePhotoApiClient>();
+        services.AddScoped<ProfilePhotoState>();
         services.AddScoped<SchoolGether.ApiClient.Billing.PlanApiClient>();
         services.AddScoped<SchoolGether.ApiClient.Onboarding.OnboardingApiClient>();
         services.AddScoped<SchoolGether.ApiClient.Institutions.InstitutionApiClient>();

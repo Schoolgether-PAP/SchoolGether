@@ -4,13 +4,70 @@ using System.Text.Json;
 using Microsoft.JSInterop;
 using SchoolGether.ApiClient.Identity;
 using SchoolGether.Contracts.Coursework;
+using SchoolGether.Contracts.Learning;
 
 namespace SchoolGether.Web.Coursework;
 
 public partial class CourseworkWorkspace
 {
-    string EditorContextLabel { get { var context = contexts.FirstOrDefault(x => Key(x) == contextKey); return context is null ? T("Choose") : $"{context.ClassName} · {context.UnitName}"; } }
-    string EditorSubjectMark { get { var name = contexts.FirstOrDefault(x => Key(x) == contextKey)?.UnitName; return string.IsNullOrWhiteSpace(name) ? "SG" : new string(name.Where(char.IsLetter).Take(3).ToArray()).ToUpperInvariant(); } }
+    LearningContextResponse[] editorContexts = [];
+    string editorClassId = "";
+    LearningContextResponse[] EditorClasses => editorContexts.DistinctBy(x => x.ClassId).OrderBy(x => x.ClassName, StringComparer.Create(CultureInfo.GetCultureInfo("pt-PT"), true)).ThenBy(x => x.AcademicYear).ToArray();
+    LearningContextResponse[] EditorSubjects => editorContexts.Where(x => x.ClassId.ToString(CultureInfo.InvariantCulture) == editorClassId).OrderBy(x => x.UnitName, StringComparer.Create(CultureInfo.GetCultureInfo("pt-PT"), true)).ToArray();
+    string EditorContextLabel { get { var context = editorContexts.FirstOrDefault(x => Key(x) == contextKey); return context is null ? T("Choose") : $"{context.ClassName} · {context.UnitName}"; } }
+    string EditorSubjectMark { get { var name = editorContexts.FirstOrDefault(x => Key(x) == contextKey)?.UnitName; return string.IsNullOrWhiteSpace(name) ? "SG" : new string(name.Where(char.IsLetter).Take(3).ToArray()).ToUpperInvariant(); } }
+    void ChangeEditorClass(string value)
+    {
+        if (busy || Pending || selected is not null) return;
+        editorClassId = EditorClasses.Any(x => x.ClassId.ToString(CultureInfo.InvariantCulture) == value) ? value : "";
+        contextKey = "";
+    }
+    void ChangeEditorSubject(string value)
+    {
+        if (busy || Pending || selected is not null) return;
+        contextKey = EditorSubjects.Any(x => Key(x) == value) ? value : "";
+    }
+    async Task New()
+    {
+        if (!Active || !Teacher || busy || Pending) return;
+        selected = null; editorContexts = []; editorClassId = contextKey = "";
+        title = instructions = dueLocal = ""; editorConflict = false; editorRevision++; editorBaseline = ""; editing = true;
+        await LoadEditorContexts();
+    }
+    async Task RestoreEditorContext()
+    {
+        if (pending is not { } request || !Active) return;
+        var g = generation;
+        try
+        {
+            var available = await ContextsApi.ListAsync(request.AcademicYear, lifetime.Token, allYears: true);
+            if (!Active || g != generation) return;
+            editorContexts = available;
+            editorClassId = request.ClassId.ToString(CultureInfo.InvariantCulture);
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch { if (Active && g == generation) error = T("EditorContextsFailure"); }
+    }
+    async Task LoadEditorContexts()
+    {
+        if (!Active || !Teacher || busy || Pending || selected is not null) return;
+        var g = generation; busy = true; error = null;
+        try
+        {
+            var available = await ContextsApi.ListAsync(year, lifetime.Token, allYears: true);
+            if (!Active || g != generation) return;
+            editorContexts = available;
+            var preferredClass = classFilterId ?? PreferredClass?.ClassId;
+            editorClassId = available.Any(x => x.ClassId == preferredClass) ? preferredClass!.Value.ToString(CultureInfo.InvariantCulture) : "";
+            var preferred = available.FirstOrDefault(x => x.ClassId == preferredClass && x.UnitId == unitId);
+            if (preferred is null && PreferredClass is not null && available.Count(x => x.ClassId == preferredClass) == 1)
+                preferred = available.First(x => x.ClassId == preferredClass);
+            contextKey = preferred is null ? "" : Key(preferred);
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch { if (Active && g == generation) error = T("EditorContextsFailure"); }
+        finally { if (Active && g == generation) busy = false; }
+    }
     string EditorDueLabel => DateTime.TryParse(dueLocal, CultureInfo.InvariantCulture, DateTimeStyles.None, out var value) ? value.ToString("g") : dueLocal;
     string editorBaseline = "";
     bool editorPublishUncertain, editorConflict;
@@ -23,8 +80,8 @@ public partial class CourseworkWorkspace
     async Task SaveTask()
     {
         if (!Active || busy || editorConflict || fileActivity.Count != 0 || assessmentDirty.Count != 0 || editorPublishUncertain) return;
-        var context = contexts.FirstOrDefault(x => Key(x) == contextKey);
-        if (context is null && pending is null) return;
+        var context = editorContexts.FirstOrDefault(x => Key(x) == contextKey && x.ClassId.ToString(CultureInfo.InvariantCulture) == editorClassId);
+        if (context is null && pending is null) { error = T("EditorContextRequired"); return; }
         var g = generation;
         var utc = await JS.InvokeAsync<string?>("courseworkTime.toUtc", dueLocal);
         if (!Active || g != generation) return;

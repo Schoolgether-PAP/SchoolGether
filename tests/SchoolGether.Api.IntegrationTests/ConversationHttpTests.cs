@@ -44,6 +44,19 @@ public sealed class ConversationHttpTests
         Assert.Single(recipientPage.GetProperty("items").EnumerateArray()); Assert.Equal(parallel?4:2,recipientPage.GetProperty("total").GetInt32());
         Assert.Equal(1,(await AcademicCourseTests.Read(await client.GetAsync("/api/v1/conversations/recipients?search=student-a"))).GetProperty("total").GetInt32());
         var teacherPair = await AcademicCourseTests.Read(await client.PostAsJsonAsync("/api/v1/conversations",new {RecipientId=otherTeacher.GetProperty("id").GetInt32(),ClientId=Guid.NewGuid()})); Assert.True(teacherPair.GetProperty("id").GetInt32() > 0);
+        // The newly created teacher has no assignment/class in common. Institution
+        // permissions still allow the pair to persist, receive and reply privately.
+        var teacherPairId = teacherPair.GetProperty("id").GetInt32();
+        await AcademicCourseTests.Read(await client.PostAsJsonAsync($"/api/v1/conversations/{teacherPairId}/messages", new { ClientId = Guid.NewGuid(), Text = "Entre docentes" }));
+        using (var colleague = factory.CreateClient())
+        {
+            await AcademicCourseTests.Login(colleague, "chat-teacher@example.test");
+            var received = await AcademicCourseTests.Read(await colleague.GetAsync($"/api/v1/conversations/{teacherPairId}/messages"));
+            Assert.Equal("Entre docentes", Assert.Single(received.EnumerateArray()).GetProperty("text").GetString());
+            await AcademicCourseTests.Read(await colleague.PostAsJsonAsync($"/api/v1/conversations/{teacherPairId}/messages", new { ClientId = Guid.NewGuid(), Text = "Resposta docente" }));
+        }
+        var teacherHistory = await AcademicCourseTests.Read(await client.GetAsync($"/api/v1/conversations/{teacherPairId}/messages"));
+        Assert.Equal(new[] { "Entre docentes", "Resposta docente" }, teacherHistory.EnumerateArray().Select(x => x.GetProperty("text").GetString()));
         var open=new {RecipientId=ids.Student,ClientId=Guid.NewGuid()};var result=await AcademicCourseTests.Read(await client.PostAsJsonAsync("/api/v1/conversations",open));var id=result.GetProperty("id").GetInt32();
         Assert.Equal(id,(await AcademicCourseTests.Read(await client.PostAsJsonAsync("/api/v1/conversations",open))).GetProperty("id").GetInt32());
         // Every open key is bound, including an open of an already-existing pair.

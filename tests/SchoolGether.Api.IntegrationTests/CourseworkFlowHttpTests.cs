@@ -39,6 +39,8 @@ public sealed class CourseworkFlowHttpTests
         var key = Guid.NewGuid();
         var submitted = await AcademicCourseTests.Read(await client.PostAsJsonAsync($"/api/v1/coursework/{taskId}/submission/submit", new { RowVersion = saved.GetProperty("rowVersion").GetInt64(), ClientId = key }));
         Assert.True(submitted.GetProperty("isLate").GetBoolean());
+        var delivered = await AcademicCourseTests.Read(await client.GetAsync("/api/v1/coursework?academicYear=2026%2F2027&status=submitted"));
+        Assert.Equal("submitted", delivered.GetProperty("items")[0].GetProperty("studentStatus").GetString());
         await AcademicCourseTests.Read(await client.PostAsJsonAsync($"/api/v1/coursework/{taskId}/submission/submit", new { RowVersion = saved.GetProperty("rowVersion").GetInt64(), ClientId = key }));
         Assert.Equal(HttpStatusCode.Conflict, (await client.PutAsJsonAsync($"/api/v1/coursework/{taskId}/submission", new { RowVersion = submitted.GetProperty("rowVersion").GetInt64(), Text = "Alterada" })).StatusCode);
         client.DefaultRequestHeaders.Authorization = teacherAuth;
@@ -48,6 +50,8 @@ public sealed class CourseworkFlowHttpTests
         await AcademicCourseTests.Read(await client.PutAsJsonAsync($"/api/v1/coursework/{taskId}/submissions/{ids.Student}/feedback", new { RowVersion = submitted.GetProperty("rowVersion").GetInt64(), Text = "Comentário privado" }));
         client.DefaultRequestHeaders.Authorization = studentAuth;
         Assert.Equal("Comentário privado", (await AcademicCourseTests.Read(await client.GetAsync($"/api/v1/coursework/{taskId}/submission"))).GetProperty("feedback").GetString());
+        var assessed = await AcademicCourseTests.Read(await client.GetAsync("/api/v1/coursework?academicYear=2026%2F2027&status=submitted"));
+        Assert.Equal("assessed", assessed.GetProperty("items")[0].GetProperty("studentStatus").GetString());
         await AcademicCourseTests.Login(client, "student-b@example.test");
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/v1/coursework/{taskId}/submission")).StatusCode);
         await AcademicCourseTests.Login(client, "admin-a@example.test");

@@ -114,4 +114,5 @@
 <data name="AssignmentReplayConflict" xml:space="preserve"><value>A chave de criação já foi usada com outro pedido.</value></data>
 <data name="AssignmentAlreadyActive" xml:space="preserve"><value>A atribuição já está ativa.</value></data>
 <data name="AssignmentAlreadyCancelled" xml:space="preserve"><value>A atribuição já está cancelada.</value></data>
+<data name="InvalidClassAcademicYear" xml:space="preserve"><value>O ano letivo deve indicar dois anos consecutivos, como 2026/2027.</value></data>
 </root>

@@ -32,6 +32,7 @@
  [Parameter] public bool Enabled { get; set; }
  [Parameter] public bool Disabled { get; set; }
  [Parameter] public EventCallback Updated { get; set; }
+ [Parameter] public Func<Task<long?>>? PrepareAttachment { get; set; }
  [Parameter] public EventCallback<bool> BlockingChanged { get; set; }
  IBrowserFile? selected; Guid key; long version, generation; bool busy, uncertain; string? error; IDisposable? guard;
  readonly CancellationTokenSource lifetime = new();
@@ -44,7 +45,10 @@
   if (!Enabled || !CanUpload || !Active || busy || uncertain || Disabled) return;
   error = null; selected = null;
   if (e.File.Size is <= 0 or > 10 * 1024 * 1024) { error = T("FileTooLarge"); await BlockingChanged.InvokeAsync(false); return; }
-  selected = e.File; key = Guid.NewGuid(); version = Version; await BlockingChanged.InvokeAsync(true);
+  var preparedVersion=(long?)Version;
+  if(PrepareAttachment is not null){busy=true;try{preparedVersion=await PrepareAttachment();}finally{busy=false;}}
+  if(!Active || preparedVersion is null)return;
+  selected = e.File; key = Guid.NewGuid(); version = preparedVersion.Value; await BlockingChanged.InvokeAsync(true);
  }
  async Task Upload()
  {

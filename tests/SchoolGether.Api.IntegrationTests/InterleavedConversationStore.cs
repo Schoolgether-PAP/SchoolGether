@@ -7,6 +7,7 @@ namespace SchoolGether.Api.IntegrationTests;
 // Revoke precisely after the preliminary authorization has succeeded, before content SQL.
 internal sealed class InterleavedConversationStore(IConversationStore inner,Func<Task> afterAuthorization,Func<ConversationScope,Task>? beforeCommit=null,Action<ConversationScope>? beforeFind=null):IConversationStore
 {
+    public bool WriteOutcomeUncertain => inner.WriteOutcomeUncertain;
     public Task<ConversationPage> ListAsync(ConversationScope s,IQueryable<ConversationRecipient> r,string search,int page,int size,CancellationToken ct)=>inner.ListAsync(s,r,search,page,size,ct);
     public Task<Conversation?> FindForSendAsync(ConversationScope s,int id,CancellationToken ct) {beforeFind?.Invoke(s);return inner.FindForSendAsync(s,id,ct);}
     public Task<Conversation?> FindPairAsync(ConversationScope s,int recipient,CancellationToken ct)=>inner.FindPairAsync(s,recipient,ct);

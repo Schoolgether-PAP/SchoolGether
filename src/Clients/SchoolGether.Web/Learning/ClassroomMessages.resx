@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
+ <data name="StudentTitle" xml:space="preserve"><value>Turmas em que estás inscrito</value></data>
  <data name="ClassUnavailable" xml:space="preserve"><value>Esta turma já não está disponível nos teus contextos atuais. Consulta as turmas a que tens acesso.</value></data>
  <data name="Back" xml:space="preserve"><value>Voltar às turmas</value></data>
  <data name="ClassAreas" xml:space="preserve"><value>Áreas da turma</value></data>

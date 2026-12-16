@@ -179,4 +179,11 @@
   </data>
   <data name="AllYears" xml:space="preserve"><value>Todos os anos</value></data>
   <data name="SearchContexts" xml:space="preserve"><value>Pesquisar por título, disciplina ou turma</value></data>
+  <data name="ChooseDocuments"><value>Anexar documentos ao conteúdo</value></data>
+  <data name="ReplaceDocuments"><value>Substituir documentos selecionados</value></data>
+  <data name="RemoveDocument"><value>Remover</value></data>
+  <data name="DownloadDocument"><value>Descarregar documento</value></data>
+  <data name="DocumentLimits"><value>Até 5 documentos, 10 MB por ficheiro e 20 MB no total. PDF, Word (DOCX), Excel (XLSX), PowerPoint (PPTX), PNG, JPEG ou WebP. As planificações, materiais e tarefas partilham 100 MB por instituição. Pode remover ou substituir antes de guardar.</value></data>
+  <data name="FilesDisabled"><value>Os documentos estão temporariamente indisponíveis.</value></data>
+  <data name="DocumentFailure"><value>Verifique o formato e os limites dos documentos. A seleção anterior foi preservada.</value></data>
 </root>

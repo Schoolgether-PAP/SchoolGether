@@ -7,6 +7,9 @@ namespace SchoolGether.Infrastructure.Institutions;
 
 internal sealed class InstitutionDirectory(SchoolGetherDbContext db) : IInstitutionDirectory
 {
+    public Task<string?> GetActiveNameAsync(int institutionId, CancellationToken cancellationToken) =>
+        db.Institutions.AsNoTracking().Where(x => x.Id == institutionId && !x.IsSuspended)
+            .Select(x => x.Name).SingleOrDefaultAsync(cancellationToken);
     public Task<bool> ExistsAsync(int institutionId, CancellationToken cancellationToken) =>
         db.Institutions.AnyAsync(x => x.Id == institutionId && !x.IsSuspended, cancellationToken);
 

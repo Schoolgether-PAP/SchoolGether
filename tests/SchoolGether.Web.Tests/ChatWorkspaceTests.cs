@@ -16,6 +16,44 @@ namespace SchoolGether.Web.Tests;
 
 public sealed class ChatWorkspaceTests
 {
+    [Fact] public async Task Attachment_retry_keeps_the_key_and_reload_never_sends_it_as_text_only()
+    {
+        using var f=new Fixture();var c=await f.Open();Set(c,"selected",Fixture.Conversation);Set(c,"draft","Documento");
+        await Call(c,"ChooseAttachment",new Microsoft.AspNetCore.Components.Forms.InputFileChangeEventArgs([new ChatFile(8)]));
+        f.LoseWrite=true;await Call(c,"Send");var key=Get<(Guid Key,string Text,int Id)?>(c,"pending")!.Value.Key;
+        await Call(c,"Send");Assert.Equal(2,f.Writes.Count);Assert.All(f.Writes,w=>{Assert.Contains(key.ToString(),w);Assert.Contains("%PDF-one",w);});c.Dispose();
+        c=await f.Open();await Call(c,"Send");Assert.Equal(2,f.Writes.Count);Assert.NotNull(Get<object?>(c,"pending"));
+        f.Resolution="Confirmed";await Call(c,"Send");Assert.Null(Get<object?>(c,"pending"));Assert.Null(Get<byte[]?>(c,"attachmentBytes"));c.Dispose();
+    }
+    [Fact] public async Task Attachment_selection_rejects_oversize_and_preserves_a_valid_file_until_sent()
+    {
+        using var f=new Fixture();using var c=await f.Open();Set(c,"selected",Fixture.Conversation);
+        await Call(c,"ChooseAttachment",new Microsoft.AspNetCore.Components.Forms.InputFileChangeEventArgs([new ChatFile(11*1024*1024)]));
+        Assert.Null(Get<byte[]?>(c,"attachmentBytes"));Assert.NotNull(Get<string?>(c,"error"));
+        await Call(c,"ChooseAttachment",new Microsoft.AspNetCore.Components.Forms.InputFileChangeEventArgs([new ChatFile(8)]));
+        Assert.Equal(8,Get<byte[]>(c,"attachmentBytes").Length);
+        f.Js.ConfirmResult=false;Assert.False(await c.ConfirmLeaveAsync());
+        await Call(c,"RemoveAttachment");Assert.Null(Get<byte[]?>(c,"attachmentBytes"));
+    }
+    sealed class ChatFile(long size):Microsoft.AspNetCore.Components.Forms.IBrowserFile
+    {
+        public string Name=>"ficha.pdf";public DateTimeOffset LastModified=>DateTimeOffset.UtcNow;public long Size=>size;public string ContentType=>"application/pdf";
+        public Stream OpenReadStream(long maxAllowedSize=512000,CancellationToken cancellationToken=default)=>new MemoryStream("%PDF-one"u8.ToArray());
+    }
+    [Theory]
+    [InlineData(429, "limite")]
+    [InlineData(500, "serviço")]
+    public async Task Uncertain_open_explains_retryable_failure_and_preserves_the_original_request(int status, string explanation)
+    {
+        using var f = new Fixture(); using var c = await f.Open(); f.WriteStatus = (HttpStatusCode)status;
+        await Call(c, "Open", new RecipientResponse(8, "Docente"));
+        var pending = Get<object?>(c, "pendingOpen"); Assert.NotNull(pending);
+        Assert.Contains(explanation, Get<string>(c, "error"), StringComparison.OrdinalIgnoreCase);
+        await Call(c, "RetryOpen");
+        Assert.Equal(pending, Get<object?>(c, "pendingOpen"));
+        Assert.Equal(f.Writes[0], f.Writes[1]);
+    }
+
     [Fact] public async Task Failed_first_page_of_a_new_query_cannot_append_to_the_previous_query()
     {
         using var f=new Fixture(); f.History=Enumerable.Range(1,35).Select(id=>new ConversationResponse(id,id+100,"Pessoa "+id,DateTime.UtcNow)).ToArray();

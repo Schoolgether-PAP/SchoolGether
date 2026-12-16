@@ -1,5 +1,10 @@
 /* Approved shared workspace chrome. Business screens keep their own layout and permissions. */
 #app .teams-workspace .academic-year-select {width:200px;max-width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);font:inherit;font-weight:600;line-height:1.4}
+#app .teams-workspace .is-own .chat-bubble {color:#fff}
+html[data-theme=dark] #app .teams-workspace .is-own .chat-bubble {color:#28222f}
+#app .teams-workspace .chat-bubble > p {color:inherit;margin:0}
+#app .teams-workspace .chat-document {background:transparent;color:inherit;border-color:currentColor}
+#app .teams-workspace .chat-document small {color:inherit}
 #app .teams-workspace {grid-template-rows:72px minmax(0,1fr)}
 #app .teams-workspace :is(.platform-topbar,.institution-header,.member-header),
 html[data-theme=dark] #app .teams-workspace :is(.platform-topbar,.institution-header,.member-header) {
@@ -73,4 +78,65 @@ html[data-theme=dark] #app .teams-workspace .account-avatar {background:#d9c7eb;
     #app .teams-workspace .workspace-brand {gap:7px}
     #app .teams-workspace .account-settings-toggle {width:34px;padding:6px}
     #app .teams-workspace .account-profile-toggle {padding:2px}
+}
+/* Member account controls belong to the bottom of the navigation rail. */
+#app .teams-workspace :is(.platform-sidebar,.institution-sidebar) {overflow:visible;z-index:21}
+#app .teams-workspace :is(.platform-sidebar,.institution-sidebar) nav {min-height:0;overflow-y:auto;flex:1 1 auto}
+#app .teams-workspace .account-avatar {overflow:hidden}
+#app .teams-workspace .account-avatar img {display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+#app .teams-workspace .profile-details {background:var(--surface);color:var(--text);border-color:var(--border)}
+#app .teams-workspace .profile-details dt {color:var(--text-secondary)}
+#app .teams-workspace .profile-details dd {color:var(--text)}
+#app .teams-workspace .profile-photo-editor {display:flex;align-items:flex-start;gap:24px;padding:24px;margin-block:24px;max-width:850px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text)}
+#app .teams-workspace .profile-photo-preview {width:88px;height:88px;min-width:88px;font-size:2rem}
+#app .teams-workspace .profile-photo-controls {min-width:0;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#app .teams-workspace .profile-photo-controls h2 {width:100%;font-size:1rem;margin:0}
+#app .teams-workspace .profile-photo-controls p {width:100%;margin:0;font-size:.875rem;line-height:1.6}
+#app .teams-workspace .profile-photo-input {display:grid;gap:8px;font-size:.875rem;font-weight:600;max-width:100%}
+#app .teams-workspace .profile-photo-input input {width:100%;max-width:310px;min-height:44px;font:inherit;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px}
+#app .teams-workspace .member-sidebar {display:flex;flex-direction:column;overflow:visible;z-index:21}
+#app .teams-workspace .member-sidebar nav {min-height:0;overflow-y:auto;flex:1 1 auto}
+#app .teams-workspace :is(.member-sidebar-account,.workspace-sidebar-account) {flex:0 0 auto;margin-top:auto;padding:12px 0 8px;border-top:1px solid var(--border)}
+#app .teams-workspace :is(.member-sidebar-account,.workspace-sidebar-account) .account-actions {flex-direction:column;gap:4px;margin:0}
+#app .teams-workspace :is(.member-sidebar-account,.workspace-sidebar-account) .account-profile-toggle {flex-direction:column;gap:5px;width:100%;color:var(--text);padding:6px 2px}
+#app .teams-workspace :is(.member-sidebar-account,.workspace-sidebar-account) .account-profile-label {display:grid;max-width:78px;text-align:center}
+#app .teams-workspace :is(.member-sidebar-account,.workspace-sidebar-account) .account-profile-label strong {color:var(--text);font-size:.75rem}
+#app .teams-workspace :is(.member-sidebar-account,.workspace-sidebar-account) .account-profile-label small {color:var(--text-secondary);font-size:.6875rem}
+#app .teams-workspace :is(.member-sidebar-account,.workspace-sidebar-account) .account-profile-toggle>.workspace-icon {display:none}
+#app .teams-workspace :is(.member-sidebar-account,.workspace-sidebar-account) .account-settings-toggle {color:var(--text-secondary);width:44px;min-height:44px}
+#app .teams-workspace :is(.member-sidebar-account,.workspace-sidebar-account) :is(.account-profile-toggle,.account-settings-toggle):hover:enabled {background:var(--active)}
+#app .teams-workspace :is(.member-sidebar-account,.workspace-sidebar-account) .account-popover {left:calc(100% + 12px);right:auto;top:auto;bottom:0;width:min(320px,calc(100vw - 140px));max-height:calc(100dvh - 110px)}
+#app .teams-workspace .account-management {border-block:1px solid var(--border);margin-block:4px;padding-block:4px}
+#app .teams-workspace .account-management>summary {cursor:pointer;min-height:44px;display:flex;align-items:center;padding:10px;font-size:.8125rem;font-weight:600}
+#app .teams-workspace .account-management>summary::after {content:'+';margin-left:auto}
+#app .teams-workspace .account-management[open]>summary::after {content:'−'}
+@media(max-width:900px) {
+ #app .teams-workspace {display:block}
+ #app .teams-workspace :is(.platform-sidebar,.institution-sidebar):not(.menu-open) {display:none}
+ #app .teams-workspace :is(.platform-sidebar,.institution-sidebar).menu-open {position:fixed;top:72px;left:0;right:0;display:flex;height:auto;max-height:calc(100dvh - 84px);overflow-y:auto}
+ #app .teams-workspace :is(.platform-sidebar,.institution-sidebar).menu-open nav {flex:0 1 auto}
+ #app .teams-workspace :is(.menu-toggle,.mobile-menu) {display:block}
+ #app .teams-workspace .member-sidebar:not(.menu-open) {display:none}
+ #app .teams-workspace .member-sidebar.menu-open {position:fixed;top:72px;left:0;right:0;display:flex;height:auto;max-height:calc(100dvh - 84px);overflow-y:auto}
+ #app .teams-workspace .member-sidebar.menu-open nav {flex:0 1 auto}
+ #app .teams-workspace :is(.member-sidebar-account,.workspace-sidebar-account) .account-actions {flex-direction:row;justify-content:space-between;padding-inline:12px}
+ #app .teams-workspace :is(.member-sidebar-account,.workspace-sidebar-account) .account-profile-toggle {flex-direction:row;width:auto;gap:10px}
+ #app .teams-workspace :is(.member-sidebar-account,.workspace-sidebar-account) .account-profile-label {max-width:180px;text-align:left}
+ #app .teams-workspace :is(.member-sidebar-account,.workspace-sidebar-account) .account-popover {position:fixed;left:14px;right:14px;bottom:14px;top:auto;width:auto;max-height:calc(100dvh - 102px)}
+}
+@media(max-width:520px) {
+ #app .teams-workspace .profile-photo-editor {gap:16px;padding:18px;flex-direction:column}
+}
+#app .teams-workspace .profile-photo-draft {display:flex;flex-wrap:wrap;gap:20px;width:100%;align-items:start}
+#app .teams-workspace .profile-photo-crop-preview {width:220px;max-width:100%;aspect-ratio:1;overflow:hidden;border:1px solid var(--border);border-radius:50%;background:var(--surface)}
+#app .teams-workspace .profile-photo-crop-preview img {display:block;width:100%;height:100%;image-orientation:from-image}
+#app .teams-workspace .profile-photo-draft fieldset {min-width:0;flex:1 1 260px;display:grid;gap:12px;border:1px solid var(--border);border-radius:8px;padding:14px;color:var(--text)}
+#app .teams-workspace .profile-photo-draft label {display:grid;gap:6px;font-size:.875rem}
+#app .teams-workspace .profile-photo-draft select {width:100%;min-width:0;max-width:100%;min-height:44px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px}
+#app .teams-workspace .profile-photo-draft input[type=range] {width:100%;min-height:44px;accent-color:var(--accent)}
+#app .teams-workspace .profile-photo-draft-actions {display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:600px) {
+ #app .teams-workspace .profile-photo-draft {flex-direction:column}
+ #app .teams-workspace .profile-photo-draft fieldset {flex:none;width:100%;box-sizing:border-box}
+ #app .teams-workspace .profile-photo-draft select {width:100%;min-width:0;max-width:100%}
 }

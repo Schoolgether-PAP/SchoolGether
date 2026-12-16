@@ -27,6 +27,10 @@
  <label>@T("Name")<input required maxlength="200" @bind="title" @bind:event="oninput" /></label>
  <label>@T("Objectives")<textarea rows="4" maxlength="4000" @bind="objectives" @bind:event="oninput"></textarea></label>
  <label>@T("Content")<textarea rows="7" maxlength="8000" @bind="content" @bind:event="oninput"></textarea></label>
+ @if (selected is null) {
+ <div class="plan-documents"><label>@T(documents.Count == 0 ? "ChooseDocuments" : "ReplaceDocuments")<InputFile OnChange="ChooseDocuments" multiple accept=".pdf,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.webp" disabled="@(!filesEnabled)" /></label><small>@T(filesEnabled ? "DocumentLimits" : "FilesDisabled")</small>
+ <ul>@for(var i=0;i<documents.Count;i++) { var index=i; var document=documents[i]; <li><span>@document.Name · @System.IO.Path.GetExtension(document.Name).TrimStart('.').ToUpperInvariant() · @FileSize(document.Content.Length)</span><button type="button" @onclick="() => RemoveDocument(index)">@T("RemoveDocument")</button></li> }</ul></div>
+ }
  <label>@T("Resources")<textarea rows="4" maxlength="4000" @bind="resources" @bind:event="oninput"></textarea></label>
  <label class="plan-publication"><input type="checkbox" @bind="published" /><span>@T("PublishChoice")<small>@T("PublishHelp")</small></span></label>
  </fieldset>
@@ -39,7 +43,9 @@
  else if (selected is { } plan) {
  <div class="plan-actions"><button type="button" @onclick="Back" disabled="@busy">@T("Back")</button>@if (Teacher) { <button type="button" @onclick="() => Edit(plan)" disabled="@busy">@T("Edit")</button><button type="button" @onclick="() => Publish(plan)" disabled="@busy">@T(plan.IsPublished ? "Unpublish" : "Publish")</button><button type="button" @onclick="() => Archive(plan)" disabled="@busy">@T("Archive")</button> }</div>
  <article class="plan-detail"><div class="plan-meta"><span class="plan-status">@T(plan.IsPublished ? "Published" : "Private")</span><span>@plan.Date.ToString("dd/MM/yyyy")</span><span>@ContextName(plan)</span><span>@plan.AcademicYear</span></div>
- <h2>@T("Objectives")</h2><p>@Text(plan.Objectives)</p><h2>@T("Content")</h2><p>@Text(plan.Content)</p><h2>@T("Resources")</h2><p>@Text(plan.Resources)</p></article>
+ <h2>@T("Objectives")</h2><p>@Text(plan.Objectives)</p><h2>@T("Content")</h2><p>@Text(plan.Content)</p>
+ @if(plan.Documents is {Count: >0}) { <ul class="plan-documents">@foreach(var document in plan.Documents) { <li><button type="button" @onclick="() => DownloadDocument(plan.Id,document)" disabled="@busy">@T("DownloadDocument"): @document.Name</button><small>@document.ContentType · @FileSize(document.Size)</small></li> }</ul> }
+ <h2>@T("Resources")</h2><p>@Text(plan.Resources)</p></article>
  }
  else {
  <WorkspaceSearch @bind-Value="search" Label="@T("Search")" Placeholder="@T("SearchContexts")" Busy="@busy" SearchRequested="_ => Search()" ClearSearch="ClearSearchAsync" Suggestions="SearchSuggestions" SuggestionSelected="SelectSuggestion" TotalResults="@(loadedYear.Length == 0 ? null : total)" Chips="FilterChips" RemoveFilter="RemoveFilter" ClearFilters="ClearFiltersAsync"><Filters>
@@ -56,6 +62,31 @@
  }
 </section>
 @code {
+ bool filesEnabled;
+ List<LessonPlanUploadDocument> documents = [];
+ static string FileSize(long size) => size >= 1024 * 1024 ? $"{size / (1024d * 1024):0.#} MB" : $"{Math.Max(1, size / 1024)} KB";
+ async Task ChooseDocuments(InputFileChangeEventArgs e)
+ {
+  if (!Active || busy || Pending || !filesEnabled) return;
+  var replacement = new List<LessonPlanUploadDocument>(); var g=generation; busy=true; error=null;
+  try {
+   var files=e.GetMultipleFiles(5);
+   if(files.Any(x=>x.Size is <=0 or >10*1024*1024) || files.Sum(x=>x.Size)>20*1024*1024) throw new IOException();
+   foreach(var file in files) {
+    if(file.Name.Length>180 || file.Name.Any(char.IsControl) || file.Name.IndexOfAny(['/', '\\', ':', '"'])>=0 || System.IO.Path.GetExtension(file.Name).ToLowerInvariant() is not (".pdf" or ".docx" or ".xlsx" or ".pptx" or ".png" or ".jpg" or ".jpeg" or ".webp")) throw new IOException();
+    using var source=file.OpenReadStream(10*1024*1024,lifetime.Token); using var target=new MemoryStream(); await source.CopyToAsync(target,lifetime.Token);
+    if(target.Length!=file.Size)throw new IOException(); replacement.Add(new(file.Name,target.ToArray()));
+   }
+   if(Active && g==generation)documents=replacement;
+  } catch(Exception ex) when(ex is IOException or InvalidOperationException or OperationCanceledException) { if(Active && g==generation)error=T("DocumentFailure"); }
+  finally { if(Active && g==generation)busy=false; }
+ }
+ void RemoveDocument(int index) { if(!busy && !Pending && Active)documents.RemoveAt(index); }
+ async Task DownloadDocument(int id,LessonPlanDocumentResponse document) {
+  if(!Active || busy)return; var g=generation; busy=true; error=null;
+  try { var result=await Api.DownloadDocumentAsync(id,document.Id,lifetime.Token); if(!Active || g!=generation)return; using var stream=new MemoryStream(result.Content); using var reference=new DotNetStreamReference(stream); await using var module=await JS.InvokeAsync<IJSObjectReference>("import",lifetime.Token,"./support-download.js"); if(Active && g==generation)await module.InvokeVoidAsync("download",lifetime.Token,document.Name,result.ContentType,reference); }
+  catch { if(Active && g==generation)error=T("Failure"); } finally { if(Active && g==generation)busy=false; }
+ }
  bool allYears, searchQueued;
  IReadOnlyList<WorkspaceFilterOption> YearOptions => [new("", T("AllYears")), ..Enumerable.Range(DateTime.Today.Year-6,13).Reverse().Select(y=>new WorkspaceFilterOption($"{y}/{y+1}",$"{y}/{y+1}")), ..contexts.Select(c=>c.AcademicYear).Distinct().Where(y=>!Enumerable.Range(DateTime.Today.Year-6,13).Any(n=>$"{n}/{n+1}"==y)).Select(y=>new WorkspaceFilterOption(y,y))];
  IReadOnlyList<WorkspaceFilterOption> ClassOptions => [new("", T("AllClasses")), ..contexts.DistinctBy(c=>c.ClassId).Select(c=>new WorkspaceFilterOption(c.ClassId.ToString(),$"{c.CourseName} · {c.ClassName}"))];
@@ -99,31 +130,31 @@
  protected override async Task OnInitializedAsync() {
   guardRegistration = AccountGuard.Register(() => (busy || Pending, editing)); generation=Session.Generation; identity=CurrentIdentity(); Session.Changed+=SessionChanged;
   if (!Allowed) return;
-  if (pending is { } draft) { year=draft.AcademicYear; contextKey=$"{draft.CourseId}:{draft.ClassId}:{draft.UnitId}"; title=draft.Title; date=draft.Date; objectives=draft.Objectives??""; content=draft.Content??""; resources=draft.Resources??""; published=draft.IsPublished; editing=true; }
+  if (pending is { } draft) { documents=Creation.Documents.ToList(); year=draft.AcademicYear; contextKey=$"{draft.CourseId}:{draft.ClassId}:{draft.UnitId}"; title=draft.Title; date=draft.Date; objectives=draft.Objectives??""; content=draft.Content??""; resources=draft.Resources??""; published=draft.IsPublished; editing=true; }
   else if (PreferredContext is { } preferred) { year=preferred.AcademicYear; classFilter=appliedClass=preferred.ClassId.ToString(); unitFilter=appliedUnit=preferred.UnitId.ToString(); }
   await Load(1);
  }
  protected override async Task OnAfterRenderAsync(bool firstRender) { if (focusHeading) { focusHeading=false; await heading.FocusAsync(); } }
- void SessionChanged() { if (generation==Session.Generation && identity==CurrentIdentity()) return; identity=CurrentIdentity(); lifetime.Cancel(); lifetime.Dispose(); lifetime=new(); generation=Session.Generation; rows=[]; contexts=[]; selected=latest=null; pendingUpdate=null; editing=busy=loaded=searchQueued=false; title=objectives=content=resources=""; error=null; _=InvokeAsync(StateHasChanged); }
+ void SessionChanged() { if (generation==Session.Generation && identity==CurrentIdentity()) return; identity=CurrentIdentity(); lifetime.Cancel(); lifetime.Dispose(); lifetime=new(); generation=Session.Generation; rows=[]; contexts=[]; selected=latest=null; pendingUpdate=null; editing=busy=loaded=searchQueued=false; title=objectives=content=resources=""; documents=[]; error=null; _=InvokeAsync(StateHasChanged); }
  async Task Load(int targetPage) {
   if (!Active) return; var g=generation; var token=lifetime.Token; var targetYear=year; var targetAllYears=allYears; busy=true; error=null; loaded=false; rows=[];
-  try { var c=await ContextsApi.ListAsync(targetYear,token,targetAllYears); var p=await Api.ListAsync(targetYear,targetPage,token,appliedSearch,int.TryParse(appliedClass,out var cl)?cl:null,int.TryParse(appliedUnit,out var un)?un:null,bool.TryParse(appliedPublication,out var pub)?pub:null,targetAllYears); if (Active && g==generation) { contexts=c; rows=p.Items; total=p.Total; loadedYear=targetYear; page=targetPage; loaded=true; } }
+  try { var c=await ContextsApi.ListAsync(targetYear,token,targetAllYears); var p=await Api.ListAsync(targetYear,targetPage,token,appliedSearch,int.TryParse(appliedClass,out var cl)?cl:null,int.TryParse(appliedUnit,out var un)?un:null,bool.TryParse(appliedPublication,out var pub)?pub:null,targetAllYears); if (Active && g==generation) { contexts=c; filesEnabled=p.FilesEnabled; rows=p.Items; total=p.Total; loadedYear=targetYear; page=targetPage; loaded=true; } }
   catch { if (Active && g==generation) error=T("Failure"); } finally { if (Active && g==generation) busy=false; }
   if(searchQueued && Active){searchQueued=false;await Search();}
  }
  async Task Search() { if (editing || Pending) return; if(busy){searchQueued=true;return;} appliedSearch=search; appliedClass=classFilter; appliedUnit=unitFilter; appliedPublication=publicationFilter; await Load(1); }
  Task Previous() => busy || editing || Pending || year!=loadedYear || page<=1 ? Task.CompletedTask : Load(page-1);
  Task Next() => busy || editing || Pending || year!=loadedYear || page*30>=total ? Task.CompletedTask : Load(page+1);
- void New() { if (!Active || !Teacher || busy || editing || pending is not null || loadedYear!=year) return; selected=latest=null; editing=true; conflict=false; contextKey=PreferredContext is { } preferred && preferred.AcademicYear==loadedYear && contexts.Any(c=>ContextKey(c)==ContextKey(preferred))?ContextKey(preferred):""; title=objectives=content=resources=""; date=DateOnly.FromDateTime(DateTime.Today); published=false; error=null; focusHeading=true; }
+ void New() { if (!Active || !Teacher || busy || editing || pending is not null || loadedYear!=year) return; selected=latest=null; editing=true; conflict=false; contextKey=PreferredContext is { } preferred && preferred.AcademicYear==loadedYear && contexts.Any(c=>ContextKey(c)==ContextKey(preferred))?ContextKey(preferred):""; title=objectives=content=resources=""; documents=[]; date=DateOnly.FromDateTime(DateTime.Today); published=false; error=null; focusHeading=true; }
  async Task Open(LessonPlanResponse p) { if (!Active || busy || editing) return; var g=generation; busy=true; error=null; try { var result=await Api.GetAsync(p.Id,lifetime.Token); if (Active && g==generation) { selected=result; focusHeading=true; } } catch { if(Active && g==generation) error=T("Failure"); } finally { if(Active && g==generation) busy=false; }  if(searchQueued && Active && selected is null){searchQueued=false;await Search();} }
  void Edit(LessonPlanResponse p) { if (!Active || !Teacher || busy || editing || pending is not null) return; selected=p; latest=null; editing=true; conflict=false; contextKey=$"{p.CourseId}:{p.ClassId}:{p.UnitId}"; title=p.Title; date=p.Date; objectives=p.Objectives??""; content=p.Content??""; resources=p.Resources??""; published=p.IsPublished; error=null; focusHeading=true; }
  public async Task<bool> ConfirmLeaveAsync() { if (busy || Pending) { error=T("Pending"); return false; } return !editing || await JS.InvokeAsync<bool>("confirm",T("DiscardConfirm")); }
- async Task Cancel() { if (!await ConfirmLeaveAsync()) return; editing=false; conflict=false; latest=null; error=null; focusHeading=true; }
+ async Task Cancel() { if (!await ConfirmLeaveAsync()) return; editing=false; documents=[]; conflict=false; latest=null; error=null; focusHeading=true; }
  async Task Back() { if(busy || Pending)return; selected=null; error=null; focusHeading=true; if(searchQueued){searchQueued=false;await Search();} }
  async Task Save() {
   if (!Active || !Teacher || busy || conflict) return; var context=contexts.FirstOrDefault(x=>ContextKey(x)==contextKey); if(context is null && pending is null) { error=T("Choose"); return; }
   var g=generation; var reconciling=pendingUpdate is not null; busy=true; error=null;
-  try { LessonPlanResponse saved; if(selected is null) { var request=pending??Creation.Begin(new(Guid.NewGuid(),context!.CourseId,context.ClassId,context.UnitId,context.AcademicYear,title,date,objectives,content,resources,published)); saved=await Api.CreateAsync(request,lifetime.Token); if (!Active || g!=generation) return; Creation.Complete(request); } else {
+  try { LessonPlanResponse saved; if(selected is null) { var request=pending??Creation.Begin(new(Guid.NewGuid(),context!.CourseId,context.ClassId,context.UnitId,context.AcademicYear,title,date,objectives,content,resources,published)); if(Creation.Documents.Count==0 && documents.Count>0)Creation.Documents=documents.ToArray(); saved=Creation.Documents.Count>0 ? await Api.CreateWithDocumentsAsync(request,Creation.Documents,lifetime.Token) : await Api.CreateAsync(request,lifetime.Token); if (!Active || g!=generation) return; Creation.Complete(request); } else {
     var request=pendingUpdate??new(selected.RowVersion,title,date,objectives,content,resources,published);
     if(pendingUpdate is not null) {
      var current=await Api.GetAsync(selected.Id,lifetime.Token); if(!Active || g!=generation)return;
@@ -137,7 +168,7 @@
   catch { if(Active && g==generation) { if(selected is null)Creation.MarkUncertain(); error=T("Failure"); } } finally { if(Active && g==generation)busy=false; }
  }
  static bool Matches(LessonPlanResponse p,UpdateLessonPlanRequest r) => p.Title==r.Title.Trim() && p.Date==r.Date && p.Objectives==r.Objectives?.Trim() && p.Content==r.Content?.Trim() && p.Resources==r.Resources?.Trim() && p.IsPublished==r.IsPublished;
- async Task Complete(LessonPlanResponse saved) { editing=false; selected=saved; latest=null; conflict=false; focusHeading=true; await Load(1); }
+ async Task Complete(LessonPlanResponse saved) { documents=[]; editing=false; selected=saved; latest=null; conflict=false; focusHeading=true; await Load(1); }
  async Task ReviewVersion() { if(busy || selected is null)return; var g=generation; busy=true; try { var current=await Api.GetAsync(selected.Id,lifetime.Token); if(Active && g==generation)latest=current; } catch { if(Active && g==generation)error=T("Failure"); } finally { if(Active && g==generation)busy=false; } }
  void AcceptVersion() { if(busy || latest is null)return; selected=latest; latest=null; conflict=false; error=T("VersionAccepted"); }
  async Task BeforeNavigation(Microsoft.AspNetCore.Components.Routing.LocationChangingContext context) { if(!await ConfirmLeaveAsync())context.PreventNavigation(); }

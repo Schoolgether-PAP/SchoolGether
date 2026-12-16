@@ -21,13 +21,15 @@ else
             @if (data.InstitutionsTrend.Count == 0) { <p>@T("TrendEmpty")</p> }
             else
             {
-                <ol class="trend-bars" aria-label="@T("TrendTitle")">
+                <p class="chart-summary"><strong>@data.InstitutionsTrend.Sum(point => point.Count)</strong><span>@ChartText("CreatedPeriod")</span></p>
+                @if (data.InstitutionsTrend.All(point => point.Count == 0)) { <p class="chart-empty" role="status">@ChartText("NoCreations")</p> }
+                <ol class="institution-trend" aria-label="@T("TrendTitle")">
                     @foreach (var point in data.InstitutionsTrend)
                     {
-                        <li><span>@point.Label</span><div class="trend-track" aria-hidden="true"><span style="width:@Percent(100d * point.Count / Maximum)"></span></div><strong>@point.Count</strong></li>
+                        <li><span class="month-label">@MonthLabel(point.Label)</span><div class="institution-trend-track" aria-hidden="true"><span style="width:@Percent(100d * point.Count / Maximum)"></span></div><strong>@point.Count</strong></li>
                     }
                 </ol>
-                <details><summary>@T("ShowDataTable")</summary><table><caption>@T("TrendTitle")</caption><thead><tr><th>@T("MonthUtc")</th><th>@T("Institutions")</th></tr></thead><tbody>@foreach (var point in data.InstitutionsTrend) { <tr><td>@point.Label</td><td>@point.Count</td></tr> }</tbody></table></details>
+                <details><summary>@T("ShowDataTable")</summary><table><caption>@T("TrendTitle")</caption><thead><tr><th scope="col">@T("MonthUtc")</th><th scope="col">@T("Institutions")</th></tr></thead><tbody>@foreach (var point in data.InstitutionsTrend) { <tr><th scope="row">@MonthLabel(point.Label)</th><td>@point.Count</td></tr> }</tbody></table></details>
             }
         }
         else if (widget.Id == "institutions-status")
@@ -35,9 +37,25 @@ else
             <h2>@T("InstitutionStatus")</h2><p class="platform-intro">@T("CurrentGlobalSnapshot")</p>
             @if (data.ActiveInstitutions is { } active && data.SuspendedInstitutions is { } suspended)
             {
-                <div class="distribution"><button class="distribution-link" type="button" aria-label="@UiMessages.Format("ActiveInstitutionsCount", active)" @onclick="() => InstitutionsRequested.InvokeAsync(false)"><span>@T("ActiveInstitutions")</span><strong>@active</strong></button><div class="distribution-track"><span style="width:@Percent((double)active / Math.Max(1, active + suspended) * 100)"></span></div></div>
-                <div class="distribution suspended"><button class="distribution-link" type="button" aria-label="@UiMessages.Format("SuspendedInstitutionsCount", suspended)" @onclick="() => InstitutionsRequested.InvokeAsync(true)"><span>@T("SuspendedInstitutions")</span><strong>@suspended</strong></button><div class="distribution-track"><span style="width:@Percent((double)suspended / Math.Max(1, active + suspended) * 100)"></span></div></div>
-                <p class="platform-intro">@T("DistributionZero")</p>
+                @if (active + suspended == 0)
+                {
+                    <p class="chart-empty" role="status">@ChartText("NoInstitutions")</p>
+                }
+                else
+                {
+                    <p class="chart-summary"><strong>@(active + suspended)</strong><span>@ChartText("DistributionTotal")</span></p>
+                    <div class="institution-distribution">
+                        <div class="status-row">
+                            <button class="status-label" type="button" @onclick="() => InstitutionsRequested.InvokeAsync(false)"><span>@T("ActiveInstitutions")</span><strong>@active <small>@Share(active, active + suspended)</small></strong></button>
+                            <div class="status-track" aria-hidden="true"><span style="width:@Percent((double)active / (active + suspended) * 100)"></span></div>
+                        </div>
+                        <div class="status-row suspended">
+                            <button class="status-label" type="button" @onclick="() => InstitutionsRequested.InvokeAsync(true)"><span>@T("SuspendedInstitutions")</span><strong>@suspended <small>@Share(suspended, active + suspended)</small></strong></button>
+                            <div class="status-track" aria-hidden="true"><span style="width:@Percent((double)suspended / (active + suspended) * 100)"></span></div>
+                        </div>
+                    </div>
+                    <p class="platform-intro">@T("DistributionZero")</p>
+                }
             }
         }
         else if (widget.Id == "recent-actions")
@@ -59,6 +77,15 @@ else
     private Task LoadAsync() => RunAsync(async token => { var current = await Api.GetContextAsync(token); var dashboard = await Api.GetDashboardAsync(token); var preference = await Api.GetDashboardPreferencesAsync(token); return (current, dashboard, preference); }, value => { Context = value.current; data = value.dashboard; preferences = value.preference; _ = ContextUpdated.InvokeAsync(value.current); });
     private bool Authorized(string id) => id == "recent-actions" ? Can(PlatformPermissions.AuditRead) : id is "institutions-trend" or "institutions-status" && Can(PlatformPermissions.InstitutionsRead);
     private void PreferenceSaved(DashboardPreferenceResponse value) { preferences = value; editing = false; }
+    private static readonly System.Globalization.CultureInfo ChartCulture = System.Globalization.CultureInfo.GetCultureInfo("pt-PT");
+    private static readonly System.Resources.ResourceManager ChartResources = new("SchoolGether.Web.Platform.PlatformDashboard", typeof(PlatformDashboard).Assembly);
+    private static string ChartText(string key) => ChartResources.GetString(key, ChartCulture) ?? key;
+    private static string Share(int count, int total) => (100d * count / total).ToString("0.#", ChartCulture) + "%";
+    private static string MonthLabel(string label)
+    {
+        if (label.Length < 7 || !DateTime.TryParseExact(label[..7], "yyyy-MM", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var month)) return label;
+        return month.ToString("MMMM yyyy", ChartCulture) + label[7..];
+    }
     private int Maximum => Math.Max(1, data!.InstitutionsTrend.Max(x => x.Count));
     private static string Percent(double value) => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%";
 }

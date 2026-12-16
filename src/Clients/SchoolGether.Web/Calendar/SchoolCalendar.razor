@@ -35,7 +35,6 @@
    <label>@T("Details")<textarea maxlength="4000" @bind="details" @bind:event="oninput" disabled="@Frozen"></textarea></label>
    <label>@T("Location")<input maxlength="200" @bind="location" @bind:event="oninput" disabled="@Frozen" /></label>
    <div class="calendar-date-fields"><label>@T("Start")<input type="datetime-local" required @bind="start" disabled="@Frozen" /></label><label>@T("End")<input type="datetime-local" required @bind="end" disabled="@Frozen" /></label></div>
-   <p class="calendar-hint">@T("Zone")</p>
    @if (pendingCreate is not null && !busy) { <p class="calendar-message" role="status">@T("PendingConfirmation")</p> }
    @if (pendingUpdate is not null && !busy) { <p class="calendar-message" role="status">@T("UpdateConfirmation")</p> }
    @if (conflict) { <div class="calendar-message"><p>@T("ConflictReview")</p><button type="button" disabled="@Frozen" @onclick="ReloadEdit">@T("ReloadEdit")</button></div> }

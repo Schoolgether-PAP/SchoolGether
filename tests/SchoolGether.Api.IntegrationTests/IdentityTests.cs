@@ -41,6 +41,8 @@ public sealed class IdentityTests
         Assert.Contains("Bearer", anonymous.Headers.WwwAuthenticate.ToString());
         var token = await Login(client, "student-a@example.test");
         Assert.Equal("Student", token.Account.Role);
+        var json = JsonSerializer.SerializeToElement(token.Account);
+        Assert.Equal("Instituição A", json.GetProperty("InstitutionName").GetString());
         Assert.Equal(factory.InstitutionA, token.Account.InstitutionId);
         Assert.Equal(3, token.AccessToken.Split('.').Length);
         Authenticate(client, token);
@@ -56,6 +58,7 @@ public sealed class IdentityTests
         using var refresh = await client.PostAsJsonAsync("/api/v1/identity/refresh", new RefreshRequest(original.RefreshToken));
         Assert.Equal(HttpStatusCode.OK, refresh.StatusCode);
         var next = (await refresh.Content.ReadFromJsonAsync<TokenResponse>())!;
+        Assert.Equal("Instituição A", next.Account.InstitutionName);
         Assert.NotEqual(original.RefreshToken, next.RefreshToken);
         Assert.Equal(original.RefreshTokenExpiresAt, next.RefreshTokenExpiresAt);
         Assert.Equal(DateTimeKind.Utc, next.RefreshTokenExpiresAt.Kind);

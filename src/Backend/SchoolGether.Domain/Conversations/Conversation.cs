@@ -27,8 +27,18 @@ public sealed class ConversationMessage
     public int AuthorId { get; private set; }
     public Guid ClientId { get; private set; }
     public string Text { get; private set; } = "";
+    public string? FileKey { get; private set; }
+    public string? FileName { get; private set; }
+    public string? FileContentType { get; private set; }
+    public long? FileSize { get; private set; }
+    public string? FileHash { get; private set; }
     public DateTime CreatedAt { get; private set; }
     private ConversationMessage() { }
+    public static ConversationMessage CreateWithFile(int tenant, int conversation, int author, Guid key, string? text, DateTime now, string fileKey, string name, string contentType, long size, string hash)
+    {
+        if (tenant <= 0 || conversation <= 0 || author <= 0 || key == Guid.Empty || (text?.Trim().Length ?? 0) > 8000 || fileKey.Length != 32 || string.IsNullOrWhiteSpace(name) || name.Length > 180 || string.IsNullOrWhiteSpace(contentType) || size is <= 0 or > 10 * 1024 * 1024 || hash.Length != 64) throw new ConversationException("InvalidInput");
+        return new() { InstitutionId=tenant, ConversationId=conversation, AuthorId=author, ClientId=key, Text=text?.Trim() ?? "", CreatedAt=now, FileKey=fileKey, FileName=name, FileContentType=contentType, FileSize=size, FileHash=hash };
+    }
     public static ConversationMessage Create(int tenant, int conversation, int author, Guid key, string text, DateTime now)
     {
         if (tenant <= 0 || conversation <= 0 || author <= 0 || key == Guid.Empty || string.IsNullOrWhiteSpace(text) || text.Trim().Length > 8000) throw new ConversationException("InvalidInput");

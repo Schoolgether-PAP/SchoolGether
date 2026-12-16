@@ -17,13 +17,16 @@ public sealed class LessonPlanScope
 public sealed record LessonPlanFilter(string? Search = null, int? ClassId = null, int? UnitId = null, bool? IsPublished = null);
 public interface ILessonPlanStore
 {
+    bool WriteOutcomeUncertain => false;
+    Task LockQuotaAsync(LessonPlanScope s, CancellationToken ct) => Task.CompletedTask;
+    Task<long> UsageAsync(LessonPlanScope s, CancellationToken ct) => Task.FromResult(0L);
     Task<(IReadOnlyList<LessonPlan> Items, int Total)> ListAsync(LessonPlanScope s, IReadOnlyList<LearningContext> contexts, int page, int pageSize, CancellationToken ct, LessonPlanFilter filter);
     Task<LessonPlan?> FindAsync(LessonPlanScope s, int id, CancellationToken ct);
     Task<LessonPlan?> FindByKeyAsync(LessonPlanScope s, Guid key, CancellationToken ct);
     void Add(LessonPlanScope s, LessonPlan plan); void Bind(LessonPlanScope s, LessonPlan plan);
     Task<T> ExecuteAsync<T>(LessonPlanScope s, Func<CancellationToken, Task<T>> action, CancellationToken ct);
 }
-public sealed class LessonPlanService(ICurrentAccount current, IIdentityStore identities, ILearningContextDirectory contexts, ILessonPlanStore store, IAuditWriter audit, TimeProvider clock)
+public sealed partial class LessonPlanService(ICurrentAccount current, IIdentityStore identities, ILearningContextDirectory contexts, ILessonPlanStore store, IAuditWriter audit, TimeProvider clock, ILearningFileStorage? fileStorage = null)
 {
     async Task<LessonPlanScope> Scope(string operation, int? id, CancellationToken ct)
     {

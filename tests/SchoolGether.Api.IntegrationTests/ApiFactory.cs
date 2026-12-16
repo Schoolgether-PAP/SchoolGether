@@ -24,6 +24,8 @@ public sealed class ApiFactory(
         builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
             new Dictionary<string, string?> {
                 ["Jwt:PrivateKeyPem"] = TestKey,
+                // In-memory tests must not write to the Windows host's protected event log.
+                ["Logging:EventLog:LogLevel:Default"] = "None",
                 // Diagnósticos usam o stub, nunca a ligação dos user-secrets locais.
                 ["ConnectionStrings:SchoolGether"] = null
             }));

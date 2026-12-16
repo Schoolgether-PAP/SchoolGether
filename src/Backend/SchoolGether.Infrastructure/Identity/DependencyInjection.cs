@@ -29,6 +29,9 @@ public static class DependencyInjection
         services.AddScoped<IInstitutionAdministratorProvisioner, InstitutionAdministratorProvisioner>();
         services.AddScoped<ISessionStore, SessionStore>();
         services.AddScoped<IdentityService>();
+        services.AddScoped<ProfilePhotoService>();
+        services.AddScoped<IProfilePhotoStorage, ProfilePhotoStorage>();
+        services.AddSingleton<IProfilePhotoValidator, ProfilePhotoValidator>();
         services.AddScoped<IPlatformAdminBootstrap, PlatformAdminBootstrap>();
         return services;
     }

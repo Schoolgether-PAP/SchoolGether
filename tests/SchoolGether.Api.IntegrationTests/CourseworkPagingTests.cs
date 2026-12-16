@@ -12,6 +12,49 @@ namespace SchoolGether.Api.IntegrationTests;
 public sealed class CourseworkPagingTests
 {
     [Fact]
+    public async Task Task_pages_follow_global_deadlines_before_pagination()
+    {
+        var probe = new QueryProbe();
+        await using var factory = new IdentityFactory(interceptors: [probe]); await factory.SeedAsync();
+        using var client = factory.CreateClient(); var ids = await AcademicEnrolmentTests.Setup(factory, client);
+        int teacher, unit;
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<SchoolGetherDbContext>();
+            teacher = await db.Users.Where(x => x.Email == "teacher-a@example.test").Select(x => x.Id).SingleAsync();
+            unit = await db.ClassUnits.IgnoreQueryFilters().Where(x => x.ClassId == ids.Class).Select(x => x.UnitId).SingleAsync();
+        }
+        await AcademicCourseTests.Read(await client.PostAsJsonAsync(AcademicAssignmentTests.Route(ids.Course, ids.Class), new { ClientId = Guid.NewGuid(), TeacherId = teacher, UnitId = unit }), HttpStatusCode.Created);
+        await AcademicCourseTests.Read(await client.PostAsJsonAsync(AcademicEnrolmentTests.Route(ids.Course, ids.Class), new { ClientId = Guid.NewGuid(), StudentId = ids.Student }), HttpStatusCode.Created);
+        await AcademicCourseTests.Login(client, "teacher-a@example.test");
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("/api/v1/coursework?academicYear=2026%2F2027&orderBy=unknown")).StatusCode);
+        var expected = new List<int>();
+        for (var n = 0; n < 35; n++)
+        {
+            var task = await AcademicCourseTests.Read(await client.PostAsJsonAsync("/api/v1/coursework", new { ClientId = Guid.NewGuid(), CourseId = ids.Course, ClassId = ids.Class, UnitId = unit, AcademicYear = "2026/2027", Title = $"Tarefa {n}", Instructions = "Responda", DueAtUtc = new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc).AddDays(n) }), HttpStatusCode.Created);
+            expected.Add(task.GetProperty("id").GetInt32());
+            await AcademicCourseTests.Read(await client.PostAsJsonAsync($"/api/v1/coursework/{expected[^1]}/publish", new { RowVersion = 1 }));
+        }
+        var legacy = await AcademicCourseTests.Read(await client.GetAsync("/api/v1/coursework?academicYear=2026%2F2027&pageSize=30"));
+        Assert.Equal(expected.AsEnumerable().Reverse().Take(30), legacy.GetProperty("items").EnumerateArray().Select(x => x.GetProperty("id").GetInt32()));
+        var first = await AcademicCourseTests.Read(await client.GetAsync("/api/v1/coursework?academicYear=2026%2F2027&pageSize=30&orderBy=dueDate"));
+        var second = await AcademicCourseTests.Read(await client.GetAsync("/api/v1/coursework?academicYear=2026%2F2027&pageSize=30&page=2&orderBy=dueDate"));
+        Assert.Equal(expected, first.GetProperty("items").EnumerateArray().Concat(second.GetProperty("items").EnumerateArray()).Select(x => x.GetProperty("id").GetInt32()));
+        await AcademicCourseTests.Login(client, "student-a@example.test");
+        await AcademicCourseTests.Read(await client.PutAsJsonAsync($"/api/v1/coursework/{expected[0]}/submission", new { RowVersion = (long?)null, Text = "Privada" }));
+        await AcademicCourseTests.Read(await client.PostAsJsonAsync($"/api/v1/coursework/{expected[0]}/submission/submit", new { RowVersion = 1, ClientId = Guid.NewGuid() }));
+        probe.Enabled = true;
+        var studentPage = await AcademicCourseTests.Read(await client.GetAsync("/api/v1/coursework?academicYear=2026%2F2027&pageSize=30&orderBy=dueDate"));
+        Assert.Equal("submitted", studentPage.GetProperty("items")[0].GetProperty("studentStatus").GetString());
+        Assert.All(studentPage.GetProperty("items").EnumerateArray().Skip(1), x => Assert.Equal(System.Text.Json.JsonValueKind.Null, x.GetProperty("studentStatus").ValueKind));
+        Assert.Equal(0, probe.SubmissionsMaterialized);
+        Assert.Single(probe.Commands, sql => sql.Contains("coursework_submission"));
+        probe.Commands.Clear();
+        await AcademicCourseTests.Read(await client.GetAsync("/api/v1/coursework?academicYear=2026%2F2027&pageSize=30&page=2"));
+        Assert.Single(probe.Commands, sql => sql.Contains("coursework_submission"));
+    }
+
+    [Fact]
     public async Task Small_page_materializes_only_its_text_and_batches_active_student_authorization()
     {
         var probe = new QueryProbe();

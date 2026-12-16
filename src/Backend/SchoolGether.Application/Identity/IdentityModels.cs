@@ -2,7 +2,7 @@ using SchoolGether.Domain.Identity;
 
 namespace SchoolGether.Application.Identity;
 
-public sealed record Account(int Id, string Email, string Name, AccountRole Role, int? InstitutionId, string SecurityStamp);
+public sealed record Account(int Id, string Email, string Name, AccountRole Role, int? InstitutionId, string SecurityStamp, string? InstitutionName = null);
 public sealed record CreateAccount(string Email, string Password, string Name, AccountRole Role, int? InstitutionId)
 {
     public static CreateAccount FromRoleName(string email, string password, string name, string role, int? institutionId) =>

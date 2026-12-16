@@ -1083,4 +1083,11 @@
   <data name="AccountChangeBlocked" xml:space="preserve"><value>Conclui a gravação ou resolve o pedido pendente antes de trocar de conta.</value></data>
   <data name="AccountChangeError" xml:space="preserve"><value>Não foi possível alterar a conta. Verifica os dados e tenta novamente.</value></data>
   <data name="AccountRevocationUnconfirmed" xml:space="preserve"><value>A sessão local terminou, mas não foi possível confirmar a saída no servidor.</value></data>
+<data name="InstitutionTeachers" xml:space="preserve"><value>Docentes</value></data>
+<data name="InstitutionStudents" xml:space="preserve"><value>Alunos</value></data>
+  <data name="ClassInvalid_code" xml:space="preserve"><value>O código da turma deve ter 1 a 30 caracteres: letras, números, ponto, hífen ou sublinhado.</value></data>
+  <data name="ClassInvalid_name" xml:space="preserve"><value>Indique o nome da turma, com 1 a 200 caracteres.</value></data>
+  <data name="ClassInvalid_studyYear" xml:space="preserve"><value>Escolha o ano curricular da turma, entre 1 e 20.</value></data>
+  <data name="ClassInvalid_academicYear" xml:space="preserve"><value>O ano letivo deve indicar dois anos consecutivos, como 2026/2027. Corrija o campo Ano letivo.</value></data>
+  <data name="ClassInvalid_units" xml:space="preserve"><value>Selecione entre 1 e 100 disciplinas do curso e do ano curricular da turma.</value></data>
 </root>

@@ -14,8 +14,27 @@ namespace SchoolGether.Web.Tests;
 
 // Exercise the component handlers through real typed clients and a controlled HTTP boundary.
 // No production database, credentials or new UI-test dependency is required.
-public sealed class LearningWorkspaceTests
+public sealed partial class LearningWorkspaceTests
 {
+    [Fact]
+    public async Task Materials_from_a_subject_apply_class_and_unit_to_the_server_search()
+    {
+        using var fixture = new WorkspaceFixture(typeof(TeachingMaterials));
+        await fixture.SignIn();
+        var component = await fixture.Open(new(1, "Curso", 2, "12 A", 3, "Programação", 3, "2026/2027"));
+        Assert.Contains("classId=2", fixture.LastListPath);
+        Assert.Contains("unitId=3", fixture.LastListPath);
+        ((IDisposable)component).Dispose();
+    }
+    [Fact]
+    public async Task Teacher_without_assignments_cannot_start_a_material()
+    {
+        using var fixture = new WorkspaceFixture(typeof(TeachingMaterials)) { NoContexts = true };
+        await fixture.SignIn(); var component = await fixture.Open();
+        await Call(component, "New");
+        Assert.False(Get<bool>(component, "editing"));
+        ((IDisposable)component).Dispose();
+    }
     [Fact]
     public async Task Disabled_file_capability_does_not_start_upload_or_block_navigation()
     {
@@ -305,6 +324,7 @@ public sealed class LearningWorkspaceTests
     {
         private readonly Type componentType;
         private readonly ServiceProvider services;
+        public bool NoContexts;
         public bool FailList, LoseCreateResponse, LoseFileResponse, LoseUpdateResponse, CommitUpdateBeforeLostResponse;
         public string Role = "Teacher";
         public HttpStatusCode? UpdateStatus;
@@ -360,6 +380,7 @@ public sealed class LearningWorkspaceTests
             if (path.EndsWith("/login")) return Json(new TokenResponse("test-token", DateTime.UtcNow.AddHours(1), new string('a', 64), DateTime.UtcNow.AddDays(1), account));
             if (path.EndsWith("/logout")) return new(HttpStatusCode.NoContent);
             if (path.EndsWith("/me")) return Json(account);
+            if (path.Contains("/contexts") && NoContexts) return Json(Array.Empty<LearningContextResponse>());
             if (path.Contains("/contexts")) return Json(new[] { new { courseId = 1, classId = 2, unitId = 3, className = "12 A", unitName = "Programação", academicYear = "2026/2027" } });
             if (path.EndsWith("/file") && request.Method == HttpMethod.Post)
             {
@@ -384,6 +405,12 @@ public sealed class LearningWorkspaceTests
             if (path.EndsWith("/archive") && request.Method == HttpMethod.Post)
             { Archives.Add(await request.Content!.ReadAsStringAsync(cancellationToken)); return Json(Plan with { IsArchived = true, RowVersion = Plan.RowVersion + 1 }); }
             if (request.Method == HttpMethod.Get && path.EndsWith("/lesson-plans/1")) return Json(Plan);
+            if (path.EndsWith("/lesson-plans/documents") && request.Method == HttpMethod.Post)
+            {
+                Creates.Add(await request.Content!.ReadAsStringAsync(cancellationToken));
+                if (LoseCreateResponse) throw new HttpRequestException("Lost document acknowledgement");
+                return Json(Plan);
+            }
             if (request.Method == HttpMethod.Post)
             {
                 Creates.Add(await request.Content!.ReadAsStringAsync(cancellationToken));

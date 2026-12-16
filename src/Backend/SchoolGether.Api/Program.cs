@@ -25,16 +25,7 @@ var promoteMaster = args.Contains("--promote-master");
 var reconcileLearningFiles = args.Contains("--reconcile-learning-files");
 var builder = WebApplication.CreateBuilder(args.Where(arg => arg is not ("--bootstrap-admin" or "--setup-identity-key" or "--promote-master" or "--reconcile-learning-files")).ToArray());
 
-if (builder.Configuration.GetValue<bool>("LearningFiles:Enabled"))
-{
-    var fileRoot = builder.Configuration["LearningFiles:Root"];
-    if (string.IsNullOrWhiteSpace(fileRoot) || !Path.IsPathFullyQualified(fileRoot)) throw new InvalidOperationException("LearningFiles:Root exige uma pasta privada absoluta.");
-    var privateRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(fileRoot));
-    var publicRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(builder.Environment.WebRootPath ?? Path.Combine(builder.Environment.ContentRootPath, "wwwroot")));
-    var applicationRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(builder.Environment.ContentRootPath));
-    if (privateRoot.Equals(publicRoot, StringComparison.OrdinalIgnoreCase) || privateRoot.StartsWith(publicRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) || privateRoot.Equals(applicationRoot, StringComparison.OrdinalIgnoreCase) || privateRoot.StartsWith(applicationRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) || privateRoot == Path.GetPathRoot(privateRoot))
-        throw new InvalidOperationException("LearningFiles:Root deve ficar fora da aplicação e da raiz pública e não pode ser a raiz do volume.");
-}
+SchoolGether.Api.Learning.LearningFileLocation.Configure(builder.Configuration, builder.Environment.ContentRootPath, builder.Environment.WebRootPath);
 
 builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 builder.Services.AddControllers(options => { options.Filters.Add<AdministrativeValidationAuditFilter>(); options.Filters.Add<AcademicValidationAuditFilter>(); }).ConfigureApiBehaviorOptions(options =>

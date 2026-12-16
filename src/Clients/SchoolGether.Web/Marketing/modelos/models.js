@@ -37,12 +37,6 @@ theme?.addEventListener('click', () => {
 });
 new MutationObserver(updateThemeButton).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
 updateThemeButton();
-$('.testimonial-toggle')?.addEventListener('click', event => {
-  const open = event.currentTarget.getAttribute('aria-expanded') !== 'true';
-  event.currentTarget.setAttribute('aria-expanded', String(open));
-  $('#depoimentos').hidden = !open;
-  if (open) $('#depoimentos').scrollIntoView({block:'center', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
-});
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const carousel = $('.carousel-toggle');
 const automaticCarousel = $('.partners[data-carousel-autoplay="true"]');

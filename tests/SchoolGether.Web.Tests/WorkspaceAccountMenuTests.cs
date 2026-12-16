@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Reflection;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.RenderTree;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.JSInterop;
@@ -18,6 +19,32 @@ namespace SchoolGether.Web.Tests;
 
 public sealed class WorkspaceAccountMenuTests
 {
+    [Theory]
+    [InlineData("profileOpen", "profileToggle")]
+    [InlineData("settingsOpen", "settingsToggle")]
+    public async Task Escape_closes_popover_and_restores_its_trigger(string state, string trigger)
+    {
+        var services = new ServiceCollection();
+        services.AddMemoryIdentitySession("https://example.test/", false);
+        var js = new Js(); services.AddSingleton<IJSRuntime>(js);
+        services.AddScoped(typeof(PendingLearningCreation<>)); services.AddScoped<AccountChangeGuard>();
+        using var provider = services.BuildServiceProvider();
+        await using var renderer = new MenuRenderer(provider);
+        var menu = new WorkspaceAccountMenu();
+        foreach (var property in typeof(WorkspaceAccountMenu).GetProperties(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public))
+            if (property.GetCustomAttribute<InjectAttribute>() is not null)
+                property.SetValue(menu, provider.GetRequiredService(property.PropertyType));
+        Set(menu, state, true);
+        await renderer.Dispatcher.InvokeAsync(async () =>
+        {
+            await renderer.Open(menu);
+            Set(menu, trigger, new ElementReference(trigger, new WebElementReferenceContext(js)));
+            await renderer.Escape();
+        });
+        Assert.False((bool)typeof(WorkspaceAccountMenu).GetField(state, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(menu)!);
+        Assert.Equal("Blazor._internal.domWrapper.focus", js.LastCall);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -61,6 +88,7 @@ public sealed class WorkspaceAccountMenuTests
         public Task Open(IComponent component) => RenderRootComponentAsync(root = AssignRootComponentId(component));
         public Task Input(int index, string value) => DispatchEventAsync(Event("oninput", index), null, new ChangeEventArgs { Value = value });
         public Task Submit() => DispatchEventAsync(Event("onsubmit", 0), null, EventArgs.Empty);
+        public Task Escape() => DispatchEventAsync(Event("onkeydown", 0), null, new KeyboardEventArgs { Key = "Escape" });
         private ulong Event(string name, int index)
         {
             var frames = GetCurrentRenderTreeFrames(root);
@@ -91,7 +119,12 @@ public sealed class WorkspaceAccountMenuTests
     }
     private sealed class Js : IJSRuntime
     {
-        public ValueTask<T> InvokeAsync<T>(string id, object?[]? args) => ValueTask.FromResult(default(T)!);
+        public string? LastCall;
+        public ValueTask<T> InvokeAsync<T>(string id, object?[]? args)
+        {
+            LastCall = id;
+            return ValueTask.FromResult(id == "saguiPreferences.get" ? (T)Activator.CreateInstance(typeof(T))! : default(T)!);
+        }
         public ValueTask<T> InvokeAsync<T>(string id, CancellationToken ct, object?[]? args) => InvokeAsync<T>(id, args);
     }
 }

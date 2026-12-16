@@ -6,7 +6,7 @@
 <div class="institution-shell teams-workspace" @onkeydown="HandleKeyAsync">
     <header class="institution-header">
         <a class="workspace-brand" href="../"><img src="images/schoolgether-badge.png" alt="SchoolGether" /><strong>@T("Brand")</strong></a>
-        <WorkspaceAccountMenu Name="@(Session.Account?.Name ?? "")" Role="@T("RoleInstitutionAdmin")" Busy="@Busy" ProfileRequested='() => NavigateAsync("InstitutionProfile")' SignOut="LeaveAsync" /><button class="menu-toggle" type="button" aria-expanded="@(menuOpen ? "true" : "false")" aria-controls="institution-navigation" @ref="menuToggle" @onclick="() => menuOpen = !menuOpen">@T(menuOpen ? "InstitutionCloseMenu" : "InstitutionOpenMenu")</button>
+        <button class="menu-toggle" type="button" aria-expanded="@(menuOpen ? "true" : "false")" aria-controls="institution-navigation" @ref="menuToggle" @onclick="() => menuOpen = !menuOpen">@T(menuOpen ? "InstitutionCloseMenu" : "InstitutionOpenMenu")</button>
     </header>
     @if (Active)
     {
@@ -18,6 +18,7 @@
                     <button type="button" class="@(item is "Support" or "InstitutionSetup" ? "workspace-nav-divider" : null)" disabled="@(Busy || !CanNavigate(item))" title="@T(item)" aria-current="@(area == item ? "page" : null)" @onclick="() => NavigateAsync(item)"><WorkspaceIcon Name="@item" /><span>@T(item)</span></button>
                 }
             </nav>
+            <div class="workspace-sidebar-account"><WorkspaceAccountMenu Name="@(Session.Account?.Name ?? "")" Role="@T("RoleInstitutionAdmin")" Busy="@Busy" ProfileRequested='() => NavigateAsync("InstitutionProfile")' SignOut="LeaveAsync" /></div>
         </aside>
         <main class="institution-content @(area == "Support" ? "institution-support" : "")" aria-busy="@(Busy ? "true" : "false")">
             @if (Error is not null)
@@ -43,6 +44,7 @@
                 <p class="page-introduction">@T("InstitutionProfileHelp")</p>
                 @if (Session.Account is { } account)
                 {
+                    <ProfilePhotoEditor Name="@account.Name" Disabled="@Busy" />
                     <dl class="profile-details"><div><dt>@T("Name")</dt><dd>@account.Name</dd></div><div><dt>@T("Email")</dt><dd>@account.Email</dd></div><div><dt>@T("Role")</dt><dd>@T("RoleInstitutionAdmin")</dd></div><div><dt>@T("Institution")</dt><dd>@setup.Name</dd></div></dl>
                 }
                 <button type="button" disabled="@Busy" @onclick="RefreshProfileAsync">@T("RefreshProfile")</button>

@@ -3,6 +3,13 @@ namespace SchoolGether.Domain.Learning;
 
 public sealed class LessonPlan
 {
+    public string? DocumentsJson { get; private set; }
+    public IReadOnlyList<LessonPlanDocument> Documents => DocumentsJson is null ? [] : System.Text.Json.JsonSerializer.Deserialize<LessonPlanDocument[]>(DocumentsJson)!;
+    public void SetCreationDocuments(IReadOnlyList<LessonPlanDocument> documents)
+    {
+        if (Id != 0 || documents.Count > 5 || documents.Sum(x => x.Size) > 20 * 1024 * 1024) throw new CalendarException("InvalidInput");
+        DocumentsJson = documents.Count == 0 ? null : System.Text.Json.JsonSerializer.Serialize(documents);
+    }
     public int Id { get; private set; }
     public Guid ClientId { get; private set; }
     public int InstitutionId { get; private set; }
@@ -37,3 +44,4 @@ public sealed class LessonPlan
     private void Fields(string title, DateOnly date, string? objectives, string? content, string? resources)
     { if (string.IsNullOrWhiteSpace(title) || title.Length > 200 || date == default || objectives?.Length > 4000 || content?.Length > 8000 || resources?.Length > 4000) throw new CalendarException("InvalidInput"); Title = title.Trim(); Date = date; Objectives = objectives?.Trim(); Content = content?.Trim(); Resources = resources?.Trim(); }
 }
+public sealed record LessonPlanDocument(Guid Id, string Key, string Name, string ContentType, long Size, string Hash);

@@ -99,4 +99,19 @@
   <data name="WriteMessage"><value>Escreva uma mensagem</value></data>
   <data name="People"><value>Pessoas</value></data>
   <data name="NoPeople"><value>Não foram encontradas pessoas.</value></data>
+  <data name="PendingOpenRateLimit"><value>O limite de pedidos foi atingido. Aguarde um momento e tente novamente para confirmar a abertura; o pedido original será reutilizado.</value></data>
+  <data name="PendingOpenService"><value>O serviço de conversas está temporariamente indisponível. Tente novamente para confirmar a abertura; o pedido original será reutilizado.</value></data>
+  <data name="PendingOpenNetwork"><value>A ligação foi interrompida e a abertura ainda não foi confirmada. Verifique a ligação e tente novamente; o pedido original será reutilizado.</value></data>
+  <data name="PendingRateLimit"><value>O limite de pedidos foi atingido. Aguarde um momento e tente novamente para confirmar o envio; a mensagem original será reutilizada.</value></data>
+  <data name="PendingService"><value>O serviço de conversas está temporariamente indisponível. Tente novamente para confirmar o envio; a mensagem original será reutilizada.</value></data>
+  <data name="PendingNetwork"><value>A ligação foi interrompida e o envio ainda não foi confirmado. Verifique a ligação e tente novamente; a mensagem original será reutilizada.</value></data>
+<data name="Attachments"><value>Anexos</value></data>
+<data name="ChooseFile"><value>Escolher documento</value></data>
+<data name="FileLimits"><value>Um anexo até 10 MB: PDF, DOCX, XLSX, PPTX, PNG, JPEG ou WebP.</value></data>
+<data name="FileTooLarge"><value>Escolha um ficheiro não vazio, até 10 MB.</value></data>
+<data name="InvalidFile"><value>Não foi possível ler o ficheiro. Escolha um documento num dos formatos indicados.</value></data>
+<data name="SameFile"><value>Volte a escolher o mesmo ficheiro para confirmar o envio pendente.</value></data>
+<data name="RemoveFile"><value>Remover anexo</value></data>
+<data name="Download"><value>Descarregar</value></data>
+<data name="DownloadFailure"><value>Não foi possível descarregar o anexo. Verifique a ligação e tente novamente.</value></data>
 </root>

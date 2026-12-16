@@ -11,7 +11,8 @@
 @implements IDisposable
 <NavigationLock ConfirmExternalNavigation="@(Dirty || Pending)" OnBeforeInternalNavigation="BeforeNavigation" />
 <section class="teaching-materials" aria-labelledby="materials-title" aria-busy="@busy.ToString().ToLowerInvariant()">
- <header class="learning-heading"><div><h1 id="materials-title">@(editing ? T(selected is null ? "New" : "Edit") : viewed?.Title ?? T("Title"))</h1><p>@T(Teacher ? "Intro" : "StudentIntro")</p></div>@if(Teacher && !editing && viewed is null){<button class="task-primary" type="button" @onclick="New" disabled="@(busy || year != loadedYear)">@T("New")</button>}</header>
+ <header class="learning-heading"><div><h1 id="materials-title">@(editing ? T(selected is null ? "New" : "Edit") : viewed?.Title ?? T("Title"))</h1><p>@T(Teacher ? "Intro" : "StudentIntro")</p></div>@if(Teacher && !editing && viewed is null){<button class="task-primary" type="button" @onclick="New" disabled="@(busy || Pending || year != loadedYear || contexts.Length == 0)">@T("New")</button>}</header>
+ @if(Teacher && !editing && viewed is null && !busy && error is null && contexts.Length==0){<p class="field-help">@T("TeacherNoContexts")</p>}
  @if(!Allowed){<p>@T("Denied")</p>}else{
  @if(error is not null){<p class="learning-alert" role="alert">@error</p>}
  @if(Pending){<p class="learning-alert" role="status">@T("Pending")</p>}
@@ -19,30 +20,30 @@
  @if(!editing && viewed is null){
   <WorkspaceSearch @bind-Value="search" Label="@T("Search")" Placeholder="@T("SearchContexts")" Busy="@busy" SearchRequested="_ => Search()" ClearSearch="ClearSearchAsync" Suggestions="SearchSuggestions" SuggestionSelected="SelectSuggestion" TotalResults="@(loadedYear.Length == 0 ? null : total)" Chips="FilterChips" RemoveFilter="RemoveFilter" ClearFilters="ClearFiltersAsync"><Filters>
  <WorkspaceFilter Label="@T("Year")" Value="@(allYears ? "" : year)" Options="YearOptions" ValueChanged="ChangeYear" Disabled="@busy" />
- <WorkspaceFilter Label="@T("Class")" Value="@filterClass?.ToString()" Options="ClassOptions" ValueChanged="ChangeClass" Disabled="@busy" />
+ <details class="library-more-filters"><summary>@T("MoreFilters")</summary><div class="library-filter-options"><WorkspaceFilter Label="@T("Class")" Value="@filterClass?.ToString()" Options="ClassOptions" ValueChanged="ChangeClass" Disabled="@busy" />
  <WorkspaceFilter Label="@T("Unit")" Value="@filterUnit?.ToString()" Options="UnitOptions" ValueChanged="ChangeUnit" Disabled="@busy" />
  @if(Teacher){<WorkspaceFilter Label="@T("State")" Value="@filterState" Options="StateOptions" ValueChanged="ChangeState" Disabled="@busy" />}
- </Filters></WorkspaceSearch>
-  <p class="results-count">@total @T(total==1 ? "SingleResult" : "Results") · @(appliedAllYears ? T("AllYears") : loadedYear)</p>
-  @if(!busy && rows.Count==0){<WorkspaceSearchEmpty Query="@appliedSearch" Detail="@T("EmptyHelp")" ClearFilters="ClearAllAsync" AllYears="SearchAllYears" Create="@(Teacher && contexts.Length > 0 ? EventCallback.Factory.Create(this, CreateFromSearch) : default)" CreateLabel="@T("New")" />}
-  <ul class="plan-list">@foreach(var item in rows){<li @key="item.Id"><WorkspaceRow OnOpen="()=>Open(item)" Disabled="@busy"><ChildContent><span class="material-mark" aria-hidden="true"><WorkspaceIcon Name="Materials" /></span><span class="learning-summary"><strong><SearchHighlight Text="@item.Title" Query="@appliedSearch" /></strong><span>@ContextLabel(item)</span>@if(item.File is not null){<span>@item.File.Name</span>}</span><span class="learning-state">@T(item.IsPublished ? "PublishedShort" : "Draft")</span></ChildContent></WorkspaceRow></li>}</ul>
-  <nav class="plans-toolbar" aria-label="@T("Pages")"><button @onclick="Previous" disabled="@(busy || page==1)">@T("Previous")</button><span>@(page)</span><button @onclick="Next" disabled="@(busy || page*30>=total)">@T("Next")</button></nav>
+ </div></details></Filters></WorkspaceSearch>
+
+  <ul class="plan-list">@foreach(var item in rows){<li @key="item.Id"><WorkspaceRow OnOpen="()=>Open(item)" Disabled="@busy"><ChildContent><span class="material-mark" aria-hidden="true"><WorkspaceIcon Name="Materials" /></span><span class="learning-summary"><strong><SearchHighlight Text="@item.Title" Query="@appliedSearch" /></strong><span>@ContextLabel(item)</span>@if(item.File is not null){<span>@item.File.Name</span>}</span><span class="material-type">@MaterialType(item)</span>@if(Teacher){<span class="learning-state">@T(item.IsPublished ? "PublishedShort" : "Draft")</span>}</ChildContent></WorkspaceRow></li>}</ul>
+  @if(total > 30){<nav class="plans-toolbar" aria-label="@T("Pages")"><button @onclick="Previous" disabled="@(busy || page==1)">@T("Previous")</button><span>@(page)</span><button @onclick="Next" disabled="@(busy || page*30>=total)">@T("Next")</button></nav>}
  }
  @if(!editing && viewed is { } material){
   <div class="detail-toolbar"><button @onclick="Back" disabled="@(busy || Pending)">@T("Back")</button><span>@ContextLabel(material)</span><span class="learning-state">@T(material.IsPublished ? "PublishedShort" : "Draft")</span>@if(Teacher){<button @onclick="()=>Edit(material)" disabled="@(busy || Pending)">@T("Edit")</button><button @onclick="()=>Archive(material)" disabled="@(busy || Pending)">@T("Archive")</button>}</div>
   <article class="material-content"><h2>@T("Content")</h2><p>@material.Content</p>@if(!string.IsNullOrEmpty(material.Url)){<a class="material-link" href="@material.Url" target="_blank" rel="noopener noreferrer">@T("OpenLink")</a>}
-  <section class="material-attachment"><h2>@T("Attachment")</h2><MaterialFile @key="material.Id" Material="material" Enabled="filesEnabled" Disabled="@busy" BlockingChanged="@(blocked=>FileBlocking(material.Id,blocked))" Updated="RefreshDetail" /></section></article>
+  @if(filesEnabled || material.File is not null){<section class="material-attachment"><h2>@T("Attachment")</h2><MaterialFile @key="material.Id" Material="material" Enabled="filesEnabled" Disabled="@busy" BlockingChanged="@(blocked=>FileBlocking(material.Id,blocked))" Updated="RefreshDetail" /></section>}</article>
  }
  @if(editing){
   <form class="learning-editor" @onsubmit="Save" @onsubmit:preventDefault>
-   <fieldset disabled="@(busy || Pending)"><legend>@T("Information")</legend>
+   <fieldset disabled="@(busy || pending is not null || pendingUpdate is not null)"><legend>@T("Information")</legend>
     <label>@T("Context")<select required @bind="contextKey" disabled="@(selected is not null)"><option value="">@T("Choose")</option>@foreach(var c in contexts){<option value="@ContextKey(c)">@c.CourseName · @c.ClassName · @c.UnitName · @c.AcademicYear</option>}</select></label>
     <label>@T("Name")<input required maxlength="200" @bind="title" @bind:event="oninput" /></label>
     <label>@T("Content")<textarea maxlength="8000" @bind="content" @bind:event="oninput"></textarea></label>
+    @if(filesEnabled){<section class="material-attachment"><h2>@T("Attachment")</h2><p class="field-help">@T("AttachmentDraftHelp")</p><MaterialFile Material="selected" Enabled="filesEnabled" PrepareAttachment="PrepareAttachment" Disabled="@(busy || conflict || pendingUpdate is not null)" BlockingChanged="@(blocked=>FileBlocking(-1,blocked))" Updated="RefreshEditorAttachment" /></section>}
     <label>@T("Url")<input type="url" maxlength="2048" @bind="url" @bind:event="oninput" /></label>
     <label class="publication-choice"><input type="checkbox" @bind="published" />@T("Published")</label><p class="field-help">@T("PublicationHelp")</p>
    </fieldset>
-   <p class="field-help">@T("SaveBeforeAttachment")</p>
+   @if(!filesEnabled){<p class="field-help">@T("FilesDisabled")</p>}
    <div class="detail-toolbar"><button class="task-primary" type="submit" disabled="@(busy || conflict)">@T(Pending ? "ConfirmSave" : "Save")</button><button type="button" @onclick="Cancel" disabled="@(busy || Pending)">@T("Cancel")</button>@if(conflict){<button type="button" @onclick="ReloadEdit" disabled="@busy">@T("ReviewLatest")</button>}</div>
   </form>
  }
@@ -70,6 +71,7 @@
 
  [Parameter] public LearningContextResponse? PreferredContext {get;set;}
  bool filesEnabled,busy,editing,published,conflict; readonly HashSet<int> fileBlocks=[];
+ bool preparingAttachment;
  IDisposable? guardRegistration; CancellationTokenSource lifetime=new(); long generation;
  (int? Id,int? Institution,string? Role) identity;
  string year=DefaultYear(),loadedYear="",title="",content="",url="",contextKey="",baseline="",search="",filterState="";
@@ -86,16 +88,18 @@
  bool Dirty=>editing && Fields!=baseline;
  (int?,int?,string?) CurrentIdentity()=>(Session.Account?.Id,Session.Account?.InstitutionId,Session.Account?.Role);
  static string DefaultYear(){var now=DateTime.Today;var first=now.Month>=9?now.Year:now.Year-1;return $"{first}/{first+1}";}
- static string T(string key)=>LearningMaterialMessages.Get(key);
+  static string T(string key)=>LearningMaterialMessages.Get(key);
+ string EmptyHelp => T(contexts.Length==0 ? Teacher ? "TeacherNoContexts" : "StudentNoContexts" : Teacher ? "EmptyHelp" : "StudentEmptyHelp");
+ string MaterialType(LearningMaterialResponse item) => string.Join(" · ", new[] { !string.IsNullOrWhiteSpace(item.Content) ? T("TextType") : null, !string.IsNullOrWhiteSpace(item.Url) ? T("LinkType") : null, item.File is not null ? T("FileType") : null }.Where(x=>x is not null));
  static string ContextKey(LearningContextResponse c)=>$"{c.CourseId}:{c.ClassId}:{c.UnitId}";
  string ContextLabel(LearningMaterialResponse p){var c=contexts.FirstOrDefault(x=>x.CourseId==p.CourseId && x.ClassId==p.ClassId && x.UnitId==p.UnitId);return c is null?"":$"{c.CourseName} · {c.ClassName} · {c.UnitName}";}
- protected override async Task OnInitializedAsync(){generation=Session.Generation;identity=CurrentIdentity();guardRegistration=AccountGuard.Register(()=>(busy || Pending,Dirty));Session.Changed+=SessionChanged;if(!Allowed)return;if(pending is {} draft){year=draft.AcademicYear;contextKey=$"{draft.CourseId}:{draft.ClassId}:{draft.UnitId}";title=draft.Title;content=draft.Content??"";url=draft.Url??"";published=draft.IsPublished;editing=true;}else if(PreferredContext is {} preferred)year=preferred.AcademicYear;baseline=Fields;await Load();}
+ protected override async Task OnInitializedAsync(){generation=Session.Generation;identity=CurrentIdentity();guardRegistration=AccountGuard.Register(()=>(busy || Pending,Dirty));Session.Changed+=SessionChanged;if(!Allowed)return;if(pending is {} draft){year=draft.AcademicYear;contextKey=$"{draft.CourseId}:{draft.ClassId}:{draft.UnitId}";title=draft.Title;content=draft.Content??"";url=draft.Url??"";published=draft.IsPublished;editing=true;}else if(PreferredContext is {} preferred){year=preferred.AcademicYear;filterClass=preferred.ClassId;filterUnit=preferred.UnitId;}baseline=Fields;await Load();}
  void SessionChanged(){if(generation==Session.Generation && identity==CurrentIdentity())return;lifetime.Cancel();lifetime.Dispose();lifetime=new();generation=Session.Generation;identity=CurrentIdentity();rows=[];contexts=[];fileBlocks.Clear();selected=viewed=null;pendingUpdate=null;editing=busy=filesEnabled=searchQueued=false;error=null;title=content=url=contextKey="";_ = InvokeAsync(StateHasChanged);}
  async Task Load(int? requestedPage=null){if(!Active)return;var g=generation;var targetYear=year;var targetAllYears=allYears;var targetPage=requestedPage??page;if(search!=appliedSearch || filterClass!=appliedClass || filterUnit!=appliedUnit || filterState!=appliedState || allYears!=appliedAllYears)targetPage=1;var querySearch=search;var queryClass=filterClass;var queryUnit=filterUnit;var queryState=filterState;busy=true;error=null;try{var c=await ContextsApi.ListAsync(targetYear,lifetime.Token,targetAllYears);var result=await Api.SearchAsync(targetYear,targetPage,querySearch,queryClass,queryUnit,bool.TryParse(queryState,out var state)?state:null,lifetime.Token,targetAllYears);if(Active && g==generation){contexts=c;rows=result.Items;filesEnabled=result.FilesEnabled;total=result.Total;loadedYear=targetYear;page=targetPage;appliedSearch=querySearch;appliedClass=queryClass;appliedUnit=queryUnit;appliedState=queryState;appliedAllYears=targetAllYears;}}catch{if(Active && g==generation)error=T("Failure");}finally{if(Active && g==generation)busy=false;}if(searchQueued && Active){searchQueued=false;await Search();}}
  async Task Search(){if(editing || Pending)return;if(busy){searchQueued=true;return;}await Load(1);}
  async Task Previous(){if(busy || editing || Pending || year!=loadedYear || page<=1)return;await Load(page-1);}
  async Task Next(){if(busy || editing || Pending || year!=loadedYear || page*30>=total)return;await Load(page+1);}
- void New(){if(!Active || !Teacher || busy || editing || Pending || year!=loadedYear)return;selected=null;viewed=null;contextKey=PreferredContext is {} c && c.AcademicYear==loadedYear && contexts.Any(x=>ContextKey(x)==ContextKey(c))?ContextKey(c):"";title=content=url="";published=false;editing=true;conflict=false;error=null;baseline=Fields;}
+ void New(){if(!Active || !Teacher || busy || editing || Pending || year!=loadedYear || contexts.Length==0)return;selected=null;viewed=null;contextKey=PreferredContext is {} c && c.AcademicYear==loadedYear && contexts.Any(x=>ContextKey(x)==ContextKey(c))?ContextKey(c):"";title=content=url="";published=false;editing=true;conflict=false;error=null;baseline=Fields;}
  void Edit(LearningMaterialResponse material){if(!Active || !Teacher || busy || editing || Pending || year!=loadedYear)return;selected=material;contextKey=$"{material.CourseId}:{material.ClassId}:{material.UnitId}";title=material.Title;content=material.Content??"";url=material.Url??"";published=material.IsPublished;editing=true;conflict=false;error=null;baseline=Fields;}
  async Task Open(LearningMaterialResponse material){if(!Active || busy || editing || Pending)return;var g=generation;busy=true;error=null;try{var latest=await Api.GetAsync(material.Id,lifetime.Token);if(Active && g==generation)viewed=latest;}catch{if(Active && g==generation)error=T("Failure");}finally{if(Active && g==generation)busy=false;} if(searchQueued && Active && viewed is null){searchQueued=false;await Search();} }
  async Task RefreshDetail(){if(viewed is null || !Active)return;var g=generation;try{var latest=await Api.GetAsync(viewed.Id,lifetime.Token);if(Active && g==generation){viewed=latest;rows=rows.Select(x=>x.Id==latest.Id?latest:x).ToArray();}}catch{if(Active && g==generation)error=T("Failure");}}
@@ -108,7 +112,7 @@
   var g=generation;var reconciling=pendingUpdate is not null;busy=true;error=null;
   try{
    LearningMaterialResponse result;
-   if(selected is null){var request=pending??Creation.Begin(new(Guid.NewGuid(),context!.CourseId,context.ClassId,context.UnitId,context.AcademicYear,title,content,url,published));result=await Api.CreateAsync(request,lifetime.Token);if(!Active || g!=generation)return;Creation.Complete(request);}
+   if(selected is null){var request=pending??Creation.Begin(new(Guid.NewGuid(),context!.CourseId,context.ClassId,context.UnitId,context.AcademicYear,title,content,url,preparingAttachment ? false : published));result=await Api.CreateAsync(request,lifetime.Token);if(!Active || g!=generation)return;Creation.Complete(request);}
    else{
     var request=pendingUpdate??new(selected.RowVersion,title,content,url,published);
     if(pendingUpdate is not null){var latest=await Api.GetAsync(selected.Id,lifetime.Token);if(!Active || g!=generation)return;if(latest.RowVersion==request.RowVersion+1 && latest.Title==request.Title.Trim() && latest.Content==request.Content?.Trim() && latest.Url==(string.IsNullOrWhiteSpace(request.Url)?null:request.Url.Trim()) && latest.IsPublished==request.IsPublished){result=latest;pendingUpdate=null;await Complete(result);return;}if(latest.RowVersion!=request.RowVersion){pendingUpdate=null;conflict=true;error=T("Conflict");return;}}
@@ -119,7 +123,15 @@
   catch{if(Active && g==generation){if(selected is null)Creation.MarkUncertain();error=T("Failure");}}
   finally{if(Active && g==generation)busy=false;}
  }
- async Task Complete(LearningMaterialResponse result){editing=false;selected=null;viewed=result;conflict=false;baseline=Fields;await Load();}
+ async Task Complete(LearningMaterialResponse result){if(preparingAttachment){selected=result;published=result.IsPublished;editing=true;viewed=null;}else{editing=false;selected=null;viewed=result;}conflict=false;baseline=Fields;await Load();}
+ async Task<LearningMaterialResponse?> PrepareAttachment(){
+  if(!Active || busy || conflict || fileBlocks.Count!=0)return null;
+  if(selected is not null && !Dirty)return selected;
+  if(string.IsNullOrWhiteSpace(title)){error=T("NameRequired");return null;}
+  var g=generation;preparingAttachment=true;
+  try{await Save();return Active && g==generation && error is null ? selected : null;}finally{preparingAttachment=false;}
+ }
+ async Task RefreshEditorAttachment(){if(selected is null || !Active)return;var g=generation;var latest=await Api.GetAsync(selected.Id,lifetime.Token);if(Active && g==generation)selected=latest;}
  async Task ReloadEdit(){if(selected is null || busy || Pending || !await JS.InvokeAsync<bool>("confirm",T("Discard")))return;var g=generation;busy=true;try{var latest=await Api.GetAsync(selected.Id,lifetime.Token);if(Active && g==generation){busy=false;editing=false;viewed=latest;Edit(latest);}}catch{if(Active && g==generation)error=T("Failure");}finally{if(Active && g==generation)busy=false;}}
  async Task Archive(LearningMaterialResponse material){if(!Active || !Teacher || busy || editing || Pending || !await JS.InvokeAsync<bool>("confirm",T("ConfirmArchive")))return;var g=generation;busy=true;try{await Api.ArchiveAsync(material.Id,material.RowVersion,lifetime.Token);if(Active && g==generation){viewed=null;await Load();}}catch{if(Active && g==generation)error=T("Conflict");}finally{if(Active && g==generation)busy=false;}}
  public async Task<bool> ConfirmLeaveAsync(){if(busy || Pending){error=T("Pending");return false;}return !Dirty || await JS.InvokeAsync<bool>("confirm",T("Discard"));}

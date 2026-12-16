@@ -111,3 +111,23 @@ textarea {min-height:12rem;resize:vertical}
 .task-search-summary strong {font-size:1.65rem;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--brand-ink)}
 @media (max-width:800px) {.task-search-summary {grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:450px) {.task-search-summary {gap:8px}.task-search-summary article {padding:12px}}
+/* Task lists follow the supplied date-led reference. */
+.task-views {display:flex;gap:1.5rem;border-bottom:1px solid var(--border);margin:0 0 1.25rem;overflow-x:auto}
+.task-views button {flex-shrink:0;min-height:48px;padding:.7rem 0;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--text-secondary)}
+.task-views button[aria-pressed=true] {border-bottom-color:var(--brand-ink);color:var(--brand-ink);font-weight:700}
+.task-views button:focus-visible,.task-more-filters summary:focus-visible {outline:2px solid var(--brand-ink);outline-offset:3px}
+.task-more-filters summary {display:flex;align-items:center;min-height:44px;padding:.5rem .85rem;border:1px solid var(--border);border-radius:8px;cursor:pointer;background:var(--surface)}
+.task-filter-options {display:flex;flex-wrap:wrap;gap:.5rem;padding:.75rem 0}
+.task-date-group {margin-top:2rem}
+.task-date-group h2 {font-size:1rem;margin:0 0 .75rem;line-height:1.5}
+.task-date-group .cards {margin:0;gap:.5rem}
+.task-summary .task-context {font-size:.875rem}
+.task-summary>span {font-size:.875rem}
+.task-list-meta {display:grid;gap:.5rem;justify-items:end;font-size:.875rem;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.student-state {color:var(--text-secondary);background:var(--surface-soft)}
+.task-date-group .subject-mark {background:var(--active);color:var(--brand-ink)}
+.task-search-summary {display:flex;flex-wrap:wrap;gap:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+.task-search-summary article,.task-search-summary article:first-child {display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem;padding:0;border:0;background:transparent}
+.task-search-summary strong {font-size:1rem;order:-1}
+.task-search-summary small {flex-basis:100%}
+@media(max-width:600px){.task-views{gap:1.1rem}.task-date-group{margin-top:1.5rem}.task-list-meta{margin-left:52px;justify-items:start;display:flex;flex-wrap:wrap;align-items:center}.task-list-meta .task-state{margin-left:0;font-size:.8125rem}.task-summary strong{font-size:1rem}.task-filter-options{flex-direction:column}.task-more-filters summary{font-size:.875rem}}

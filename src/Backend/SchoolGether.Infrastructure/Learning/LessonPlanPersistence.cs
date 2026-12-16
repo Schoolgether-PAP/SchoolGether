@@ -15,6 +15,7 @@ internal sealed class LessonPlanConfiguration : IEntityTypeConfiguration<LessonP
 {
     public void Configure(EntityTypeBuilder<LessonPlan> b)
     {
+        b.Ignore(x => x.Documents); b.Property(x => x.DocumentsJson).HasColumnType("text");
         b.Property(x=>x.Date).HasConversion(x=>x.ToDateTime(TimeOnly.MinValue),x=>DateOnly.FromDateTime(x)).HasColumnType("date");
         b.ToTable("learning_lesson_plan"); b.HasKey(x => x.Id); b.Property(x => x.Title).HasMaxLength(200); b.Property(x => x.AcademicYear).HasMaxLength(9); b.Property(x => x.Objectives).HasMaxLength(4000).HasColumnType("text"); b.Property(x => x.Content).HasMaxLength(8000).HasColumnType("text"); b.Property(x => x.Resources).HasMaxLength(4000).HasColumnType("text"); b.Property(x => x.CreateHash).HasMaxLength(64); b.Property(x => x.RowVersion).IsConcurrencyToken(); b.HasIndex(x => new { x.InstitutionId, x.TeacherId, x.ClientId }).IsUnique(); b.HasIndex(x => new { x.InstitutionId, x.TeacherId, x.AcademicYear }); b.HasOne<Institution>().WithMany().HasForeignKey(x => x.InstitutionId).OnDelete(DeleteBehavior.Restrict);
         foreach (var p in b.Metadata.GetProperties()) p.SetColumnName(string.Concat(p.Name.Select((ch, i) => char.IsUpper(ch) && i > 0 ? "_" + char.ToLowerInvariant(ch) : char.ToLowerInvariant(ch).ToString())));
@@ -37,8 +38,15 @@ internal sealed class LessonPlanWriteScope(SchoolGetherDbContext db, LessonPlanS
         return entry.Properties.Where(x => x.IsModified).All(x => allowed.Contains(x.Metadata.Name));
     }
 }
-internal sealed class LessonPlanStore(SchoolGetherDbContext db) : ILessonPlanStore
+internal sealed class LessonPlanStore(SchoolGetherDbContext db, ILearningFileUsageDirectory learningUsage, SchoolGether.Application.Coursework.ICourseworkFileUsageDirectory courseworkUsage, SchoolGether.Application.Conversations.IConversationFileUsageDirectory conversationUsage) : ILessonPlanStore
 {
+    public bool WriteOutcomeUncertain { get; private set; }
+    public async Task LockQuotaAsync(LessonPlanScope s, CancellationToken ct)
+    {
+        if (db.Database.CurrentTransaction is null) throw new InvalidOperationException("LessonPlanTransactionRequired");
+        if (db.Database.ProviderName != "Microsoft.EntityFrameworkCore.Sqlite") await db.Database.SqlQuery<int>($"SELECT id AS Value FROM institution WHERE id={s.InstitutionId} FOR UPDATE").ToArrayAsync(ct);
+    }
+    public async Task<long> UsageAsync(LessonPlanScope s, CancellationToken ct) => await learningUsage.UsageAsync(s.InstitutionId, ct) + await courseworkUsage.UsageAsync(s.InstitutionId, ct) + await conversationUsage.UsageAsync(s.InstitutionId, ct);
     IQueryable<LessonPlan> Query(LessonPlanScope s) => db.LessonPlans.Where(x => x.InstitutionId == s.InstitutionId && (s.IsStudent ? x.IsPublished && !x.IsArchived : x.TeacherId == s.ActorId));
     public async Task<(IReadOnlyList<LessonPlan> Items, int Total)> ListAsync(LessonPlanScope s, IReadOnlyList<SchoolGether.Application.Academic.LearningContext> contexts, int page, int pageSize, CancellationToken ct, LessonPlanFilter filter)
     {
@@ -65,7 +73,8 @@ internal sealed class LessonPlanStore(SchoolGetherDbContext db) : ILessonPlanSto
     {
         if (s.IsStudent || s.Operation == "read" || db.LessonPlanScope is not null || db.AssignmentScope is not null || db.EnrolmentScope is not null || db.CalendarScope is not null || db.AcademicScope is not null || db.ClassScope is not null || db.CourseUnitScope is not null || db.SupportScope is not null || db.OnboardingScope is not null) throw new InvalidOperationException("LessonPlanWriteDenied");
         await using var tx = await db.Database.BeginTransactionAsync(ct); db.LessonPlanScope = new(db, s);
-        try { var result = await action(ct); await db.SaveChangesAsync(ct); await tx.CommitAsync(ct); return result; }
+        WriteOutcomeUncertain = false;
+        try { var result = await action(ct); await db.SaveChangesAsync(ct); WriteOutcomeUncertain = true; await tx.CommitAsync(ct); WriteOutcomeUncertain = false; return result; }
         catch (DbUpdateConcurrencyException) { await tx.RollbackAsync(CancellationToken.None); db.ChangeTracker.Clear(); throw new CalendarException("VersionConflict"); }
         catch (DbUpdateException e) when (e.InnerException is MySql.Data.MySqlClient.MySqlException { Number: 1062 or 1213 or 1205 } || e.InnerException?.GetType().FullName == "Microsoft.Data.Sqlite.SqliteException") { await tx.RollbackAsync(CancellationToken.None); db.ChangeTracker.Clear(); throw new CalendarException("VersionConflict"); }
         catch { await tx.RollbackAsync(CancellationToken.None); db.ChangeTracker.Clear(); throw; }

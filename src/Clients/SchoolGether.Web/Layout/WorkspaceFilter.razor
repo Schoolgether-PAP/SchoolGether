@@ -1,5 +1,5 @@
 <details class="workspace-filter" open="@(open && !Disabled)" @onkeydown="OnKeyDown">
-    <summary aria-disabled="@(Disabled ? "true" : "false")" @onclick="Toggle" @onclick:preventDefault>
+    <summary @ref="summary" aria-disabled="@(Disabled ? "true" : "false")" @onclick="Toggle" @onclick:preventDefault>
         <span>@Label</span>
         @if (Selected is not null) { <span class="filter-value">@Selected.Label</span> }
         <WorkspaceIcon Name="ChevronDown" />
@@ -26,8 +26,10 @@
     [Parameter] public bool Disabled { get; set; }
     private readonly string id = "workspace-filter-" + Guid.NewGuid().ToString("N");
     private bool open;
+    private ElementReference summary;
     private WorkspaceFilterOption? Selected => Options.FirstOrDefault(option => option.Value == Value);
     private void Toggle() { if (!Disabled) open = !open; }
-    private void OnKeyDown(KeyboardEventArgs args) { if (args.Key == "Escape") open = false; }
-    private async Task SelectAsync(string value) { if (Disabled) return; open = false; await ValueChanged.InvokeAsync(value); }
+    private async Task OnKeyDown(KeyboardEventArgs args) { if (args.Key == "Escape" && open) { open = false; await FocusSummaryAsync(); } }
+    private async Task SelectAsync(string value) { if (Disabled) return; open = false; await ValueChanged.InvokeAsync(value); await FocusSummaryAsync(); }
+    private async Task FocusSummaryAsync() { if (summary.Context is not null) await summary.FocusAsync(); }
 }
