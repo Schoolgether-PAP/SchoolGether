@@ -29,26 +29,27 @@ O modo explícito `LearningFiles:UseHostingPrivateFolder` resolve `../private/le
 - Os documentos são descarregados para consulta no visualizador do utilizador; não há editor/visualizador Office incorporado. A substituição após criar a planificação não faz parte deste percurso de nova planificação.
 - Fotografias têm limites de dimensões/descodificação além dos 10 MiB para proteger o servidor de 256 MB; imagens animadas e ficheiros corrompidos são recusados.
 - Os bloqueios TiDB serializam escritas de conversas dentro da instituição; não se ativaram funções de bloqueio sem efeito.
+- O suporte permanece desativado na configuração de produção, conforme os requisitos operacionais anteriores; não se afirma que esse módulo esteja integralmente disponível.
 - Os avisos NuGet NU1902/NU1903 de pacotes de identidade/criptografia já existiam e permanecem fora destas alterações.
 - Testes MySQL optativos não executados devem ser distinguidos dos testes SQLite e das verificações no TiDB publicado.
 
 ## Publicação e testes reais
 
-Publicadas API e Web, sem integração forçada em main/develop. API: fonte `243ef65198606c3781ec8be31bc07d393db387c9`; Web final `4425e2ab79b59bd21b2016dc743e42e7b5c74466`; Pages `fbd8cba`. CI das duas revisões aprovado; saúde/prontidão HTTP 200 e manifesto público verificado.
+Publicadas API e Web, sem integração forçada em main/develop. API: fonte `243ef65198606c3781ec8be31bc07d393db387c9`; Web final `12c6a9ae0badbe0eb83261cf486bee8e78ff2b5b`; Pages `7fb492e`. CI final aprovado (execução 49736292004); saúde/prontidão HTTP 200 e manifesto público verificado.
 
 Ensaios reais concluídos:
 
 - Cátia e João abriram a conversa, trocaram mensagens nos dois sentidos, repetiram a mesma chave sem duplicar e voltaram a entrar para confirmar persistência.
 - Turma com ano inválido: HTTP 400 e `errors.AcademicYear`; turma válida criada, listada e arquivada exclusivamente pelo ensaio.
 - Fotografias: ficheiro com exatamente 10 MiB aceite, maior recusado com 413; ficheiro inválido/opções inválidas com 400; diferentes enquadramentos produziram resultados distintos; saída comprimida de 4 602 bytes persistiu após nova autenticação. Guardar/cancelar e controlos de ampliação/posição verificados no navegador. A fotografia anterior do administrador foi reposta **byte a byte**, confirmada por GET autenticado (276 293 bytes).
-- Planificação com três documentos (PDF/PNG/DOCX): criação atómica, repetição sem duplicar IDs, aluno sem acesso ao rascunho, outro docente sem acesso, acesso após publicação e downloads com hashes idênticos; metadados persistiram após nova sessão. Planificação de ensaio arquivada.
+- Planificações com três e cinco documentos (PDF/PNG/DOCX/XLSX/PPTX): criação atómica, repetição sem duplicar IDs, aluno sem acesso ao rascunho, outro docente sem acesso, acesso após publicação e downloads com hashes idênticos; metadados persistiram após nova sessão. Ambas as planificações de ensaio foram arquivadas e as sessões de teste terminadas.
 - Nova tarefa criada **pelo site sem filtros prévios**, turma e disciplina escolhidas no formulário; «Rascunho guardado» e registo na listagem confirmados. Apenas a tarefa temporária foi arquivada; estado confirmado na base de dados.
 - Navegador: seleção de vários documentos, nome/formato/tamanho, remoção, substituição e cancelamento antes de guardar. Materiais e tarefas sem os blocos vazios solicitados.
-- O teste móvel encontrou overflow no editor de fotografia; correção publicada e repetida a 390 px: largura útil/scroll **375/375**, sem deslocamento horizontal. Controlos empilhados sob a pré-visualização.
+- O teste móvel encontrou overflow no editor de fotografia; correção publicada e repetida a 390 px: largura útil/scroll **375/375**, sem deslocamento horizontal. Controlos empilhados sob a pré-visualização. Verificação final também a 640 px: largura útil/scroll **625/625**, seletor e controlos contidos no cartão. A largura de 768 px foi igualmente verificada.
 
 A migração preservou as contagens existentes de instituições (3), contas (15), turmas (1) e planificações (0) antes dos ensaios. Foram guardadas cópias cifradas verificadas da API e da base de dados antes da alteração. A exportação TiDB usou `--skip-lock-tables`, pois o mysqldump com `--single-transaction` falha no savepoint; não se apresenta essa exportação como snapshot transacional consistente.
 
-Limites da validação: não foram usadas credenciais de uma segunda instituição na produção (não estavam disponíveis); o isolamento entre instituições passou nos testes HTTP controlados. Maria não foi usada para autenticação por não termos a sua palavra-passe; o seu estado de docente sem atribuições foi confirmado por leitura e o mesmo cenário foi testado com HTTP/MySQL controlados. DOCX, PDF e PNG tiveram download real; XLSX, PPTX, JPEG e WebP são cobertos pelas validações/testes locais, sem ensaio Office/visores nativos no alojamento. Não foi ensaiada utilização em dispositivos físicos nem uma prova de carga. Os limites de autenticação foram respeitados, com espera quando houve HTTP 429.
+Limites da validação: não foram usadas credenciais de uma segunda instituição na produção (não estavam disponíveis); o isolamento entre instituições passou nos testes HTTP controlados. Maria não foi usada para autenticação por não termos a sua palavra-passe; o seu estado de docente sem atribuições foi confirmado por leitura e o mesmo cenário foi testado com HTTP/MySQL controlados. PDF, PNG, DOCX, XLSX e PPTX tiveram upload e download reais com hashes idênticos no alojamento; não foi ensaiada a abertura em aplicações Office/visores nativos. JPEG e WebP não tiveram ensaio específico como documentos de planificação. Não foi ensaiada utilização em dispositivos físicos nem uma prova de carga. Os limites de autenticação foram respeitados, com espera quando houve HTTP 429.
 
 Evidência privada local (sem credenciais nos relatórios): `C:/PAP/artifacts/functional-fixes-20261216/`, incluindo resultados hosted-*, migração, restauro e capturas do navegador.
 
