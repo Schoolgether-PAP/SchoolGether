@@ -83,6 +83,7 @@ namespace schoolgether.Pages
                     new("📊 As minhas notas", notas.Count == 0 ? "Ainda sem notas" : $"Média {EscolaService.Formatar(notas.Average(n => n.Valor))} em {notas.Count} avaliações · última: {notas[^1].Disciplina} {EscolaService.Formatar(notas[^1].Valor)}", "Progresso"),
                     new("📅 Próximo evento", ev is null ? "Sem eventos marcados" : $"{ev.Titulo} · {ev.Inicio:dd/MM}", "//Calendario"),
                     new(novosAvisos > 0 ? $"📢 {novosAvisos} aviso(s) novo(s)" : "📢 Último aviso", aviso?.Texto ?? "Sem avisos", "AvisosAluno"),
+                    new("💬 Mensagens", ChatService.PorLer is > 0 and var ml ? $"{ml} por ler" : "Fala com os teus professores e com a turma", "Mensagens"),
                     new("❓ Dúvidas", respostas > 0 ? $"O professor respondeu a {respostas} dúvida(s)!" : "Pergunta ao professor o que não percebeste", "Duvidas"),
                     new("➕ Disciplinas opcionais", TarefasService.Extras.Count == 0 ? "Junta-te com o código do professor" : string.Join(", ", TarefasService.Extras), "AdicionarDisciplina"),
                 ];
@@ -125,6 +126,7 @@ namespace schoolgether.Pages
                 new("⏰ Próximo prazo", aFechar is null ? "Sem prazos marcados" : $"{aFechar.Titulo} · turma {aFechar.TurmaId} · {EscolaService.Prazo(aFechar.Entrega).Texto}", aFechar is null ? "CriarTrabalho" : $"ProfTrabalho?id={aFechar.Id}"),
                 new("⚠️ Alunos em risco", risco.Count == 0 ? "Ninguém com média negativa ou trabalhos em falta" : $"{risco.Count}: {string.Join(", ", risco.Take(3).Select(a => a.Nome))}{(risco.Count > 3 ? "…" : "")}", "DocenteResumo"),
                 new("📅 Próximo evento", (ev is null ? "Sem eventos marcados" : $"{ev.Titulo} · {ev.Inicio:dd/MM}") + (pendentes > 0 ? $" · {pendentes} proposta(s) à espera" : ""), "//Calendario"),
+                new("💬 Mensagens", ChatService.PorLer is > 0 and var ml ? $"{ml} por ler" : "Fala com as tuas turmas e alunos", "Mensagens"),
                 new("❓ Dúvidas dos alunos", AlunoService.DuvidasDoDocente().Count(d => d.Resposta is null) is var dq and > 0 ? $"{dq} por responder" : "Nenhuma dúvida por responder", "DuvidasDocente"),
                 new("📢 Avisos", $"{ProfessorService.AvisosPublicados.Count(a => a.Autor == EscolaService.NomeDocenteAtual)} publicados por ti · escreve um novo", "Avisos"),
                 new("📖 Os meus manuais", ManuaisService.Criados.Count == 0 ? "Escreve um manual com páginas para os teus alunos" : $"{ManuaisService.Criados.Count} manual(ais) no catálogo", "MeusManuais"),

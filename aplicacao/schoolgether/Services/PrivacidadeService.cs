@@ -8,7 +8,7 @@ namespace schoolgether.Services
     /// </summary>
     public static class PrivacidadeService
     {
-        public const string Versao = "2026-12";
+        public const string Versao = "2026-12.2";
 
         /// <summary>Idade a partir da qual um aluno pode consentir sozinho em serviços digitais (Lei 58/2019, art. 16.º).</summary>
         public const int IdadeConsentimento = 13;
@@ -37,6 +37,7 @@ namespace schoolgether.Services
                 ["avisoDePrivacidade"] = new { Versao, AceiteEm },
                 ["conta"] = new { conta.Nome, conta.Email, Papel = conta.Rotulo },
                 ["perfil"] = new { Estado = PerfilService.EstadoAtual.Nome, PerfilService.Mensagem, TemFoto = PerfilService.Foto is not null },
+                ["mensagens"] = ChatService.Exportar(),
                 ["pedidosDeAjuda"] = AjudaService.Meus.Select(p => new { p.Categoria, p.Criado, Estado = p.Estado.ToString(), p.Mensagens })
             };
             switch (conta.Role)

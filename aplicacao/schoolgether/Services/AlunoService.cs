@@ -187,7 +187,7 @@ namespace schoolgether.Services
         // ---------- direito ao apagamento (RGPD) ----------
 
         /// <summary>Apaga deste dispositivo o trabalho do aluno com sessão iniciada: respostas, entregas (e ficheiros),
-        /// rascunhos, objetivos, avisos lidos e as suas dúvidas.</summary>
+        /// rascunhos, objetivos, avisos lidos, as suas dúvidas e as mensagens.</summary>
         public static void ApagarDadosDaConta()
         {
             foreach (var e in Entregas.Where(e => e.Ficheiro is not null && File.Exists(e.Ficheiro)))
@@ -197,6 +197,7 @@ namespace schoolgether.Services
                 Preferences.Default.Remove(Chave(k));
             var nome = Nome;
             Gravar(DuvidasKey, TodasDuvidas.Where(d => d.Aluno != nome).ToList());
+            ChatService.ApagarDoAluno();
         }
 
         /// <summary>Tudo o que a app guarda sobre o aluno com sessão iniciada, para exportar (portabilidade).</summary>

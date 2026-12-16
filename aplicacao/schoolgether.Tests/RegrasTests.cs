@@ -139,4 +139,21 @@ public class RegrasTests
     [InlineData(1, 8, 13)]   // 12,5 → 13
     [InlineData(5, 5, 100)]
     public void Percentagem_Arredonda(int parte, int total, int esperado) => Assert.Equal(esperado, Regras.Percentagem(parte, total));
+
+    // ---- chat ----
+
+    [Theory]
+    [InlineData("2026-12-03", "Hoje")]
+    [InlineData("2026-12-02", "Ontem")]
+    [InlineData("2026-11-20", "20 de novembro")]
+    [InlineData("2025-12-03", "03/12/2025")]
+    public void DiaTexto_SeparaPorDia(string dia, string esperado) => Assert.Equal(esperado, Regras.DiaTexto(DateTime.Parse(dia), Agora));
+
+    [Fact]
+    public void PorLer_IgnoraAsMinhasEAsJaVistas()
+    {
+        var mensagens = new[] { (Agora.AddMinutes(-5), false), (Agora.AddMinutes(1), true), (Agora.AddMinutes(2), false), (Agora.AddMinutes(3), false) };
+        Assert.Equal(2, Regras.PorLer(mensagens, Agora));
+        Assert.Equal(0, Regras.PorLer(mensagens, Agora.AddHours(1)));
+    }
 }

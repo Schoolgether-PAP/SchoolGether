@@ -53,6 +53,18 @@ namespace schoolgether.Services
             return dias <= 1 ? "ontem" : dias < 30 ? $"há {dias} dias" : quando.ToString("dd/MM/yyyy");
         }
 
+        /// <summary>Separador de dia no chat: "Hoje", "Ontem" ou a data.</summary>
+        public static string DiaTexto(DateTime dia, DateTime agora) => (agora.Date - dia.Date).Days switch
+        {
+            0 => "Hoje",
+            1 => "Ontem",
+            _ => dia.ToString(dia.Year == agora.Year ? "d 'de' MMMM" : "dd/MM/yyyy", Pt)
+        };
+
+        /// <summary>Mensagens dos outros que chegaram depois da última leitura.</summary>
+        public static int PorLer(IEnumerable<(DateTime Quando, bool Minha)> mensagens, DateTime visto) =>
+            mensagens.Count(m => !m.Minha && m.Quando > visto);
+
         /// <summary>Quando deve tocar o lembrete de uma entrega: 24 h antes, ou 2 h antes se já faltar menos de um dia; null se já não faz sentido.</summary>
         public static DateTime? Lembrete(DateTime? entrega, DateTime agora)
         {

@@ -22,3 +22,4 @@ Esta pasta guarda os registos de todas as alterações feitas à aplicação And
 | 2026-12-03 | [area-docente](2026-12-03-area-docente.md) | Área do docente: turma, ficha do aluno, pauta, avisos por turma, propostas de eventos e manuais |
 | 2026-12-03 | [area-aluno](2026-12-03-area-aluno.md) | Área do aluno: entregas com ficheiro, rascunhos, dúvidas ao professor, avisos, objetivos, prazos no calendário e lembretes |
 | 2026-12-07 | [instituicao-qualidade-privacidade](2026-12-07-instituicao-qualidade-privacidade.md) | Pedidos de ajuda, desempenho da escola, dados cifrados, privacidade (aceitar, exportar, apagar) e testes automáticos |
+| 2026-12-16 | [chat](2026-12-16-chat.md) | Chat entre professores e alunos: conversas privadas e grupo da turma |

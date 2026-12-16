@@ -99,6 +99,7 @@ namespace schoolgether.Controls
             }
             else
             {
+                _itens.Add(Item("💬", "Mensagens", "#503465", "Mensagens", ChatService.PorLer is > 0 and var ml ? ml.ToString() : null));
                 _itens.Add(Item("📅", "Calendário", "#2196F3", "//Calendario"));
                 _itens.Add(Item("📚", "Materiais", "#FF9800", "//Materiais"));
                 _itens.Add(Item("📖", "Biblioteca e manuais", "#9C27B0", "Biblioteca"));

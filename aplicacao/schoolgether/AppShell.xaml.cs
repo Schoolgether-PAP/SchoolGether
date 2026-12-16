@@ -12,6 +12,8 @@ namespace schoolgether
             Routing.RegisterRoute("AvisosAluno", typeof(Pages.AvisosAlunoPage));
             Routing.RegisterRoute("Duvidas", typeof(Pages.DuvidasPage));
             Routing.RegisterRoute("DuvidasDocente", typeof(Pages.DuvidasDocentePage));
+            Routing.RegisterRoute("Mensagens", typeof(Pages.MensagensPage));
+            Routing.RegisterRoute("Chat", typeof(Pages.ChatPage));
             Routing.RegisterRoute("TurmaDocente", typeof(Pages.TurmaDocentePage));
             Routing.RegisterRoute("AlunoDocente", typeof(Pages.AlunoDocentePage));
             Routing.RegisterRoute("Pauta", typeof(Pages.PautaPage));

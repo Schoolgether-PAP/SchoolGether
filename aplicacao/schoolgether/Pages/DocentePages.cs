@@ -222,6 +222,8 @@ namespace schoolgether.Pages
                 _raiz.Add(Ui.Cartao(Ui.Linha(new VerticalStackLayout { Children = { Ui.Discreto("Email"), Ui.Texto(resumo.Email) } }, copiar)));
             }
 
+            _raiz.Add(Ui.Botao("💬 Enviar mensagem", () => MensagensPage.AbrirAsync(ChatService.IdPrivada(nome, EscolaService.NomeDocente))));
+
             // conselho automático
             var conselho = resumo switch
             {

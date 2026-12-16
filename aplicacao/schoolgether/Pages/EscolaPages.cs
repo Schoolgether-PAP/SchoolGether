@@ -290,12 +290,12 @@ namespace schoolgether.Pages
                 "A SchoolGether trata esses dados por conta da escola, só para a app funcionar."));
             _raiz.Add(Seccao("Que dados usamos",
                 "Nome, email, papel (aluno, docente, instituição) e turma.",
-                "O teu trabalho na app: respostas, entregas, notas, objetivos, dúvidas e pedidos de ajuda.",
+                "O teu trabalho na app: respostas, entregas, notas, objetivos, dúvidas, mensagens e pedidos de ajuda.",
                 "Foto, estado e mensagem do perfil, só se os quiseres pôr.",
                 "Registos técnicos (erros e navegação), sem palavras-passe nem conteúdos."));
             _raiz.Add(Seccao("Para quê",
                 "Mostrar os trabalhos, os materiais, o calendário e o teu progresso.",
-                "Permitir que os professores corrijam e respondam às dúvidas.",
+                "Permitir que os professores corrijam, respondam às dúvidas e falem contigo no chat.",
                 "Resolver problemas quando pedes ajuda ao suporte.",
                 "Nunca para publicidade, nem vendidos a ninguém."));
             _raiz.Add(Seccao("Onde e por quanto tempo",
@@ -341,7 +341,7 @@ namespace schoolgether.Pages
             _raiz.Add(Ui.Botao("🗑️ Apagar os meus dados deste dispositivo", async () =>
             {
                 var oQue = conta?.Role == "aluno"
-                    ? "as tuas respostas, entregas (e ficheiros), rascunhos, objetivos, dúvidas e o perfil"
+                    ? "as tuas respostas, entregas (e ficheiros), rascunhos, objetivos, dúvidas, mensagens e o perfil"
                     : "a foto, o estado e a mensagem do perfil";
                 if (!await DisplayAlertAsync("Apagar os meus dados", $"Vai apagar deste dispositivo {oQue}. Não dá para desfazer, e a sessão termina.\n\nOs dados da escola (pautas, avisos, trabalhos publicados) só a escola pode apagar.", "Apagar", "Cancelar"))
                     return;
