@@ -35,14 +35,15 @@
  }
  @if(editing){
   <form class="learning-editor" @onsubmit="Save" @onsubmit:preventDefault>
-   <fieldset disabled="@(busy || Pending)"><legend>@T("Information")</legend>
+   <fieldset disabled="@(busy || pending is not null || pendingUpdate is not null)"><legend>@T("Information")</legend>
     <label>@T("Context")<select required @bind="contextKey" disabled="@(selected is not null)"><option value="">@T("Choose")</option>@foreach(var c in contexts){<option value="@ContextKey(c)">@c.CourseName · @c.ClassName · @c.UnitName · @c.AcademicYear</option>}</select></label>
     <label>@T("Name")<input required maxlength="200" @bind="title" @bind:event="oninput" /></label>
     <label>@T("Content")<textarea maxlength="8000" @bind="content" @bind:event="oninput"></textarea></label>
+    @if(filesEnabled){<section class="material-attachment"><h2>@T("Attachment")</h2><p class="field-help">@T("AttachmentDraftHelp")</p><MaterialFile Material="selected" Enabled="filesEnabled" PrepareAttachment="PrepareAttachment" Disabled="@(busy || conflict || pendingUpdate is not null)" BlockingChanged="@(blocked=>FileBlocking(-1,blocked))" Updated="RefreshEditorAttachment" /></section>}
     <label>@T("Url")<input type="url" maxlength="2048" @bind="url" @bind:event="oninput" /></label>
     <label class="publication-choice"><input type="checkbox" @bind="published" />@T("Published")</label><p class="field-help">@T("PublicationHelp")</p>
    </fieldset>
-   <p class="field-help">@T(filesEnabled ? "SaveBeforeAttachment" : "FilesDisabled")</p>
+   @if(!filesEnabled){<p class="field-help">@T("FilesDisabled")</p>}
    <div class="detail-toolbar"><button class="task-primary" type="submit" disabled="@(busy || conflict)">@T(Pending ? "ConfirmSave" : "Save")</button><button type="button" @onclick="Cancel" disabled="@(busy || Pending)">@T("Cancel")</button>@if(conflict){<button type="button" @onclick="ReloadEdit" disabled="@busy">@T("ReviewLatest")</button>}</div>
   </form>
  }
@@ -70,6 +71,7 @@
 
  [Parameter] public LearningContextResponse? PreferredContext {get;set;}
  bool filesEnabled,busy,editing,published,conflict; readonly HashSet<int> fileBlocks=[];
+ bool preparingAttachment;
  IDisposable? guardRegistration; CancellationTokenSource lifetime=new(); long generation;
  (int? Id,int? Institution,string? Role) identity;
  string year=DefaultYear(),loadedYear="",title="",content="",url="",contextKey="",baseline="",search="",filterState="";
@@ -110,7 +112,7 @@
   var g=generation;var reconciling=pendingUpdate is not null;busy=true;error=null;
   try{
    LearningMaterialResponse result;
-   if(selected is null){var request=pending??Creation.Begin(new(Guid.NewGuid(),context!.CourseId,context.ClassId,context.UnitId,context.AcademicYear,title,content,url,published));result=await Api.CreateAsync(request,lifetime.Token);if(!Active || g!=generation)return;Creation.Complete(request);}
+   if(selected is null){var request=pending??Creation.Begin(new(Guid.NewGuid(),context!.CourseId,context.ClassId,context.UnitId,context.AcademicYear,title,content,url,preparingAttachment ? false : published));result=await Api.CreateAsync(request,lifetime.Token);if(!Active || g!=generation)return;Creation.Complete(request);}
    else{
     var request=pendingUpdate??new(selected.RowVersion,title,content,url,published);
     if(pendingUpdate is not null){var latest=await Api.GetAsync(selected.Id,lifetime.Token);if(!Active || g!=generation)return;if(latest.RowVersion==request.RowVersion+1 && latest.Title==request.Title.Trim() && latest.Content==request.Content?.Trim() && latest.Url==(string.IsNullOrWhiteSpace(request.Url)?null:request.Url.Trim()) && latest.IsPublished==request.IsPublished){result=latest;pendingUpdate=null;await Complete(result);return;}if(latest.RowVersion!=request.RowVersion){pendingUpdate=null;conflict=true;error=T("Conflict");return;}}
@@ -121,7 +123,15 @@
   catch{if(Active && g==generation){if(selected is null)Creation.MarkUncertain();error=T("Failure");}}
   finally{if(Active && g==generation)busy=false;}
  }
- async Task Complete(LearningMaterialResponse result){editing=false;selected=null;viewed=result;conflict=false;baseline=Fields;await Load();}
+ async Task Complete(LearningMaterialResponse result){if(preparingAttachment){selected=result;published=result.IsPublished;editing=true;viewed=null;}else{editing=false;selected=null;viewed=result;}conflict=false;baseline=Fields;await Load();}
+ async Task<LearningMaterialResponse?> PrepareAttachment(){
+  if(!Active || busy || conflict || fileBlocks.Count!=0)return null;
+  if(selected is not null && !Dirty)return selected;
+  if(string.IsNullOrWhiteSpace(title)){error=T("NameRequired");return null;}
+  var g=generation;preparingAttachment=true;
+  try{await Save();return Active && g==generation && error is null ? selected : null;}finally{preparingAttachment=false;}
+ }
+ async Task RefreshEditorAttachment(){if(selected is null || !Active)return;var g=generation;var latest=await Api.GetAsync(selected.Id,lifetime.Token);if(Active && g==generation)selected=latest;}
  async Task ReloadEdit(){if(selected is null || busy || Pending || !await JS.InvokeAsync<bool>("confirm",T("Discard")))return;var g=generation;busy=true;try{var latest=await Api.GetAsync(selected.Id,lifetime.Token);if(Active && g==generation){busy=false;editing=false;viewed=latest;Edit(latest);}}catch{if(Active && g==generation)error=T("Failure");}finally{if(Active && g==generation)busy=false;}}
  async Task Archive(LearningMaterialResponse material){if(!Active || !Teacher || busy || editing || Pending || !await JS.InvokeAsync<bool>("confirm",T("ConfirmArchive")))return;var g=generation;busy=true;try{await Api.ArchiveAsync(material.Id,material.RowVersion,lifetime.Token);if(Active && g==generation){viewed=null;await Load();}}catch{if(Active && g==generation)error=T("Conflict");}finally{if(Active && g==generation)busy=false;}}
  public async Task<bool> ConfirmLeaveAsync(){if(busy || Pending){error=T("Pending");return false;}return !Dirty || await JS.InvokeAsync<bool>("confirm",T("Discard"));}

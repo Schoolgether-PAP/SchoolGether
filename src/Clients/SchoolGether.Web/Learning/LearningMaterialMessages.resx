@@ -28,4 +28,4 @@
 <data name="TeacherNoContexts"><value>A escola precisa de te atribuir uma turma e disciplina antes de poderes criar materiais.</value></data>
 <data name="StudentNoContexts"><value>Ainda não tens disciplinas disponíveis neste ano. Contacta a administração da escola para confirmar a tua inscrição.</value></data>
 <data name="TextType"><value>Texto</value></data><data name="LinkType"><value>Ligação</value></data><data name="FileType"><value>Ficheiro</value></data>
-</root>
+<data name="AttachmentDraftHelp"><value>Ao escolher um ficheiro, os dados são guardados como rascunho. Envie o anexo antes de publicar.</value></data><data name="NameRequired"><value>Indique o título e a turma/disciplina antes de escolher o ficheiro.</value></data></root>

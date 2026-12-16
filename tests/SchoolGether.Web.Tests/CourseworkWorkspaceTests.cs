@@ -16,6 +16,17 @@ namespace SchoolGether.Web.Tests;
 public sealed class CourseworkWorkspaceTests
 {
     [Fact]
+    public async Task Choosing_a_submission_file_prepares_a_draft_without_submitting_the_answer()
+    {
+        using var f = new Fixture("Student"); using var c = await f.Open();
+        Set(c, "detail", f.Task); Set(c, "submission", null); Set(c, "answer", "Resposta");
+        var version = await Call(c, "PrepareSubmissionFile");
+        Assert.Equal(f.Submission.RowVersion, version);
+        Assert.Null(Get<CourseworkSubmissionResponse>(c, "submission").SubmittedAt);
+        Assert.Empty(f.SubmitKeys);
+    }
+
+    [Fact]
     public async Task Creation_loads_all_authorized_classes_independently_of_list_filters()
     {
         using var f = new Fixture("Teacher"); using var c = await f.Open(classroom: ClassScope);
