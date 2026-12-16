@@ -20,6 +20,7 @@ public sealed class AcademicClassService(AcademicAuthorization authorization, IA
     public async Task<AcademicClassResult> CreateAsync(int courseId, CreateAcademicClass request, CancellationToken ct)
     {
         var scope = await authorization.RequireClassAsync("create", courseId, ct: ct);
+        if (!InstitutionProfile.IsValidAcademicYear(request.AcademicYear)) throw new AcademicException("InvalidClassAcademicYear");
         var initial = AcademicClass.Create(scope.InstitutionId, courseId, scope.ActorId, request.ClientId, request.Code, request.Name, request.StudyYear, request.AcademicYear, request.UnitIds, Now);
         try
         {

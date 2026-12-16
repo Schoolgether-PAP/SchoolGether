@@ -99,4 +99,10 @@
   <data name="WriteMessage"><value>Escreva uma mensagem</value></data>
   <data name="People"><value>Pessoas</value></data>
   <data name="NoPeople"><value>Não foram encontradas pessoas.</value></data>
+  <data name="PendingOpenRateLimit"><value>O limite de pedidos foi atingido. Aguarde um momento e tente novamente para confirmar a abertura; o pedido original será reutilizado.</value></data>
+  <data name="PendingOpenService"><value>O serviço de conversas está temporariamente indisponível. Tente novamente para confirmar a abertura; o pedido original será reutilizado.</value></data>
+  <data name="PendingOpenNetwork"><value>A ligação foi interrompida e a abertura ainda não foi confirmada. Verifique a ligação e tente novamente; o pedido original será reutilizado.</value></data>
+  <data name="PendingRateLimit"><value>O limite de pedidos foi atingido. Aguarde um momento e tente novamente para confirmar o envio; a mensagem original será reutilizada.</value></data>
+  <data name="PendingService"><value>O serviço de conversas está temporariamente indisponível. Tente novamente para confirmar o envio; a mensagem original será reutilizada.</value></data>
+  <data name="PendingNetwork"><value>A ligação foi interrompida e o envio ainda não foi confirmado. Verifique a ligação e tente novamente; a mensagem original será reutilizada.</value></data>
 </root>

@@ -4,9 +4,18 @@ namespace SchoolGether.Application.Identity;
 public sealed record ProfilePhoto(byte[] Bytes, string ContentType);
 public sealed class ProfilePhotoException(string code) : Exception(code) { public string Code { get; } = code; }
 public sealed class ProfilePhotoOptions { public string FilesRoot { get; set; } = ""; }
+public sealed record ProfilePhotoTransform(string Mode = "crop", double Zoom = 1, double X = .5, double Y = .5)
+{
+    public void Validate()
+    {
+        if (Mode is not ("crop" or "fit") || !double.IsFinite(Zoom) || Zoom < 1 || Zoom > 3 ||
+            !double.IsFinite(X) || X < 0 || X > 1 || !double.IsFinite(Y) || Y < 0 || Y > 1)
+            throw new ProfilePhotoException("InvalidPhotoOptions");
+    }
+}
 public interface IProfilePhotoValidator
 {
-    Task ValidateAsync(byte[] bytes, CancellationToken ct);
+    Task<byte[]> NormalizeAsync(byte[] bytes, ProfilePhotoTransform transform, CancellationToken ct);
 }
 public interface IProfilePhotoStorage
 {
@@ -18,7 +27,7 @@ public interface IProfilePhotoStorage
 // Every operation resolves the current eligible account; no caller-supplied user/institution IDs.
 public sealed class ProfilePhotoService(IdentityService identity, IProfilePhotoStorage storage, IProfilePhotoValidator validator)
 {
-    public const int MaximumBytes = 2 * 1024 * 1024;
+    public const int MaximumBytes = 10 * 1024 * 1024;
     public async Task<ProfilePhoto?> ReadAsync(CancellationToken ct)
     {
         var account = await identity.GetMeAsync(ct);
@@ -26,8 +35,11 @@ public sealed class ProfilePhotoService(IdentityService identity, IProfilePhotoS
         return bytes is null ? null : new(bytes, ContentType(bytes));
     }
     public async Task ReplaceAsync(Stream input, CancellationToken ct)
+        => await ReplaceAsync(input, new(), ct);
+    public async Task ReplaceAsync(Stream input, ProfilePhotoTransform transform, CancellationToken ct)
     {
         var account = await identity.GetMeAsync(ct);
+        transform.Validate();
         using var buffer = new MemoryStream();
         var chunk = new byte[8192]; int read;
         while ((read = await input.ReadAsync(chunk, ct)) > 0)
@@ -37,8 +49,8 @@ public sealed class ProfilePhotoService(IdentityService identity, IProfilePhotoS
         }
         var bytes = buffer.ToArray();
         _ = ContentType(bytes); // Validate completely before touching the previous file.
-        await validator.ValidateAsync(bytes, ct);
-        await storage.ReplaceAsync(account.Id, bytes, ct);
+        var normalized = await validator.NormalizeAsync(bytes, transform, ct);
+        await storage.ReplaceAsync(account.Id, normalized, ct);
     }
     public async Task DeleteAsync(CancellationToken ct)
     {

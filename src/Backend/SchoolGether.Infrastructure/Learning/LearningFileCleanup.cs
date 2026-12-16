@@ -14,6 +14,7 @@ public sealed class LearningFileCleanup(SchoolGetherDbContext db, LearningFileSt
         {
             ct.ThrowIfCancellationRequested();
             if (await db.LearningMaterials.IgnoreQueryFilters().AnyAsync(x => x.FileKey == key, ct)) continue;
+            if (await db.LessonPlans.IgnoreQueryFilters().AnyAsync(x => x.DocumentsJson != null && x.DocumentsJson.Contains(key), ct)) continue;
             if (await coursework.IsReferencedAsync(key, ct)) continue;
             if (storage.IsActive(key)) continue;
             await storage.DeleteAsync(key, ct); removed++;

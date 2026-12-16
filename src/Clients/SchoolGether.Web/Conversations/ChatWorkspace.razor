@@ -124,7 +124,7 @@
    if(Active(g) && resolution is "Confirmed" or "Rejected") { await ClearJournal();pendingOpen=null;openUncertain=false;error=T(resolution); }
    else if(Active(g))error=T("PendingOpen");
   }
-  catch { if(Active(g)) { if(!submitted&&!wasUncertain) {pendingOpen=null;openUncertain=false;} error=T(submitted?"PendingOpen":"StorageFailure"); } }
+  catch(Exception e) { if(Active(g)) { if(!submitted&&!wasUncertain) {pendingOpen=null;openUncertain=false;} error=submitted?PendingFailure(e,true):T("StorageFailure"); } }
   finally {if(Active(g))busy=false;}
  }
  async Task Select(ConversationResponse c) { if(selected?.Id==c.Id)return;if(!await ConfirmLeaveAsync())return;draft="";selected=c;messages=[];await Refresh(); }
@@ -167,10 +167,14 @@
    if(Active(g) && resolution is "Confirmed" or "Rejected") {await ClearJournal();pending=null;pendingUncertain=false;if(resolution=="Confirmed")draft="";error=T(resolution);}
    else if(Active(g))error=T("Pending");
   }
-  catch {if(Active(g)) {if(!submitted&&!wasUncertain){pending=null;pendingUncertain=false;}error=T(submitted?"Pending":"StorageFailure");}}
+  catch(Exception e) {if(Active(g)) {if(!submitted&&!wasUncertain){pending=null;pendingUncertain=false;}error=submitted?PendingFailure(e,false):T("StorageFailure");}}
   finally {if(Active(g))busy=false;}
  }
  static bool Definitive(IdentityApiException e)=>e.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.Forbidden or HttpStatusCode.NotFound or HttpStatusCode.Conflict;
+ static string PendingFailure(Exception e,bool open) => T((open?"PendingOpen":"Pending") + (e switch {
+  IdentityApiException {StatusCode:HttpStatusCode.TooManyRequests} => "RateLimit",
+  IdentityApiException {StatusCode:>=HttpStatusCode.InternalServerError} => "Service",
+  HttpRequestException or OperationCanceledException => "Network", _ => "" }));
  async Task<string> Resolution(string kind,Guid key,int recipient)
  {
   try {return (await Api.OperationStatusAsync(kind,key,recipient,lifetime.Token)).Status;} catch{return "Unknown";}

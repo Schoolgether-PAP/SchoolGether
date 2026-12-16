@@ -21,9 +21,9 @@
     @if (uncertain) { <section class="unit-review" role="status"><h3>@T("UnitUncertain")</h3><p>@T("ClassUncertainHelp")</p><button type="button" disabled="@Busy" @onclick="SaveAsync">@T("ClassRetryIdentical")</button><button type="button" disabled="@Busy" @onclick="AbandonAttempt">@T("UnitChangeAttempt")</button></section> }
     @if (Value is null || editing) {
         <form id="class-form" @onsubmit="SaveAsync" @onsubmit:preventDefault novalidate aria-busy="@(Busy ? "true" : "false")"><fieldset disabled="@(Busy || uncertain || ReadOnly)">
-            <div class="field"><label for="class-code">@T("CourseCode")</label><input id="class-code" maxlength="30" @bind="code" @bind:event="oninput" aria-describedby="class-code-help class-error" /><p id="class-code-help">@T("CourseCodeHelp")</p></div>
-            <div class="field"><label for="class-name">@T("Name")</label><input id="class-name" maxlength="200" @bind="name" @bind:event="oninput" aria-describedby="class-error" /></div>
-            <div class="class-years"><div class="field"><label for="class-year">@T("StudyYear")</label><select id="class-year" @key="yearSelectorVersion" value="@studyYear" @onchange="ChangeYear" disabled="@(current is not null)"><option value="" disabled>@T("ClassChooseYear")</option>@for (var year = 1; year <= 20; year++) { <option value="@year">@UiMessages.Format("StudyYearValue", year)</option> }</select></div><div class="field"><label for="class-academic">@T("AcademicYear")</label><input id="class-academic" maxlength="9" placeholder="2026/2027" @bind="academicYear" @bind:event="oninput" disabled="@(current is not null)" /></div></div>
+            <div class="field"><label for="class-code">@T("CourseCode")</label><input id="class-code" aria-invalid="@(invalidField == "code" ? "true" : null)" maxlength="30" @bind="code" @bind:event="oninput" aria-describedby="class-code-help class-error" /><p id="class-code-help">@T("CourseCodeHelp")</p></div>
+            <div class="field"><label for="class-name">@T("Name")</label><input id="class-name" aria-invalid="@(invalidField == "name" ? "true" : null)" maxlength="200" @bind="name" @bind:event="oninput" aria-describedby="class-error" /></div>
+            <div class="class-years"><div class="field"><label for="class-year">@T("StudyYear")</label><select id="class-year" aria-invalid="@(invalidField == "studyYear" ? "true" : null)" aria-describedby="class-error" @key="yearSelectorVersion" value="@studyYear" @onchange="ChangeYear" disabled="@(current is not null)"><option value="" disabled>@T("ClassChooseYear")</option>@for (var year = 1; year <= 20; year++) { <option value="@year">@UiMessages.Format("StudyYearValue", year)</option> }</select></div><div class="field"><label for="class-academic">@T("AcademicYear")</label><input id="class-academic" aria-invalid="@(invalidField == "academicYear" ? "true" : null)" aria-describedby="class-error" maxlength="9" placeholder="2026/2027" @bind="academicYear" @bind:event="oninput" disabled="@(current is not null)" /></div></div>
             <p class="class-help">@T(current is null ? "ClassYearsHelp" : "ClassYearsLocked")</p>
         </fieldset></form>
         @if (pendingYear is int nextYear) { <section class="unit-review" role="status"><h3>@T("ClassChangeYear")</h3><p>@UiMessages.Format("ClassChangeYearHelp", nextYear)</p><button type="button" disabled="@Busy" @onclick="ConfirmYear">@T("ClassConfirmYear")</button><button type="button" disabled="@Busy" @onclick="KeepYear">@T("ClassKeepYear")</button></section> }
@@ -51,6 +51,7 @@
     private AcademicClassResponse? current, latest;
     private CreateAcademicClassRequest? frozen;
     private string code = "", name = "", academicYear = "";
+    private string? invalidField;
     private int? studyYear, pendingYear;
     private int yearSelectorVersion;
     private readonly Dictionary<int, AcademicClassUnitResponse> selected = new();
@@ -79,12 +80,20 @@
         else if (selected.Count < 100) selected.Add(unit.UnitId, unit);
     }
     private void AbandonAttempt() { if (Busy || !Active) return; uncertain = false; frozen = null; Error = T("UnitAttemptAbandoned"); }
-    private bool ValidDraft() => Regex.IsMatch(code.Trim(), "^[A-Za-z0-9][A-Za-z0-9._-]{0,29}$") && !string.IsNullOrWhiteSpace(name) && name.Trim().Length <= 200 && studyYear is >= 1 and <= 20 && ValidAcademicYear(academicYear.Trim()) && selected.Count is >= 1 and <= 100 && selected.Values.All(x => x.StudyYear == studyYear);
+    private bool ValidDraft() {
+        invalidField = !Regex.IsMatch(code.Trim(), "\\A[A-Za-z0-9][A-Za-z0-9._-]{0,29}\\z") ? "code"
+            : string.IsNullOrWhiteSpace(name) || name.Trim().Length > 200 ? "name"
+            : studyYear is not (>= 1 and <= 20) ? "studyYear"
+            : !ValidAcademicYear(academicYear.Trim()) ? "academicYear"
+            : selected.Count is not (>= 1 and <= 100) || selected.Values.Any(x => x.StudyYear != studyYear) ? "units" : null;
+        if (invalidField is not null) Error = T("ClassInvalid_" + invalidField);
+        return invalidField is null;
+    }
     private static bool ValidAcademicYear(string value) => Regex.IsMatch(value, "^[0-9]{4}/[0-9]{4}$") && int.TryParse(value[..4], out var start) && int.TryParse(value[5..], out var end) && start >= 1900 && end <= 2199 && end == start + 1;
     private async Task SaveAsync() {
         if (Busy || conflict || !Active || pendingYear.HasValue || (!uncertain && (ReadOnly || (current is not null && !current.IsActive)))) return;
-        Error = null;
-        if (!uncertain && !ValidDraft()) { Error = T("ClassInvalid"); return; }
+        Error = null; invalidField = null;
+        if (!uncertain && !ValidDraft()) return;
         Busy = true;
         try {
             if (current is null) { frozen ??= new(Guid.NewGuid(), code.Trim(), name.Trim(), studyYear!.Value, academicYear.Trim(), selected.Keys.Order().ToArray()); await Api.CreateAsync(Course.Id, frozen, Lifetime.Token); }

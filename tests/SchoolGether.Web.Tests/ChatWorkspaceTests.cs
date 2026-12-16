@@ -16,6 +16,20 @@ namespace SchoolGether.Web.Tests;
 
 public sealed class ChatWorkspaceTests
 {
+    [Theory]
+    [InlineData(429, "limite")]
+    [InlineData(500, "serviço")]
+    public async Task Uncertain_open_explains_retryable_failure_and_preserves_the_original_request(int status, string explanation)
+    {
+        using var f = new Fixture(); using var c = await f.Open(); f.WriteStatus = (HttpStatusCode)status;
+        await Call(c, "Open", new RecipientResponse(8, "Docente"));
+        var pending = Get<object?>(c, "pendingOpen"); Assert.NotNull(pending);
+        Assert.Contains(explanation, Get<string>(c, "error"), StringComparison.OrdinalIgnoreCase);
+        await Call(c, "RetryOpen");
+        Assert.Equal(pending, Get<object?>(c, "pendingOpen"));
+        Assert.Equal(f.Writes[0], f.Writes[1]);
+    }
+
     [Fact] public async Task Failed_first_page_of_a_new_query_cannot_append_to_the_previous_query()
     {
         using var f=new Fixture(); f.History=Enumerable.Range(1,35).Select(id=>new ConversationResponse(id,id+100,"Pessoa "+id,DateTime.UtcNow)).ToArray();

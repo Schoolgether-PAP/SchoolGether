@@ -1535,6 +1535,10 @@ namespace SchoolGether.Infrastructure.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("date");
 
+                    b.Property<string>("DocumentsJson")
+                        .HasColumnType("text")
+                        .HasColumnName("documents_json");
+
                     b.Property<int>("InstitutionId")
                         .HasColumnType("int")
                         .HasColumnName("institution_id");

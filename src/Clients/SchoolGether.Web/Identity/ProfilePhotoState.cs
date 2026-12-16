@@ -1,4 +1,5 @@
 using SchoolGether.ApiClient.Identity;
+using SchoolGether.Contracts.Identity;
 
 namespace SchoolGether.Web.Identity;
 
@@ -44,9 +45,11 @@ public sealed class ProfilePhotoState : IDisposable
         finally { if (request == revision) loading = null; }
     }
     public async Task UploadAsync(byte[] bytes)
+        => await UploadAsync(bytes, new());
+    public async Task UploadAsync(byte[] bytes, ProfilePhotoResize resize)
     {
         var current = account;
-        await api.PutAsync(bytes);
+        await api.PutAsync(bytes, resize);
         if (current == account) await LoadAsync(force: true);
     }
     public async Task DeleteAsync()

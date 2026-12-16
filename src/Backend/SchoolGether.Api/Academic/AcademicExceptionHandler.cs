@@ -20,7 +20,10 @@ public sealed class AcademicExceptionHandler(IProblemDetailsService problems, IS
             "CourseUnitConflict" or "CourseUnitReplayConflict" or "CourseUnitArchived" or "CourseUnitAlreadyActive" or "VersionConflict" or "CourseConflict" or "CourseReplayConflict" or "CourseArchived" or "CourseAlreadyActive" => 409, _ => 400 };
         context.Response.StatusCode = status;
         if (status == 401) context.Response.Headers.WWWAuthenticate = "Bearer";
-        return await problems.TryWriteAsync(new ProblemDetailsContext { HttpContext = context, ProblemDetails = new() { Status = status, Title = messages[code] } });
+        var details = new ProblemDetails { Status = status, Title = messages[code] };
+        if (code == "InvalidClassAcademicYear")
+            details.Extensions["errors"] = new Dictionary<string, string[]> { ["AcademicYear"] = [messages[code]] };
+        return await problems.TryWriteAsync(new ProblemDetailsContext { HttpContext = context, ProblemDetails = details });
     }
 }
 

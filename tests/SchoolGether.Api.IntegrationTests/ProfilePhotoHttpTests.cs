@@ -20,6 +20,24 @@ public sealed class ProfilePhotoHttpTests
     private const string Path = "/api/v1/identity/photo";
 
     [Fact]
+    public async Task Upload_up_to_ten_MB_is_normalized_and_invalid_resize_options_preserve_it()
+    {
+        await using var factory = new IdentityFactory(); await factory.SeedAsync(); using var client = Client(factory);
+        await Login(client, "teacher-a@example.test");
+        var padded = new byte[10 * 1024 * 1024]; Png.CopyTo(padded, 0);
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PutAsync(Path + "?mode=fit&zoom=1&x=0.5&y=0.5", new ByteArrayContent(padded))).StatusCode);
+        var saved = await client.GetByteArrayAsync(Path);
+        using var normalized = SKBitmap.Decode(saved);
+        Assert.Equal(512, normalized.Width); Assert.Equal(512, normalized.Height);
+        Assert.True(saved.Length < 1024 * 1024);
+        foreach (var query in new[] { "mode=stretch", "zoom=0", "zoom=9", "x=-1", "y=2", "zoom=NaN" })
+        {
+            Assert.Equal(HttpStatusCode.BadRequest, (await client.PutAsync(Path + "?" + query, new ByteArrayContent(Png))).StatusCode);
+            Assert.Equal(saved, await client.GetByteArrayAsync(Path));
+        }
+    }
+
+    [Fact]
     public async Task Concurrent_upload_is_rejected_before_body_is_read_and_admission_recovers()
     {
         var validator = new GatedValidator();
@@ -67,13 +85,14 @@ public sealed class ProfilePhotoHttpTests
         using var reconnected = Client(factory); await Login(reconnected, email);
         using var read = await reconnected.GetAsync(Path);
         Assert.Equal(HttpStatusCode.OK, read.StatusCode);
-        Assert.Equal("image/png", read.Content.Headers.ContentType?.MediaType);
+        Assert.Equal("image/webp", read.Content.Headers.ContentType?.MediaType);
         Assert.True(read.Headers.CacheControl?.NoStore);
-        Assert.Equal(Png, await read.Content.ReadAsByteArrayAsync());
+        var saved = await read.Content.ReadAsByteArrayAsync();
+        using var normalized = SKBitmap.Decode(saved); Assert.Equal(512, normalized.Width); Assert.Equal(512, normalized.Height);
         using var other = Client(factory); await Login(other, "student-b@example.test");
         Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync(Path)).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await other.DeleteAsync(Path)).StatusCode);
-        Assert.Equal(Png, await reconnected.GetByteArrayAsync(Path));
+        Assert.Equal(saved, await reconnected.GetByteArrayAsync(Path));
         Assert.Equal(HttpStatusCode.NoContent, (await owner.DeleteAsync(Path)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await reconnected.GetAsync(Path)).StatusCode);
     }
@@ -84,17 +103,18 @@ public sealed class ProfilePhotoHttpTests
         await using var factory = new IdentityFactory(); await factory.SeedAsync(); using var client = Client(factory);
         await Login(client, "teacher-a@example.test");
         Assert.Equal(HttpStatusCode.NoContent, (await client.PutAsync(Path, new ByteArrayContent(Png))).StatusCode);
+        var saved = await client.GetByteArrayAsync(Path);
         var corrupted = (byte[])Png.Clone();
         var idat = corrupted.AsSpan().IndexOf("IDAT"u8);
         corrupted[idat + 4] = 0; // Complete PNG with an invalid zlib pixel stream.
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PutAsync(Path, new ByteArrayContent(corrupted))).StatusCode);
-        Assert.Equal(Png, await client.GetByteArrayAsync(Path));
+        Assert.Equal(saved, await client.GetByteArrayAsync(Path));
     }
 
     [Theory]
-    [InlineData(SKEncodedImageFormat.Jpeg, "image/jpeg")]
-    [InlineData(SKEncodedImageFormat.Webp, "image/webp")]
-    public async Task Supported_raster_formats_are_decoded_and_persisted(SKEncodedImageFormat format, string mediaType)
+    [InlineData(SKEncodedImageFormat.Jpeg)]
+    [InlineData(SKEncodedImageFormat.Webp)]
+    public async Task Supported_raster_formats_are_decoded_and_persisted(SKEncodedImageFormat format)
     {
         using var bitmap = new SKBitmap(2, 2);
         bitmap.Erase(SKColors.CornflowerBlue);
@@ -105,8 +125,9 @@ public sealed class ProfilePhotoHttpTests
         await Login(client, "teacher-a@example.test");
         Assert.Equal(HttpStatusCode.NoContent, (await client.PutAsync(Path, new ByteArrayContent(bytes))).StatusCode);
         using var read = await client.GetAsync(Path);
-        Assert.Equal(mediaType, read.Content.Headers.ContentType?.MediaType);
-        Assert.Equal(bytes, await read.Content.ReadAsByteArrayAsync());
+        Assert.Equal("image/webp", read.Content.Headers.ContentType?.MediaType);
+        using var normalized = SKBitmap.Decode(await read.Content.ReadAsByteArrayAsync());
+        Assert.Equal(512, normalized.Width); Assert.Equal(512, normalized.Height);
     }
 
     [Theory]
@@ -117,8 +138,9 @@ public sealed class ProfilePhotoHttpTests
         await using var factory = new IdentityFactory(); await factory.SeedAsync(); using var client = Client(factory);
         await Login(client, "teacher-a@example.test");
         Assert.Equal(HttpStatusCode.NoContent, (await client.PutAsync(Path, new ByteArrayContent(Png))).StatusCode);
+        var saved = await client.GetByteArrayAsync(Path);
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PutAsync(Path, new ByteArrayContent(Convert.FromHexString(hex)))).StatusCode);
-        Assert.Equal(Png, await client.GetByteArrayAsync(Path));
+        Assert.Equal(saved, await client.GetByteArrayAsync(Path));
     }
     [Fact]
     public async Task Anonymous_photo_operations_are_rejected()
@@ -135,15 +157,16 @@ public sealed class ProfilePhotoHttpTests
         await using var factory = new IdentityFactory(); await factory.SeedAsync(); using var client = Client(factory);
         await Login(client, "teacher-a@example.test");
         Assert.Equal(HttpStatusCode.NoContent, (await client.PutAsync(Path, new ByteArrayContent(Png))).StatusCode);
+        var saved = await client.GetByteArrayAsync(Path);
         foreach (var invalid in new[] { "<svg xmlns='http://www.w3.org/2000/svg'/>"u8.ToArray(), Png[..24], "<html>bad</html>"u8.ToArray(), Array.Empty<byte>() })
         {
             using var body = new ByteArrayContent(invalid); body.Headers.ContentType = new("image/png");
             Assert.Equal(HttpStatusCode.BadRequest, (await client.PutAsync(Path, body)).StatusCode);
-            Assert.Equal(Png, await client.GetByteArrayAsync(Path));
+            Assert.Equal(saved, await client.GetByteArrayAsync(Path));
         }
-        using var large = new ByteArrayContent(new byte[2 * 1024 * 1024 + 1]);
+        using var large = new ByteArrayContent(new byte[10 * 1024 * 1024 + 1]);
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, (await client.PutAsync(Path, large)).StatusCode);
-        Assert.Equal(Png, await client.GetByteArrayAsync(Path));
+        Assert.Equal(saved, await client.GetByteArrayAsync(Path));
     }
 
     [Fact]
@@ -153,12 +176,13 @@ public sealed class ProfilePhotoHttpTests
         await using var factory = new IdentityFactory(directory); await factory.SeedAsync(); using var client = Client(factory);
         await Login(client, "student-a@example.test");
         Assert.Equal(HttpStatusCode.NoContent, (await client.PutAsync(Path, new ByteArrayContent(Png))).StatusCode);
+        var saved = await client.GetByteArrayAsync(Path);
         directory.Unavailable = factory.InstitutionA;
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync(Path)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.PutAsync(Path, new ByteArrayContent(Png))).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.DeleteAsync(Path)).StatusCode);
         directory.Unavailable = null;
-        Assert.Equal(Png, await client.GetByteArrayAsync(Path));
+        Assert.Equal(saved, await client.GetByteArrayAsync(Path));
     }
 
     private static HttpClient Client(IdentityFactory factory) => factory.CreateClient(new() { BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false });
@@ -181,10 +205,11 @@ public sealed class ProfilePhotoHttpTests
     {
         public TaskCompletionSource Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        public async Task ValidateAsync(byte[] bytes, CancellationToken ct)
+        public async Task<byte[]> NormalizeAsync(byte[] bytes, ProfilePhotoTransform transform, CancellationToken ct)
         {
             Entered.TrySetResult();
             await Release.Task.WaitAsync(ct);
+            return bytes;
         }
     }
 

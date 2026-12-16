@@ -2,6 +2,7 @@
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
-  <data name="InvalidPhoto"><value>Escolha uma fotografia PNG, JPEG ou WebP válida, até 4096 píxeis por lado.</value></data>
-  <data name="PhotoTooLarge"><value>A fotografia não pode exceder 2 MB.</value></data>
+  <data name="InvalidPhoto"><value>Escolha uma fotografia PNG, JPEG ou WebP válida. Se for demasiado grande em píxeis, reduza as dimensões e tente novamente.</value></data>
+  <data name="PhotoTooLarge"><value>A fotografia não pode exceder 10 MB.</value></data>
+  <data name="InvalidPhotoOptions"><value>Escolha recortar ou ajustar, ampliação entre 1 e 3 e posições entre 0 e 1.</value></data>
 </root>

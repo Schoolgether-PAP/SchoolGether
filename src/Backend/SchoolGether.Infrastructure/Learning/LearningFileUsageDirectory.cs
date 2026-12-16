@@ -7,7 +7,9 @@ internal sealed class LearningFileUsageDirectory(SchoolGetherDbContext db) : ILe
 {
     public async Task<long> UsageAsync(int institutionId, CancellationToken ct)
     {
-        if (db.Database.CurrentTransaction is null || db.Database.ProviderName == "Microsoft.EntityFrameworkCore.Sqlite") return await db.LearningMaterials.IgnoreQueryFilters().Where(x => x.InstitutionId == institutionId).SumAsync(x => x.FileSize ?? 0, ct);
-        return (await db.Database.SqlQuery<long>($"SELECT COALESCE(file_size,0) AS Value FROM learning_material WHERE institution_id={institutionId} FOR UPDATE").ToArrayAsync(ct)).Sum();
+        var documents = await db.LessonPlans.IgnoreQueryFilters().Where(x => x.InstitutionId == institutionId && x.DocumentsJson != null).Select(x => x.DocumentsJson).ToArrayAsync(ct);
+        var plans = documents.Sum(x => System.Text.Json.JsonSerializer.Deserialize<SchoolGether.Domain.Learning.LessonPlanDocument[]>(x!)!.Sum(d => d.Size));
+        if (db.Database.CurrentTransaction is null || db.Database.ProviderName == "Microsoft.EntityFrameworkCore.Sqlite") return plans + await db.LearningMaterials.IgnoreQueryFilters().Where(x => x.InstitutionId == institutionId).SumAsync(x => x.FileSize ?? 0, ct);
+        return plans + (await db.Database.SqlQuery<long>($"SELECT COALESCE(file_size,0) AS Value FROM learning_material WHERE institution_id={institutionId} FOR UPDATE").ToArrayAsync(ct)).Sum();
     }
 }

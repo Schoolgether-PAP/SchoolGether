@@ -14,7 +14,7 @@ namespace SchoolGether.Web.Tests;
 
 // Exercise the component handlers through real typed clients and a controlled HTTP boundary.
 // No production database, credentials or new UI-test dependency is required.
-public sealed class LearningWorkspaceTests
+public sealed partial class LearningWorkspaceTests
 {
     [Fact]
     public async Task Materials_from_a_subject_apply_class_and_unit_to_the_server_search()
@@ -405,6 +405,12 @@ public sealed class LearningWorkspaceTests
             if (path.EndsWith("/archive") && request.Method == HttpMethod.Post)
             { Archives.Add(await request.Content!.ReadAsStringAsync(cancellationToken)); return Json(Plan with { IsArchived = true, RowVersion = Plan.RowVersion + 1 }); }
             if (request.Method == HttpMethod.Get && path.EndsWith("/lesson-plans/1")) return Json(Plan);
+            if (path.EndsWith("/lesson-plans/documents") && request.Method == HttpMethod.Post)
+            {
+                Creates.Add(await request.Content!.ReadAsStringAsync(cancellationToken));
+                if (LoseCreateResponse) throw new HttpRequestException("Lost document acknowledgement");
+                return Json(Plan);
+            }
             if (request.Method == HttpMethod.Post)
             {
                 Creates.Add(await request.Content!.ReadAsStringAsync(cancellationToken));

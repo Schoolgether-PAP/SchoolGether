@@ -218,3 +218,8 @@
 .plans-pagination {
  justify-content:space-between}
 }
+.plan-documents { display:grid; gap:.6rem; padding:.8rem 0; }
+.plan-documents ul { display:grid; gap:.5rem; padding:0; list-style:none; }
+.plan-documents li { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; overflow-wrap:anywhere; }
+.plan-documents small { color:var(--text-muted, #566176); }
+.plan-documents button { min-height:44px; }

@@ -1,12 +1,13 @@
 using System.Net;
 using System.Net.Http.Headers;
+using SchoolGether.Contracts.Identity;
 
 namespace SchoolGether.ApiClient.Identity;
 
 public sealed record ProfilePhotoData(byte[] Bytes, string ContentType);
 public sealed class ProfilePhotoApiClient(HttpClient http, IdentitySession session)
 {
-    public const int MaximumBytes = 2 * 1024 * 1024;
+    public const int MaximumBytes = 10 * 1024 * 1024;
     public Task<ProfilePhotoData?> GetAsync(CancellationToken ct = default) => session.ExecuteAuthorizedAsync(async (token, operationToken) =>
     {
         using var request = Request(HttpMethod.Get, token);
@@ -19,9 +20,13 @@ public sealed class ProfilePhotoApiClient(HttpClient http, IdentitySession sessi
             throw new HttpRequestException("InvalidPhotoResponse");
         return new ProfilePhotoData(bytes, type);
     }, ct);
-    public Task PutAsync(byte[] bytes, CancellationToken ct = default) => session.ExecuteAuthorizedAsync(async (token, operationToken) =>
+    public Task PutAsync(byte[] bytes, CancellationToken ct = default) => PutAsync(bytes, new(), ct);
+    public Task PutAsync(byte[] bytes, ProfilePhotoResize resize, CancellationToken ct = default) => session.ExecuteAuthorizedAsync(async (token, operationToken) =>
     {
+        if (bytes.Length > MaximumBytes) throw new ArgumentException("PhotoTooLarge", nameof(bytes));
         using var request = Request(HttpMethod.Put, token);
+        request.RequestUri = new Uri("api/v1/identity/photo?mode=" + Uri.EscapeDataString(resize.Mode) +
+            FormattableString.Invariant($"&zoom={resize.Zoom}&x={resize.X}&y={resize.Y}"), UriKind.Relative);
         request.Content = new ByteArrayContent(bytes);
         request.Content.Headers.ContentType = new("application/octet-stream");
         using var response = await http.SendAsync(request, operationToken);

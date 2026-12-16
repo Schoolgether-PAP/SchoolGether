@@ -10,6 +10,7 @@ public sealed class PendingLearningCreation<T> : IDisposable where T : class
     private (int? Id, int? Institution, string? Role) identity;
     public T? Request { get; private set; }
     public bool IsUncertain { get; private set; }
+    public IReadOnlyList<SchoolGether.ApiClient.Learning.LessonPlanUploadDocument> Documents { get; set; } = [];
 
     public PendingLearningCreation(IdentitySession session)
     {
@@ -35,6 +36,6 @@ public sealed class PendingLearningCreation<T> : IDisposable where T : class
         generation = session.Generation;
         identity = current;
     }
-    private void Clear() { Request = null; IsUncertain = false; }
+    private void Clear() { Request = null; IsUncertain = false; Documents = []; }
     public void Dispose() => session.Changed -= SessionChanged;
 }

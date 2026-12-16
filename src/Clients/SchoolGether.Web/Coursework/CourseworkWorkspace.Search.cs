@@ -107,10 +107,10 @@ public partial class CourseworkWorkspace
         classFilterId=unitId=null;status="all";deadlineFilter="any";allYears=true;await Load(1);
     }
     async Task SearchAllYears() { if (!Active || SearchControlsDisabled) return; allYears=true;await Load(1); }
-    void CreateFromTaskSearch()
+    async Task CreateFromTaskSearch()
     {
-        if (!Active || !Teacher || SearchControlsDisabled || contexts.Length==0) return;
-        var proposed=search.Trim(); New();if(editing)title=proposed.Length>200?proposed[..200]:proposed;
+        if (!Active || !Teacher || SearchControlsDisabled) return;
+        var proposed=search.Trim(); await New();if(editing)title=proposed.Length>200?proposed[..200]:proposed;
     }
     async Task ChooseTaskSuggestion(WorkspaceSearchSuggestion item)
     {

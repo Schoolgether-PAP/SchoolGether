@@ -15,6 +15,38 @@ namespace SchoolGether.Web.Tests;
 
 public sealed class CourseworkWorkspaceTests
 {
+    [Fact]
+    public async Task Creation_loads_all_authorized_classes_independently_of_list_filters()
+    {
+        using var f = new Fixture("Teacher"); using var c = await f.Open(classroom: ClassScope);
+        Set(c, "unitId", (int?)3);
+        await Call(c, "New");
+        Assert.Contains("allYears=true", f.ContextQuery);
+        Assert.Equal(2, Get<LearningContextResponse[]>(c, "editorContexts").Length);
+        Assert.Equal("1:2:3", Get<string>(c, "contextKey"));
+        await Call(c, "ChangeEditorClass", "9");
+        Assert.Equal("", Get<string>(c, "contextKey"));
+        var choices = Property<LearningContextResponse[]>(c, "EditorSubjects");
+        Assert.Equal(4, Assert.Single(choices).UnitId);
+        await Call(c, "ChangeEditorSubject", "1:2:3");
+        Assert.Equal("", Get<string>(c, "contextKey"));
+        await Call(c, "ChangeEditorSubject", "1:9:4");
+        Set(c, "title", "Outra turma"); Set(c, "instructions", "Responder"); Set(c, "dueLocal", "2026-12-20T23:59");
+        await Call(c, "SaveTask");
+        Assert.Equal(9, f.EditorTask!.ClassId); Assert.Equal(4, f.EditorTask.UnitId);
+        Assert.Equal(2, Get<int?>(c, "classFilterId"));
+    }
+
+    [Fact]
+    public async Task Creation_without_assignments_opens_but_cannot_submit_without_class_and_subject()
+    {
+        using var f = new Fixture("Teacher") { NoContexts = true }; using var c = await f.Open();
+        await Call(c, "New");
+        Assert.True(Get<bool>(c, "editing"));
+        await Call(c, "SaveTask");
+        Assert.Null(f.EditorTask);
+        Assert.Contains("turma", Get<string>(c, "error"));
+    }
     static readonly SchoolGether.Web.Learning.ClassroomGroup ClassScope = new(1, 2, "Informática", "12.º A", 3, "2026/2027", []);
     [Fact]
     public async Task Student_list_distinguishes_delivered_and_assessed_in_all_views()
@@ -280,7 +312,8 @@ public sealed class CourseworkWorkspaceTests
         public readonly JsRuntime Js = new();
         public bool LoseSubmit, Unavailable, Pause, LoseFileResponse, EmptyPage, MissingTask;
         public int DetailReads;
-        public string LastListQuery = "";
+        public string LastListQuery = "", ContextQuery = "";
+        public bool NoContexts;
         public List<string> FileOperations { get; } = [];
         public TaskCompletionSource Entered = new(TaskCreationOptions.RunContinuationsAsynchronously), Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public List<Guid> SubmitKeys { get; } = [];
@@ -333,7 +366,7 @@ public sealed class CourseworkWorkspaceTests
                 if (LoseFileResponse) throw new HttpRequestException("Lost file acknowledgement");
                 return Json(Submission with { RowVersion = Submission.RowVersion + 1, File = new("resposta.pdf", "application/pdf", 8) });
             }
-            if (path.EndsWith("/contexts")) return Json(new LearningContextResponse[] { new(1,"Informática",2,"12.º A",3,"Programação",3,"2026/2027"), new(1,"Informática",9,"12.º B",4,"Bases de dados",3,"2026/2027") });
+            if (path.EndsWith("/contexts")) { ContextQuery = request.RequestUri.Query; return Json(NoContexts ? Array.Empty<LearningContextResponse>() : new LearningContextResponse[] { new(1,"Informática",2,"12.º A",3,"Programação",3,"2026/2027"), new(1,"Informática",9,"12.º B",4,"Bases de dados",3,"2026/2027") }); }
             if (path.EndsWith("/coursework") && request.Method==HttpMethod.Post)
             {
                 var r=(await request.Content!.ReadFromJsonAsync<CreateCourseworkRequest>(ct))!;

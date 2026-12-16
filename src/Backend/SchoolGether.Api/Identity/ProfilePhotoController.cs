@@ -19,10 +19,10 @@ public sealed class ProfilePhotoController(ProfilePhotoService photos) : Control
         return photo is null ? NotFound() : File(photo.Bytes, photo.ContentType);
     }
     [HttpPut, RequestSizeLimit(ProfilePhotoService.MaximumBytes), EnableRateLimiting("profile-photo-upload")]
-    public async Task<IActionResult> Put(CancellationToken ct)
+    public async Task<IActionResult> Put(CancellationToken ct, [FromQuery] string mode = "crop", [FromQuery] double zoom = 1, [FromQuery] double x = .5, [FromQuery] double y = .5)
     {
         if (Request.ContentLength > ProfilePhotoService.MaximumBytes) throw new ProfilePhotoException("PhotoTooLarge");
-        await photos.ReplaceAsync(Request.Body, ct); return NoContent();
+        await photos.ReplaceAsync(Request.Body, new(mode, zoom, x, y), ct); return NoContent();
     }
     [HttpDelete]
     public async Task<IActionResult> Delete(CancellationToken ct) { await photos.DeleteAsync(ct); return NoContent(); }

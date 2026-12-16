@@ -25,7 +25,6 @@
  @if(Teacher){<WorkspaceFilter Label="@T("State")" Value="@filterState" Options="StateOptions" ValueChanged="ChangeState" Disabled="@busy" />}
  </div></details></Filters></WorkspaceSearch>
 
-  @if(!busy && error is null && rows.Count==0){<WorkspaceSearchEmpty Query="@appliedSearch" Detail="@EmptyHelp" ClearFilters="ClearAllAsync" AllYears="SearchAllYears" Create="@(Teacher && contexts.Length > 0 ? EventCallback.Factory.Create(this, CreateFromSearch) : default)" CreateLabel="@T("New")" />}
   <ul class="plan-list">@foreach(var item in rows){<li @key="item.Id"><WorkspaceRow OnOpen="()=>Open(item)" Disabled="@busy"><ChildContent><span class="material-mark" aria-hidden="true"><WorkspaceIcon Name="Materials" /></span><span class="learning-summary"><strong><SearchHighlight Text="@item.Title" Query="@appliedSearch" /></strong><span>@ContextLabel(item)</span>@if(item.File is not null){<span>@item.File.Name</span>}</span><span class="material-type">@MaterialType(item)</span>@if(Teacher){<span class="learning-state">@T(item.IsPublished ? "PublishedShort" : "Draft")</span>}</ChildContent></WorkspaceRow></li>}</ul>
   @if(total > 30){<nav class="plans-toolbar" aria-label="@T("Pages")"><button @onclick="Previous" disabled="@(busy || page==1)">@T("Previous")</button><span>@(page)</span><button @onclick="Next" disabled="@(busy || page*30>=total)">@T("Next")</button></nav>}
  }
