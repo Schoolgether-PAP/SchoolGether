@@ -25,11 +25,11 @@
 
 ## Tasks
 
-- [ ] 1. Messaging and academic classes: trace Web/API/persistence errors, reproduce with tests, fix causes and precise errors. Files: Conversations modules, AcademicClassEditor/service, relevant integration/Web tests.
-- [ ] 2. Profile photos: 10 MB throughout; choose fit/crop, preview/position/zoom before save; bounded server decode, orientation, resize/compression. Files: Identity photo service/validator/controller, Contracts/ApiClient, photo editor/state/resources/CSS/tests.
-- [ ] 3. Lesson-plan documents: inspect and reuse Learning file storage, attach multiple allowed files in content, preview metadata/remove/replace, private authorized download, persistence/migration if needed. Files: Learning lesson-plan layers and tests.
-- [ ] 4. Tasks/materials: remove only requested empty blocks; always expose authorized create action and select class/subject inside task editor, defaults from filters. Files: CourseworkWorkspace partials, TeachingMaterials.razor and focused Web tests.
-- [ ] 5. Integrate and independently review changes, run affected tests, publish API/Web with backups, verify real workflows and document results/limitations.
+- [x] 1. Messaging and academic classes: trace Web/API/persistence errors, reproduce with tests, fix causes and precise errors. Files: Conversations modules, AcademicClassEditor/service, relevant integration/Web tests.
+- [x] 2. Profile photos: 10 MB throughout; choose fit/crop, preview/position/zoom before save; bounded server decode, orientation, resize/compression. Files: Identity photo service/validator/controller, Contracts/ApiClient, photo editor/state/resources/CSS/tests.
+- [x] 3. Lesson-plan documents: inspect and reuse Learning file storage, attach multiple allowed files in content, preview metadata/remove/replace, private authorized download, persistence/migration if needed. Files: Learning lesson-plan layers and tests.
+- [x] 4. Tasks/materials: remove only requested empty blocks; always expose authorized create action and select class/subject inside task editor, defaults from filters. Files: CourseworkWorkspace partials, TeachingMaterials.razor and focused Web tests.
+- [x] 5. Integrate and independently review changes, run affected tests, publish API/Web with backups, verify real workflows and document results/limitations.
 
 ## Ownership and interface checks
 
