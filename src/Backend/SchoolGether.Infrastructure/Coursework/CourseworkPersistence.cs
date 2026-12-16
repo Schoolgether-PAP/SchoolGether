@@ -86,7 +86,7 @@ internal sealed class CourseworkWriteScope(SchoolGetherDbContext db, CourseworkS
         return fields.Length > 0 && e.Properties.Where(x => x.IsModified).All(x => fields.Contains(x.Metadata.Name));
     }
 }
-internal sealed class CourseworkStore(SchoolGetherDbContext db, ILearningFileUsageDirectory learningUsage, ICourseworkFileUsageDirectory courseworkUsage) : ICourseworkStore, ICourseworkFileStore
+internal sealed class CourseworkStore(SchoolGetherDbContext db, ILearningFileUsageDirectory learningUsage, ICourseworkFileUsageDirectory courseworkUsage, SchoolGether.Application.Conversations.IConversationFileUsageDirectory conversationUsage) : ICourseworkStore, ICourseworkFileStore
 {
     public bool WriteOutcomeUncertain { get; private set; }
     public async Task LockQuotaAsync(CourseworkScope s, CancellationToken ct)
@@ -94,7 +94,7 @@ internal sealed class CourseworkStore(SchoolGetherDbContext db, ILearningFileUsa
         if (db.Database.CurrentTransaction is null) throw new InvalidOperationException("CourseworkTransactionRequired");
         if (db.Database.ProviderName != "Microsoft.EntityFrameworkCore.Sqlite") await db.Database.SqlQuery<int>($"SELECT id AS Value FROM institution WHERE id={s.InstitutionId} FOR UPDATE").ToArrayAsync(ct);
     }
-    public async Task<long> UsageAsync(CourseworkScope s, CancellationToken ct) => await learningUsage.UsageAsync(s.InstitutionId, ct) + await courseworkUsage.UsageAsync(s.InstitutionId, ct);
+    public async Task<long> UsageAsync(CourseworkScope s, CancellationToken ct) => await learningUsage.UsageAsync(s.InstitutionId, ct) + await courseworkUsage.UsageAsync(s.InstitutionId, ct) + await conversationUsage.UsageAsync(s.InstitutionId, ct);
     public async Task<CourseworkPage> ListAsync(CourseworkScope s, string year, int? unitId, IReadOnlyList<LearningContext> contexts, int page, int size, CancellationToken ct, CourseworkListFilter? filterOptions = null)
     {
         var options = filterOptions ?? new("", "all", DateTime.UtcNow);

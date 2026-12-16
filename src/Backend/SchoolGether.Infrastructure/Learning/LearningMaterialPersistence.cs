@@ -40,7 +40,7 @@ internal sealed class LearningMaterialWriteScope(SchoolGetherDbContext db, Learn
         return entry.Properties.Where(x => x.IsModified).All(x => allowed.Contains(x.Metadata.Name));
     }
 }
-internal sealed class LearningMaterialStore(SchoolGetherDbContext db, ILearningFileUsageDirectory learningUsage, ICourseworkFileUsageDirectory courseworkUsage) : ILearningMaterialStore, ILearningMaterialFileStore
+internal sealed class LearningMaterialStore(SchoolGetherDbContext db, ILearningFileUsageDirectory learningUsage, ICourseworkFileUsageDirectory courseworkUsage, SchoolGether.Application.Conversations.IConversationFileUsageDirectory conversationUsage) : ILearningMaterialStore, ILearningMaterialFileStore
 {
     public bool WriteOutcomeUncertain { get; private set; }
     IQueryable<LearningMaterial> Own(LearningMaterialScope s) => db.LearningMaterials.Where(x => x.InstitutionId == s.InstitutionId && x.TeacherId == s.ActorId);
@@ -79,7 +79,7 @@ internal sealed class LearningMaterialStore(SchoolGetherDbContext db, ILearningF
     }
     public async Task<long> UsageAsync(LearningMaterialScope s, CancellationToken ct)
     {
-        return await learningUsage.UsageAsync(s.InstitutionId, ct) + await courseworkUsage.UsageAsync(s.InstitutionId, ct);
+        return await learningUsage.UsageAsync(s.InstitutionId, ct) + await courseworkUsage.UsageAsync(s.InstitutionId, ct) + await conversationUsage.UsageAsync(s.InstitutionId, ct);
     }
     public Task<LearningMaterial?> FindByKeyAsync(LearningMaterialScope s, Guid key, CancellationToken ct) => Own(s).SingleOrDefaultAsync(x => x.ClientId == key, ct);
     public void Bind(LearningMaterialScope s, LearningMaterial p) => (db.LearningMaterialScope ?? throw new InvalidOperationException("LearningMaterialWriteDenied")).Bind(s, p);

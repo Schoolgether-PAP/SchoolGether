@@ -24,6 +24,7 @@ internal sealed class ConversationMessageConfiguration : IEntityTypeConfiguratio
 {
     public void Configure(EntityTypeBuilder<ConversationMessage> b)
     {
+        b.Property(x => x.FileKey).HasMaxLength(32); b.Property(x => x.FileName).HasMaxLength(180); b.Property(x => x.FileContentType).HasMaxLength(120); b.Property(x => x.FileHash).HasMaxLength(64);
         b.ToTable("conversation_message"); b.HasKey(x => x.Id); b.Property(x => x.Text).HasMaxLength(8000).HasColumnType("text");
         b.HasIndex(x => new { x.InstitutionId, x.ConversationId, x.Id });
         b.HasIndex(x => new { x.InstitutionId, x.AuthorId, x.ClientId }).IsUnique();

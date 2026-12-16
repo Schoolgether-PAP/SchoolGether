@@ -38,7 +38,7 @@ internal sealed class LessonPlanWriteScope(SchoolGetherDbContext db, LessonPlanS
         return entry.Properties.Where(x => x.IsModified).All(x => allowed.Contains(x.Metadata.Name));
     }
 }
-internal sealed class LessonPlanStore(SchoolGetherDbContext db, ILearningFileUsageDirectory learningUsage, SchoolGether.Application.Coursework.ICourseworkFileUsageDirectory courseworkUsage) : ILessonPlanStore
+internal sealed class LessonPlanStore(SchoolGetherDbContext db, ILearningFileUsageDirectory learningUsage, SchoolGether.Application.Coursework.ICourseworkFileUsageDirectory courseworkUsage, SchoolGether.Application.Conversations.IConversationFileUsageDirectory conversationUsage) : ILessonPlanStore
 {
     public bool WriteOutcomeUncertain { get; private set; }
     public async Task LockQuotaAsync(LessonPlanScope s, CancellationToken ct)
@@ -46,7 +46,7 @@ internal sealed class LessonPlanStore(SchoolGetherDbContext db, ILearningFileUsa
         if (db.Database.CurrentTransaction is null) throw new InvalidOperationException("LessonPlanTransactionRequired");
         if (db.Database.ProviderName != "Microsoft.EntityFrameworkCore.Sqlite") await db.Database.SqlQuery<int>($"SELECT id AS Value FROM institution WHERE id={s.InstitutionId} FOR UPDATE").ToArrayAsync(ct);
     }
-    public async Task<long> UsageAsync(LessonPlanScope s, CancellationToken ct) => await learningUsage.UsageAsync(s.InstitutionId, ct) + await courseworkUsage.UsageAsync(s.InstitutionId, ct);
+    public async Task<long> UsageAsync(LessonPlanScope s, CancellationToken ct) => await learningUsage.UsageAsync(s.InstitutionId, ct) + await courseworkUsage.UsageAsync(s.InstitutionId, ct) + await conversationUsage.UsageAsync(s.InstitutionId, ct);
     IQueryable<LessonPlan> Query(LessonPlanScope s) => db.LessonPlans.Where(x => x.InstitutionId == s.InstitutionId && (s.IsStudent ? x.IsPublished && !x.IsArchived : x.TeacherId == s.ActorId));
     public async Task<(IReadOnlyList<LessonPlan> Items, int Total)> ListAsync(LessonPlanScope s, IReadOnlyList<SchoolGether.Application.Academic.LearningContext> contexts, int page, int pageSize, CancellationToken ct, LessonPlanFilter filter)
     {

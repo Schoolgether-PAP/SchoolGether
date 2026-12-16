@@ -44,6 +44,18 @@
 .chat-workspace .chat-composer textarea {display:block;width:100%;box-sizing:border-box;min-height:56px;max-height:180px;resize:vertical;border:0;border-radius:4px;padding:4px 2px;background:transparent;color:var(--text);font:inherit;font-size:.9rem;caret-color:var(--brand-ink)}
 .chat-composer textarea::placeholder {color:var(--text-secondary);opacity:1}
 .chat-composer-footer {display:flex;justify-content:space-between;align-items:center;gap:12px}
+.chat-attach {display:grid;place-items:center;min-width:44px;min-height:44px;padding:10px;background:transparent;color:var(--text);border:1px solid var(--border);border-radius:8px}
+.chat-attach[aria-expanded=true] {background:var(--active)}
+.chat-attachment-panel {display:grid;gap:10px;padding:12px 0;border-top:1px solid var(--border);margin-top:8px;max-height:220px;overflow:auto}
+.chat-attachment-panel label {display:grid;gap:8px;min-width:0}
+.chat-attachment-panel input {max-width:100%;min-width:0}
+.chat-attachment-panel small {color:var(--text-secondary)}
+.chat-file-selection {display:flex;align-items:center;gap:12px;flex-wrap:wrap;overflow-wrap:anywhere}
+.chat-file-selection span {flex:1;min-width:0}
+.chat-file-selection button {min-height:44px}
+.chat-document {display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:1px solid currentColor;border-radius:8px;padding:10px;margin-top:8px;text-align:left;background:transparent;color:inherit;font:inherit;overflow-wrap:anywhere}
+.chat-document span {min-width:0}
+.chat-document small {display:block;font-size:.75rem;margin-top:4px}
 .chat-counter {font-size:.75rem;font-variant-numeric:tabular-nums;color:var(--text-secondary)}
 .chat-composer p {color:var(--text-secondary);font-size:.85rem;margin:10px 0 0}
 .chat-back {display:none}

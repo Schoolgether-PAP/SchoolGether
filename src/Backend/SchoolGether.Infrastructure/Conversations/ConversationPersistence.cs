@@ -9,7 +9,7 @@ using SchoolGether.Infrastructure.Persistence;
 namespace SchoolGether.Infrastructure.Conversations;
 public static class ConversationDependencyInjection
 {
-    public static IServiceCollection AddConversations(this IServiceCollection services) => services.AddScoped<ConversationService>().AddScoped<IConversationStore, ConversationStore>();
+    public static IServiceCollection AddConversations(this IServiceCollection services) => services.AddScoped<ConversationService>().AddScoped<IConversationStore, ConversationStore>().AddScoped<IConversationFileStore, ConversationFileStore>().AddScoped<IConversationFileUsageDirectory, ConversationFileUsageDirectory>();
 }
 internal sealed class ConversationWriteScope(SchoolGetherDbContext db, ConversationScope scope)
 {
@@ -42,6 +42,7 @@ internal sealed class ConversationWriteScope(SchoolGetherDbContext db, Conversat
 }
 internal sealed class ConversationStore(SchoolGetherDbContext db) : IConversationStore
 {
+    public bool WriteOutcomeUncertain { get; private set; }
     IQueryable<Conversation> Own(ConversationScope s) => db.Conversations.Where(x => x.InstitutionId == s.InstitutionId && (x.FirstUserId == s.ActorId || x.SecondUserId == s.ActorId));
     public async Task<ConversationPage> ListAsync(ConversationScope s, IQueryable<ConversationRecipient> recipients, string search, int page, int size, CancellationToken ct)
     {
@@ -60,6 +61,10 @@ internal sealed class ConversationStore(SchoolGetherDbContext db) : IConversatio
         if(s.Operation!="send" || db.Database.CurrentTransaction is null || db.ConversationScope is null)throw new InvalidOperationException("ConversationWriteDenied");
         if(db.Database.ProviderName!="Microsoft.EntityFrameworkCore.Sqlite")
         {
+            // Text and attachment sends take the institutional lock before the
+            // conversation, matching quota uploads and preventing lock inversion.
+            var tenantLock = SchoolGether.Infrastructure.Academic.ConversationLockSql.ForServer($"SELECT id AS Value FROM institution WHERE id={s.InstitutionId} FOR SHARE", db.Database.GetDbConnection().ServerVersion);
+            await db.Database.SqlQuery<int>(tenantLock).ToArrayAsync(ct);
             // Hold this exact conversation until commit. Otherwise an auto-increment
             // ID allocated by an uncommitted send could fall behind an afterId cursor.
             await db.Database.SqlQuery<int>($"SELECT id AS Value FROM conversation WHERE institution_id={s.InstitutionId} AND id={id} AND (first_user_id={s.ActorId} OR second_user_id={s.ActorId}) FOR UPDATE").ToArrayAsync(ct);
@@ -81,10 +86,11 @@ internal sealed class ConversationStore(SchoolGetherDbContext db) : IConversatio
     public async Task<T> ExecuteAsync<T>(ConversationScope s, Func<CancellationToken, Task<T>> action, CancellationToken ct)
     {
         if (db.Database.CurrentTransaction is not null || db.ConversationScope is not null) throw new InvalidOperationException("ConversationWriteDenied");
+        WriteOutcomeUncertain = false;
         for (var attempt = 0; ; attempt++)
         {
             await using var tx = await db.Database.BeginTransactionAsync(db.Database.ProviderName == "Microsoft.EntityFrameworkCore.Sqlite" ? System.Data.IsolationLevel.Serializable : System.Data.IsolationLevel.ReadCommitted, ct); db.ConversationScope = new(db, s);
-            try { var result = await action(ct); await db.SaveChangesAsync(ct); await tx.CommitAsync(ct); return result; }
+            try { var result = await action(ct); await db.SaveChangesAsync(ct); WriteOutcomeUncertain = true; await tx.CommitAsync(ct); WriteOutcomeUncertain = false; return result; }
             catch (DbUpdateException e) when (attempt == 0 && (e.InnerException is MySql.Data.MySqlClient.MySqlException { Number: 1062 or 1213 or 1205 } || e.InnerException?.GetType().FullName == "Microsoft.Data.Sqlite.SqliteException"))
             { await tx.RollbackAsync(CancellationToken.None); db.ChangeTracker.Clear(); }
             catch { await tx.RollbackAsync(CancellationToken.None); db.ChangeTracker.Clear(); throw; }

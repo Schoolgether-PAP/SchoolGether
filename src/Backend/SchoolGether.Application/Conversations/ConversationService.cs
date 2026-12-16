@@ -11,6 +11,7 @@ public sealed class ConversationScope(int actor, string name, int tenant, string
 }
 public interface IConversationStore
 {
+    bool WriteOutcomeUncertain { get; }
     Task<ConversationPage> ListAsync(ConversationScope scope, IQueryable<ConversationRecipient> recipients, string search, int page, int size, CancellationToken ct);
     Task<Conversation?> FindForSendAsync(ConversationScope scope, int id, CancellationToken ct);
     Task<Conversation?> FindPairAsync(ConversationScope scope, int recipient, CancellationToken ct);
@@ -21,7 +22,7 @@ public interface IConversationStore
     void Add(ConversationScope scope, Conversation conversation); void Add(ConversationScope scope, ConversationMessage message); void Add(ConversationScope scope, ConversationOpenReceipt receipt);
     Task<T> ExecuteAsync<T>(ConversationScope scope, Func<CancellationToken, Task<T>> action, CancellationToken ct);
 }
-public sealed class ConversationService(ICurrentAccount current, IIdentityStore identities, IConversationDirectory directory, IConversationStore store, IAuditWriter audit, TimeProvider clock)
+public sealed partial class ConversationService(ICurrentAccount current, IIdentityStore identities, IConversationDirectory directory, IConversationStore store, IAuditWriter audit, TimeProvider clock, IConversationFileStore? files = null, SchoolGether.Application.Learning.ILearningFileStorage? storage = null)
 {
     async Task<ConversationScope> Scope(string operation, CancellationToken ct)
     {
@@ -82,7 +83,7 @@ public sealed class ConversationService(ICurrentAccount current, IIdentityStore 
             var c = await store.FindForSendAsync(s, id, token) ?? throw new ConversationException("NotFound");
             if (!await directory.LockForWriteAsync(Other(c, s.ActorId), token)) throw new ConversationException("NotFound");
             var previous = await store.FindMessageKeyAsync(s, key, token);
-            if (previous is not null) { if (previous.ConversationId != id || previous.Text != candidate.Text) throw new ConversationException("VersionConflict"); return previous; }
+            if (previous is not null) { if (previous.ConversationId != id || previous.Text != candidate.Text || previous.FileKey is not null) throw new ConversationException("VersionConflict"); return previous; }
             store.Add(s, candidate); audit.Append(new(new(s.ActorId, s.ActorName), "conversation.send", "conversation.message:" + key.ToString("D"), "success", "Confirmed", s.InstitutionId)); return candidate;
         }, ct);
     }
