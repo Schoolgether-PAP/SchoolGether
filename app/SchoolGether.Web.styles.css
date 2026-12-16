@@ -993,6 +993,11 @@ button.workspace-row-open:disabled[b-jfg9ajr3tk] {cursor:wait}
 .plans-pagination[b-cqbf91odut] {
  justify-content:space-between}
 }
+.plan-documents[b-cqbf91odut] { display:grid; gap:.6rem; padding:.8rem 0; }
+.plan-documents ul[b-cqbf91odut] { display:grid; gap:.5rem; padding:0; list-style:none; }
+.plan-documents li[b-cqbf91odut] { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; overflow-wrap:anywhere; }
+.plan-documents small[b-cqbf91odut] { color:var(--text-muted, #566176); }
+.plan-documents button[b-cqbf91odut] { min-height:44px; }
 /* /Learning/MaterialFile.razor.rz.scp.css */
 .material-file[b-dn5bvj1pxr] { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-top: 1rem; }
 .material-file label[b-dn5bvj1pxr], .material-file small[b-dn5bvj1pxr], .material-file p[b-dn5bvj1pxr] { flex-basis: 100%; }
