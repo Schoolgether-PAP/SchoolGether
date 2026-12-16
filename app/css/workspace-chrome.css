@@ -2,6 +2,9 @@
 #app .teams-workspace .academic-year-select {width:200px;max-width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);font:inherit;font-weight:600;line-height:1.4}
 #app .teams-workspace .is-own .chat-bubble {color:#fff}
 html[data-theme=dark] #app .teams-workspace .is-own .chat-bubble {color:#28222f}
+#app .teams-workspace .chat-bubble > p {color:inherit;margin:0}
+#app .teams-workspace .chat-document {background:transparent;color:inherit;border-color:currentColor}
+#app .teams-workspace .chat-document small {color:inherit}
 #app .teams-workspace {grid-template-rows:72px minmax(0,1fr)}
 #app .teams-workspace :is(.platform-topbar,.institution-header,.member-header),
 html[data-theme=dark] #app .teams-workspace :is(.platform-topbar,.institution-header,.member-header) {
